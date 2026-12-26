@@ -71,3 +71,46 @@ test("glass library follows system light and dark appearance", async () => {
   expect(app.texts()).toContain("NSH 官方组件 · 材质 Gallery");
   expect(app.texts().some((t) => t.includes("当前分段：月"))).toBe(true);
 });
+
+test("GlassSwitch hit targets and GlassButton testID / long label in Gallery", async () => {
+  const app = await open("./App.tsx", { width: 1280, height: 900 });
+  // role=switch 视觉尺寸不变，但命中容器高度 >= 44，且旋钮/中心/标签/两侧轨道都响应真实点击
+  const sw = app.layout("label:夜间模式 · 开");
+  expect(sw).not.toBeNull();
+  expect(sw!.height >= 44).toBe(true);
+  await app.press("label:夜间模式 · 开", { position: { x: 40, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 关"))).toBe(true);
+  await app.press("label:夜间模式 · 关", { position: { x: 16, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 开"))).toBe(true);
+  await app.press("label:夜间模式 · 开", { position: { x: 28, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 关"))).toBe(true);
+  await app.press("label:夜间模式 · 关", { position: { x: 86, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 开"))).toBe(true);
+  await app.press("label:夜间模式 · 开", { position: { x: 6, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 关"))).toBe(true);
+  await app.press("label:夜间模式 · 关", { position: { x: 50, y: 22 } });
+  expect(app.texts().some((t) => t.includes("夜间模式 · 开"))).toBe(true);
+
+  expect(app.count("id:hero-primary-btn")).toBe(1);
+});
+
+test("no-shader fallback follows light -> dark -> light (GlassSurface + GlassButton)", async () => {
+  const app = await open("./App.tsx", {
+    width: 1280,
+    height: 900,
+    modules: { nsh: { shadersAvailable: false } },
+  });
+  await app.setColorScheme("light");
+  const surfaceLight = app.viewStyle("id:hero-surface");
+  const buttonLight = app.viewStyle("id:hero-primary-btn");
+  expect(surfaceLight?.backgroundColor).toBeTruthy();
+  expect(buttonLight?.backgroundColor).toBeTruthy();
+  await app.setColorScheme("dark");
+  const surfaceDark = app.viewStyle("id:hero-surface");
+  const buttonDark = app.viewStyle("id:hero-primary-btn");
+  expect(surfaceDark?.backgroundColor).not.toBe(surfaceLight?.backgroundColor);
+  expect(buttonDark?.backgroundColor).not.toBe(buttonLight?.backgroundColor);
+  expect(String(surfaceDark?.backgroundColor).toLowerCase()).toContain("0a101e");
+  await app.setColorScheme("light");
+  expect(app.viewStyle("id:hero-surface")?.backgroundColor).toBe(surfaceLight?.backgroundColor);
+});

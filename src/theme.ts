@@ -1,7 +1,8 @@
-// nsh-glass 主题层：表面模式、token 访问函数与必填 token 清单。
+// nsh-glass 主题层：表面模式、token 访问函数与 token 契约。
 // 库内不写 raw hex；所有颜色来自宿主应用 theme.json 的 cssVars.light / dark。
-// 第三方接入时把 GLASS_REQUIRED_TOKENS 对应的 token 成对写进自己的 theme.json。
-import { signal, token } from "nsh";
+// 第三方接入时把 GLASS_CORE_TOKENS（库组件实际使用）以及可选的
+// GLASS_EXAMPLE_TOKENS（Gallery / 自定义配方）成对写进自己的 theme.json。
+import { colorScheme, signal, token } from "nsh";
 
 /** 三种玻璃表面：hybrid 混合（默认）/ liquid 通透 / frosted 磨砂。 */
 export type GlassMode = "hybrid" | "liquid" | "frosted";
@@ -19,15 +20,46 @@ export const glassMode = signal<GlassMode>("hybrid");
 /** 把表面模式映射为 WGSL uniform 数值（默认读取全局 glassMode）。 */
 export const surfaceNum = (mode?: GlassMode): number => MODE_NUM[mode ?? glassMode()];
 
-/** 库要求的玻璃 token 名称（必须在应用 theme.json 的 light 与 dark 中都定义）。 */
-export const GLASS_REQUIRED_TOKENS = [
+/**
+ * 库组件（GlassSurface / GlassButton / GlassTabs / GlassSwitch / GlassButtonGroup）
+ * 实际读取的 core token：宿主 theme.json 的 light 与 dark 都必须定义。
+ * read() 只按这张表做运行时校验与诊断；assertGlassTokens() 检查它。
+ */
+export const GLASS_CORE_TOKENS = [
   "glass-text",
   "glass-text-sub",
+  "glass-hair",
+  "glass-focus-ring",
+  "glass-button-text",
+  "glass-button-text-ghost",
+  "glass-text-shadow",
+  "glass-shadow-card",
+  "glass-shadow-button",
+  "glass-tint-card",
+  "glass-tint-popup",
+  "glass-tint-chip",
+  "glass-tint-button",
+  "glass-tint-button-ghost",
+  "glass-tint-tabs",
+  "glass-tint-lens",
+  "glass-tint-knob",
+  "glass-switch-on",
+  "glass-switch-on-hair",
+  "glass-switch-off",
+  "glass-switch-off-hair",
+  "glass-fallback-bg",
+] as const;
+
+/**
+ * Gallery 与自定义配方使用的示例 token（不属于核心组件必需项）。
+ * 一并随 theme.tokens.json 提供，方便宿主直接获得完整设计语言；
+ * 只用库组件的宿主可以只合并 GLASS_CORE_TOKENS。
+ */
+export const GLASS_EXAMPLE_TOKENS = [
   "glass-text-faint",
   "glass-text-inverse",
   "glass-accent",
   "glass-accent-ink",
-  "glass-hair",
   "glass-hair-soft",
   "glass-hair-faint",
   "glass-hair-panel",
@@ -40,24 +72,14 @@ export const GLASS_REQUIRED_TOKENS = [
   "glass-fill-soft",
   "glass-fill-strong",
   "glass-fill-float",
-  "glass-fill-stronger",
   "glass-fill-aside",
   "glass-fill-active",
   "glass-fill-disabled",
-  "glass-fill-disabled-strong",
   "glass-track",
   "glass-track-strong",
   "glass-knob",
   "glass-knob-muted",
   "glass-knob-faint",
-  "glass-tint-card",
-  "glass-tint-popup",
-  "glass-tint-chip",
-  "glass-tint-button",
-  "glass-tint-button-ghost",
-  "glass-tint-tabs",
-  "glass-tint-lens",
-  "glass-tint-knob",
   "glass-popup",
   "glass-popup-soft",
   "glass-sheet",
@@ -65,28 +87,96 @@ export const GLASS_REQUIRED_TOKENS = [
   "glass-scrim-soft",
   "glass-danger",
   "glass-danger-tint",
-  "glass-danger-hair",
   "glass-chip-done",
   "glass-chip-done-hair",
-  "glass-focus-ring",
-  "glass-shadow-card",
-  "glass-shadow-button",
-  "glass-text-shadow",
   "glass-text-shadow-strong",
-  "glass-switch-on",
-  "glass-switch-on-hair",
-  "glass-switch-off",
-  "glass-switch-off-hair",
-  "glass-fallback-bg",
-  "glass-button-text",
-  "glass-button-text-ghost",
   "glass-toast",
   "glass-toast-hair",
 ] as const;
 
-export type GlassToken = (typeof GLASS_REQUIRED_TOKENS)[number];
+export const GLASS_ALL_TOKENS = [...GLASS_CORE_TOKENS, ...GLASS_EXAMPLE_TOKENS] as const;
 
-const read = (name: GlassToken): string => token(name) as string;
+/** 兼容旧导出：宿主必须提供的核心 token 名单（= GLASS_CORE_TOKENS）。 */
+export const GLASS_REQUIRED_TOKENS = GLASS_CORE_TOKENS;
+
+export type GlassCoreToken = (typeof GLASS_CORE_TOKENS)[number];
+export type GlassExampleToken = (typeof GLASS_EXAMPLE_TOKENS)[number];
+export type GlassToken = GlassCoreToken | GlassExampleToken;
+
+const warned = new Set<string>();
+
+const fallbackFor = (name: string): string => {
+  const light = colorScheme() === "light";
+  if (name === "glass-text-inverse") return light ? "rgba(246,249,255,0.96)" : "rgba(255,255,255,0.96)";
+  if (name === "glass-focus-ring") return light ? "rgba(14,20,31,1)" : "rgba(255,255,255,1)";
+  if (name === "glass-text-shadow") return light ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)";
+  if (name === "glass-text-shadow-strong") return light ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.85)";
+  if (name.startsWith("glass-text") || name.startsWith("glass-button-text")) {
+    if (name === "glass-text-faint") return light ? "rgba(14,20,31,0.82)" : "rgba(214,226,255,0.90)";
+    if (name === "glass-text-sub" || name === "glass-button-text-ghost") return light ? "rgba(14,20,31,0.88)" : "rgba(214,226,255,0.88)";
+    return light ? "rgba(14,20,31,1)" : "rgba(243,247,255,1)";
+  }
+  if (name === "glass-switch-on") return light ? "rgba(29,95,214,1)" : "rgba(50,145,255,1)";
+  if (name === "glass-switch-on-hair") return light ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.28)";
+  if (name === "glass-switch-off") return light ? "rgba(20,26,36,0.62)" : "rgba(176,192,224,0.46)";
+  if (name === "glass-switch-off-hair") return light ? "rgba(20,26,36,0.55)" : "rgba(196,208,232,0.52)";
+  if (name === "glass-fallback-bg") return light ? "rgba(246,249,255,0.78)" : "rgba(10,16,30,0.74)";
+  if (name.startsWith("glass-shadow")) return light ? "rgba(20,26,36,0.24)" : "rgba(0,0,0,0.42)";
+  if (name.startsWith("glass-hair") || name.startsWith("glass-fill") || name.startsWith("glass-track")) {
+    return light ? "rgba(20,26,36,0.14)" : "rgba(255,255,255,0.16)";
+  }
+  if (name === "glass-danger") return light ? "rgba(107,8,26,1)" : "rgba(255,195,204,1)";
+  if (name === "glass-accent") return light ? "rgba(10,40,104,1)" : "rgba(220,235,255,1)";
+  if (name === "glass-accent-ink") return light ? "rgba(246,249,255,1)" : "rgba(8,17,32,1)";
+  if (name.startsWith("glass-scrim")) return light ? "rgba(20,26,36,0.32)" : "rgba(3,7,16,0.58)";
+  if (name.startsWith("glass-tint") || name.startsWith("glass-popup") || name.startsWith("glass-sheet") || name.startsWith("glass-toast")) {
+    return light ? "rgba(246,249,255,0.9)" : "rgba(10,16,30,0.92)";
+  }
+  return light ? "rgba(20,26,36,0.9)" : "rgba(255,255,255,0.9)";
+};
+
+const warnMissing = (name: string, fallback: string) => {
+  if (warned.has(name)) return;
+  warned.add(name);
+  console.warn(`[nsh-glass] missing theme token "${name}"; using safe fallback ${fallback}. Merge theme.tokens.json into your theme.json cssVars.light/dark.`);
+};
+
+const read = (name: GlassToken): string => {
+  let value: unknown;
+  try {
+    value = token(name as never);
+  } catch {
+    value = undefined;
+  }
+  if (typeof value === "string" && value.trim() !== "") return value;
+  const fallback = fallbackFor(name);
+  warnMissing(name, fallback);
+  return fallback;
+};
+
+/**
+ * 检查宿主是否提供了库所需 token（默认只查 GLASS_CORE_TOKENS；all=true 连示例 token 一起查）。
+ * 缺失时打印缺失名单并抛错，供宿主应用启动自检或 CI 调用。
+ */
+export const assertGlassTokens = (all = false): true => {
+  const names: readonly string[] = all ? GLASS_ALL_TOKENS : GLASS_CORE_TOKENS;
+  const missing: string[] = [];
+  for (const name of names) {
+    let value: unknown;
+    try {
+      value = token(name as never);
+    } catch {
+      value = undefined;
+    }
+    if (typeof value !== "string" || value.trim() === "") missing.push(name);
+  }
+  if (missing.length) {
+    const msg = `[nsh-glass] missing theme token(s): ${missing.join(", ")}`;
+    console.warn(msg);
+    throw new Error(msg);
+  }
+  return true;
+};
 
 export const glassText = () => read("glass-text");
 export const glassTextSub = () => read("glass-text-sub");
@@ -107,11 +197,9 @@ export const glassFill = () => read("glass-fill");
 export const glassFillSoft = () => read("glass-fill-soft");
 export const glassFillStrong = () => read("glass-fill-strong");
 export const glassFillFloat = () => read("glass-fill-float");
-export const glassFillStronger = () => read("glass-fill-stronger");
 export const glassFillAside = () => read("glass-fill-aside");
 export const glassFillActive = () => read("glass-fill-active");
 export const glassFillDisabled = () => read("glass-fill-disabled");
-export const glassFillDisabledStrong = () => read("glass-fill-disabled-strong");
 export const glassTrack = () => read("glass-track");
 export const glassTrackStrong = () => read("glass-track-strong");
 export const glassKnob = () => read("glass-knob");
@@ -132,7 +220,6 @@ export const glassScrim = () => read("glass-scrim");
 export const glassScrimSoft = () => read("glass-scrim-soft");
 export const glassDanger = () => read("glass-danger");
 export const glassDangerTint = () => read("glass-danger-tint");
-export const glassDangerHair = () => read("glass-danger-hair");
 export const glassChipDone = () => read("glass-chip-done");
 export const glassChipDoneHair = () => read("glass-chip-done-hair");
 export const glassFocusRing = () => read("glass-focus-ring");

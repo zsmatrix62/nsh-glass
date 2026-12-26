@@ -27,6 +27,7 @@ struct Uniforms {
   light: vec2f,
   surface: f32,
   appearance: f32,
+  bright: f32,
 }
 const LUMA = vec3f(0.2126, 0.7152, 0.0722);
 const KEY = vec2f(-0.5, -0.866);
@@ -136,11 +137,23 @@ fn shade(uv: vec2f) -> vec4f {
   // 棱边折射到的真实环境色（含逐通道色散），边缘光只从这里取色，不另加白线
   let edgeRaw = c;
   // 保住中间文字对比，再叠玻璃底色；饱和度略提，让透出的背后色彩更像玻璃
-  let held = calm(c, 0.085 + 0.06 * frosted);
+  // 暗色保持原 calm 上限（不回归既有暗色观感）；亮色由下面的亮度下限单独保底
+  let held = calm(c, 0.085 + 0.06 * frosted * lightMode);
   c = mix(c, held, smoothstep(4.0, 28.0, depth) * (0.92 - 0.42 * liquid + 0.06 * frosted));
   let gw = dot(c, LUMA);
   c = mix(vec3f(gw), c, 1.16);
   c = mix(c, uniforms.tint.rgb, uniforms.tint.a * (1.0 - 0.72 * liquid));
+  // 亮色表面亮度保底：按 hybrid / liquid / frosted 分档托住最低亮度，
+  // 避免通透档在暗底图上被压成深色导致深墨文字不可读；只抬到下限，不铺成白卡。
+  if (lightMode > 0.001) {
+    let floorL = mix(0.32, 0.27, liquid) + 0.04 * frosted;
+    let curL = luminance(c);
+    if (curL < floorL) {
+      let k = clamp(1.0 - sqrt(max(curL, 0.0001) / max(floorL, 0.0001)), 0.0, 1.0);
+      let lift = mix(uniforms.tint.rgb, vec3f(0.94, 0.97, 1.0), 0.5);
+      c = mix(c, lift, k * lightMode);
+    }
+  }
 
   // 体积受光：顶部与左上角冷色天光 + 斜向柔光带（亮色外观减弱叠加）
   let topness = clamp((0.0 - p.y) / uniforms.half.y, 0.0, 1.0);
@@ -157,6 +170,18 @@ fn shade(uv: vec2f) -> vec4f {
   c += vec3f(1.0, 0.99, 0.97) * touchN * (0.08 + 0.20 * uniforms.bulge);
   let t3 = touchN * touchN * touchN;
   c += vec3f(1.0) * t3 * 0.14;
+
+  // 暗色表面亮度上限（含受光后）：亮底图（雪峰等）上白字/标签仍需 AA；
+  // 暗底图下多数像素低于上限，既有暗色观感基本不变。开关白色旋钮用 bright=1 跳过。
+  if (lightMode < 0.001 && uniforms.bright < 0.001) {
+    let ceilL = 0.10;
+    let curL2 = luminance(c);
+    if (curL2 > ceilL) {
+      let k = clamp(1.0 - sqrt(ceilL / max(curL2, 0.0001)), 0.0, 1.0);
+      let dark = vec3f(0.03, 0.05, 0.09);
+      c = mix(c, dark, k);
+    }
+  }
 
   // ── 边缘光学：玻璃的光 = 环境折射色 + 色散棱线，不做纯白描边 ──
   // 只在棱边带内计算（带外这些项都为 0）：省掉内部像素的全部 exp / smoothstep。
@@ -234,14 +259,19 @@ export type GlassSurfaceProps = {
   swell?: boolean;
   /** 按下时鼓胀（配合 swell 的按钮 / 按钮组） */
   pressable?: boolean;
+  /** 暗色下允许高亮 tint 跳过表面亮度上限（用于开关白色旋钮等发光件） */
+  allowBright?: boolean;
 };
 
 /// 任意尺寸的液态玻璃容器：按布局尺寸更新 half/radius，内容画在材质之上。
 /// 无 shader 平台回退为静态毛玻璃；reduceMotion 下材质静态。
 export function GlassSurface(props: GlassSurfaceProps) {
   const size = signal({ w: 0, h: 0 });
-  const r = props.radius ?? 24;
-  const variant = props.variant ?? "card";
+  // props 在 JSX / 事件中按需读取，保证 variant / radius / tint 等响应式更新
+  const variantNow = (): GlassVariant => props.variant ?? "card";
+  const radiusNow = (): number => props.radius ?? 24;
+  const tintNow = (): string => props.tint ?? glassTint(variantNow());
+  const renderScaleNow = (): number => props.renderScale ?? (variantNow() === "card" ? 0.8 : 0.85);
   const sx = createAnimatedValue(0);
   const sy = createAnimatedValue(0);
   const sheen = createAnimatedValue(0);
@@ -260,23 +290,25 @@ export function GlassSurface(props: GlassSurfaceProps) {
   // 参考 kit 的按压弹簧（omega 16, zeta .6）：反馈要跟手，保持屏幕最高帧率
   const pressSpring = { stiffness: 256, damping: 19.2 };
   const still = () => reduceMotion();
-  const staticStyle = [
-    {
-      borderRadius: r,
-      overflow: "hidden" as const,
-      backgroundColor: glassFallbackBg(),
-      backdropFilter: "blur(20px)",
-      borderWidth: 1,
-      borderColor: glassHair(),
-      boxShadow: "0 12px 34px " + glassShadowCard(),
-    },
-    props.style ?? {},
-  ];
   return (
     <If
       when={shadersAvailable()}
       else={
-        <View testID={props.testID} style={staticStyle}>
+        <View
+          testID={props.testID}
+          style={[
+            {
+              borderRadius: radiusNow(),
+              overflow: "hidden",
+              backgroundColor: glassFallbackBg(),
+              backdropFilter: "blur(20px)",
+              borderWidth: 1,
+              borderColor: glassHair(),
+              boxShadow: "0 12px 34px " + glassShadowCard(),
+            },
+            props.style ?? {},
+          ]}
+        >
           {props.children}
         </View>
       }
@@ -284,17 +316,18 @@ export function GlassSurface(props: GlassSurfaceProps) {
       <Shader
         testID={props.testID}
         source={GLASS}
-        renderScale={props.renderScale ?? (variant === "card" ? 0.8 : 0.85)}
+        renderScale={renderScaleNow()}
         uniforms={{
           press,
           bulge: sheen,
           touch: [sx, sy],
           half: [size().w / 2, size().h / 2],
-          radius: r,
-          tint: props.tint ?? glassTint(variant),
+          radius: radiusNow(),
+          tint: tintNow(),
           light: [sx, sy],
           surface: surfaceNum(props.surface),
           appearance: colorScheme() === "light" ? 1 : 0,
+          bright: props.allowBright === true ? 1 : 0,
         }}
         onLayout={(e: { bounds: { size: { width: number; height: number } } }) => {
           const w = e.bounds.size.width;
@@ -303,7 +336,8 @@ export function GlassSurface(props: GlassSurfaceProps) {
         }}
         onMouseMove={(e: { position: { x: number; y: number } }) => {
           if (still()) return;
-          if (props.sheen !== false) {
+          const sheenOn = props.sheen !== false;
+          if (sheenOn) {
             const nx = e.position.x - size().w / 2;
             const ny = e.position.y - size().h / 2;
             // 小于 0.75pt 的抖动不重开弹簧，避免指针停留时每帧重绘
@@ -316,7 +350,7 @@ export function GlassSurface(props: GlassSurfaceProps) {
           }
           if (!over) {
             over = true;
-            sheen.spring(0.85, soft);
+            if (sheenOn) sheen.spring(0.85, soft);
             if (props.swell) {
               growX.spring(1.03, hoverX);
               growY.spring(1.02, hoverY);
@@ -326,11 +360,14 @@ export function GlassSurface(props: GlassSurfaceProps) {
         onMouseLeave={() => {
           if (still()) return;
           over = false;
-          sheen.spring(0, soft);
-          sx.spring(0, follow);
-          sy.spring(0, follow);
-          tx = 0;
-          ty = 0;
+          const sheenOn = props.sheen !== false;
+          if (sheenOn) {
+            sheen.spring(0, soft);
+            sx.spring(0, follow);
+            sy.spring(0, follow);
+            tx = 0;
+            ty = 0;
+          }
           if (props.swell) {
             growX.spring(1, hoverX);
             growY.spring(1, hoverY);
@@ -344,7 +381,7 @@ export function GlassSurface(props: GlassSurfaceProps) {
         }}
         style={[
           {
-            borderRadius: r,
+            borderRadius: radiusNow(),
             overflow: "hidden",
             boxShadow: "0 12px 34px " + glassShadowCard(),
           },

@@ -66,6 +66,68 @@ def contrast(fg_rgba, bg_rgb):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def _rgb(v):
+    return (v[0], v[1], v[2])
+
+
+def _mix(a, b, t):
+    return (a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t, a[2] * (1 - t) + b[2] * t)
+
+
+def _shader_luminance(c):
+    """与 WGSL 的 luminance(c) = dot(c*c, LUMA) 一致（0..1）。"""
+    return 0.2126 * c[0] * c[0] + 0.7152 * c[1] * c[1] + 0.0722 * c[2] * c[2]
+
+
+def _smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def shader_surface_bg(t, mode, surface, backdrop, tint_key, allow_bright=False):
+    """按 src/surface.tsx 的 GLASS 内部光学公式近似合成真实玻璃表面颜色。
+
+    取最大深度（depth>=28）的稳定内部结果：calm/held、饱和度、tint、亮色亮度保底、
+    暗色亮度上限；暗色再叠加顶部/左上最亮处约 0.095 的受光增量作为最坏估计。
+    这是保守的 token 级估计，仍不能替代截图逐像素采样；它与 shader 同步更新。
+    """
+    liquid = 1.0 if surface == "liquid" else 0.0
+    frosted = 1.0 if surface == "frosted" else 0.0
+    light_mode = 1.0 if mode == "light" else 0.0
+    c = _rgb(backdrop)
+    if frosted > 0.001:
+        l = _shader_luminance(c)
+        tone = max(0.0, min(1.0, 0.1176 + l * (0.83 - 0.405 * l)))
+        milky = tuple(max(0.0, min(1.0, tone + (c[i] - l) * 1.3)) for i in range(3))
+        c = _mix(c, milky, frosted)
+    most = 0.085 + 0.06 * frosted * light_mode
+    cur_l = _shader_luminance(c)
+    k_calm = min(1.0, (most / max(cur_l, 0.0003)) ** 0.5)
+    held = (c[0] * k_calm, c[1] * k_calm, c[2] * k_calm)
+    factor = _smoothstep(4.0, 28.0, 20.0) * (0.92 - 0.42 * liquid + 0.06 * frosted)
+    c = _mix(c, held, factor)
+    gw = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    c = _mix((gw, gw, gw), c, 1.16)
+    tint = parse_color(t[tint_key])
+    c = _mix(c, _rgb(tint), tint[3] * (1.0 - 0.72 * liquid))
+    if light_mode > 0.001:
+        floor_l = (0.32 * (1.0 - liquid) + 0.27 * liquid) + 0.04 * frosted
+        cur_l = _shader_luminance(c)
+        if cur_l < floor_l:
+            k = max(0.0, min(1.0, 1.0 - (cur_l / max(floor_l, 0.0001)) ** 0.5))
+            lift = _mix(_rgb(tint), (0.94, 0.97, 1.0), 0.5)
+            c = _mix(c, lift, k)
+    elif not allow_bright:
+        # 暗色最大受光增量（顶部 + 左上 + 斜向带），作为最坏可读性估计；随后再套亮度上限
+        c = tuple(min(1.0, c[i] + 0.095) for i in range(3))
+        ceil_l = 0.10
+        cur_l = _shader_luminance(c)
+        if cur_l > ceil_l:
+            k = max(0.0, min(1.0, 1.0 - (ceil_l / max(cur_l, 0.0001)) ** 0.5))
+            c = _mix(c, (0.03, 0.05, 0.09), k)
+    return (c[0] * 255.0, c[1] * 255.0, c[2] * 255.0)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-prefix", default=None)
@@ -155,10 +217,64 @@ def main() -> int:
             if not ok:
                 failures.append(item)
 
+        # 真实合成表面：三表面 × 最亮/最暗底图 × 正文/标签/强调/危险色
+        backdrops = [("亮底图", (0.96, 0.97, 0.98)), ("暗底图", (0.02, 0.03, 0.06))]
+        for surface in ("hybrid", "liquid", "frosted"):
+            for bd_name, bd in backdrops:
+                bg = shader_surface_bg(t, mode, surface, bd, "glass-tint-card")
+                bg_hex = "#%02x%02x%02x" % tuple(int(round(v)) for v in bg)
+                for fg_key, thr, cat in (
+                    ("glass-text", 4.5, "正文（合成表面）"),
+                    ("glass-text-sub", 4.5, "次级文字（合成表面）"),
+                    ("glass-text-faint", 4.5, "弱化标签（合成表面）"),
+                    ("glass-accent", 4.5, "强调文字（合成表面）"),
+                    ("glass-danger", 4.5, "危险文字（合成表面）"),
+                ):
+                    fg = parse_color(t[fg_key])
+                    ratio = contrast(fg, bg)
+                    ok = ratio >= thr
+                    item = {
+                        "mode": mode,
+                        "pair": f"{fg_key} on {surface} surface × {bd_name}",
+                        "category": cat,
+                        "foreground": f"{fg_key} = {t[fg_key]}",
+                        "background_chain": [f"shader({mode}/{surface}) over {bd_name} rgb{bd} + {t['glass-tint-card']}"],
+                        "composited_bg": bg_hex,
+                        "ratio": round(ratio, 2),
+                        "threshold": thr,
+                        "pass": ok,
+                    }
+                    results.append(item)
+                    if not ok:
+                        failures.append(item)
+                for tone, tint_key, fg_key in (
+                    ("primary", "glass-tint-button", "glass-button-text"),
+                    ("ghost", "glass-tint-button-ghost", "glass-button-text-ghost"),
+                ):
+                    bbg = shader_surface_bg(t, mode, surface, bd, tint_key)
+                    bbg_hex = "#%02x%02x%02x" % tuple(int(round(v)) for v in bbg)
+                    fg = parse_color(t[fg_key])
+                    ratio = contrast(fg, bbg)
+                    ok = ratio >= 4.5
+                    item = {
+                        "mode": mode,
+                        "pair": f"{fg_key} on {tone} button × {surface} × {bd_name}",
+                        "category": f"{'主' if tone == 'primary' else '幽灵'}按钮文字（合成表面）",
+                        "foreground": f"{fg_key} = {t[fg_key]}",
+                        "background_chain": [f"shader({mode}/{surface}) button tint {t[tint_key]} over {bd_name} rgb{bd}"],
+                        "composited_bg": bbg_hex,
+                        "ratio": round(ratio, 2),
+                        "threshold": 4.5,
+                        "pass": ok,
+                    }
+                    results.append(item)
+                    if not ok:
+                        failures.append(item)
+
     summary = {
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "command": "python3 scripts/verify-contrast.py",
-        "method": "WCAG 2.1 relative luminance; 前景/底色按 preview/theme.json 的 background + 半透明 token 逐层 alpha 合成；未包含真实底图与 WGSL calm 的像素级影响（近似估算）",
+        "method": "WCAG 2.1 relative luminance；token 级配对按 background + 半透明 token 逐层 alpha 合成；另按 src/surface.tsx 的 GLASS 内部公式（calm/held/tint/亮色亮度保底/暗色亮度上限）在亮/暗底图极值上合成 hybrid/liquid/frosted 表面与按钮，阈值不放宽；仍为估算，真实像素见 CDP 截图与逐像素检查",
         "thresholds": {"normal_text": 4.5, "large_text_or_ui": 3.0},
         "total_pairs": len(results),
         "passed": len(results) - len([f for f in failures if "ratio" in f]),
@@ -201,7 +317,11 @@ def main() -> int:
             print(f"FAIL {f['mode']}: {f['pair']} ratio={f['ratio']} < {f['threshold']} ({f['foreground']} on {f['composited_bg']})")
         else:
             print(f"ERROR {f['mode']}: {f.get('pair')} {f.get('error')}")
-    print(f"report -> {prefix.with_suffix('.json').relative_to(ROOT)} / .md")
+    try:
+        rel = prefix.with_suffix('.json').relative_to(ROOT)
+    except ValueError:
+        rel = prefix.with_suffix('.json')
+    print(f"report -> {rel} / .md")
     return 1 if failed_n else 0
 
 

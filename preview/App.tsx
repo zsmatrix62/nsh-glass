@@ -1,7 +1,7 @@
 // NSH 官方组件 · 材质 Gallery
 // 所有示例都是 nsh/base 官方组件，外层材质由共享 WGSL 层提供：
 // 整页统一使用液态玻璃材质（保留了沉浸光感阶段的分层受光、指针光与弹性形变）。
-import { colorScheme, Image, mount, Overlay, Scroll, setColorScheme, signal, Storage, Text, View, windowSize } from "nsh";
+import { cleanup, colorScheme, effect, Image, mount, Overlay, Scroll, setColorScheme, signal, Storage, Text, View, windowSize } from "nsh";
 import bgMountain from "./assets/bg-mountain.jpg";
 import bgDesert from "./assets/bg-desert.jpg";
 import bgOcean from "./assets/bg-ocean.jpg";
@@ -28,12 +28,12 @@ import {
   glassText as TXT, glassTextSub as SUB, glassTextFaint as FAINT,
   glassHair as HAIR, glassFill as FILL,
   glassChipDone, glassChipDoneHair, glassDanger, glassDangerTint,
-  glassFillActive, glassFillAside, glassFillDisabled, glassFillDisabledStrong, glassFillFloat,
-  glassFillStrong, glassFillSoft, glassFillStronger,
+  glassFillActive, glassFillAside, glassFillDisabled, glassFillFloat,
+  glassFillStrong, glassFillSoft,
   glassHairActive, glassHairFaint, glassHairPanel, glassHairSelected, glassHairSoft, glassHairStrong, glassHairStronger, glassHairThumb,
   glassKnob, glassKnobFaint, glassKnobMuted,
   glassPopup, glassPopupSoft, glassScrim, glassScrimSoft, glassShadowButton, glassSheet,
-  glassTextInverse, glassTextShadowStrong, glassToast, glassToastHair, glassTrack, glassTrackStrong,
+  glassTextInverse, glassTextShadowStrong, glassToast, glassToastHair, glassTrack, glassTrackStrong, glassFocusRing,
 } from "nsh-glass";
 import type { GlassMode } from "nsh-glass";
 
@@ -84,6 +84,13 @@ const tx = (size: number, weight: "400" | "500" | "600" | "700" = "400", color: 
   ...extra,
 });
 
+const focusRing = (offset = 3) => ({
+  outlineStyle: "solid" as const,
+  outlineWidth: 2,
+  outlineColor: glassFocusRing(),
+  outlineOffset: offset,
+});
+
 function HintChip(props: { label: string }) {
   return (
     <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
@@ -111,6 +118,8 @@ function GButton(props: {
       disabled={props.disabled === true}
       onPress={props.onPress}
       accessibilityLabel={props.label}
+      hitSlop={8}
+      focusVisibleStyle={{ ...focusRing(3), borderRadius: props.size === "lg" ? 14 : 10 }}
       style={{
         height: h,
         paddingHorizontal: props.round ? 0 : px,
@@ -195,9 +204,10 @@ function ActionsCard(props: { w: number }) {
         <ToggleGroup style={{ flexDirection: "row", gap: 4, alignSelf: "flex-start" }}>
           {["bold", "italic", "underline"].map((k) => (
             <Toggle
-
               pressed={marks().includes(k)}
               accessibilityLabel={k}
+              hitSlop={8}
+              focusVisibleStyle={{ ...focusRing(2), borderRadius: 9 }}
               onChange={({ pressed }) => (pressed ? marks.set([...marks().filter((m) => m !== k), k]) : marks.set(marks().filter((m) => m !== k)))}
               style={{
                 width: 34,
@@ -219,7 +229,7 @@ function ActionsCard(props: { w: number }) {
 
       <View style={{ gap: 6 }}>
         <Text style={tx(11, "500", FAINT())}>Toolbar / ToolbarGroup / ToolbarSeparator</Text>
-        <Toolbar accessibilityLabel="格式工具栏" style={{ flexDirection: "row", alignItems: "center", gap: 4, padding: 4, borderRadius: 12, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR(), alignSelf: "flex-start" }}>
+        <Toolbar accessibilityLabel="格式工具栏" focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }} style={{ flexDirection: "row", alignItems: "center", gap: 4, padding: 4, borderRadius: 12, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR(), alignSelf: "flex-start" }}>
           <ToolbarGroup accessibilityLabel="历史" style={{ flexDirection: "row", gap: 2 }}>
             <GButton label="↶" size="sm" tone="ghost" />
             <GButton label="↷" size="sm" tone="ghost" />
@@ -228,6 +238,8 @@ function ActionsCard(props: { w: number }) {
           <Toggle
             pressed={mark("bold").on}
             accessibilityLabel="加粗"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 7 }}
             onChange={({ pressed }) => mark("bold").toggle()}
             style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("bold").on ? glassFillActive() : "transparent" }}
           >
@@ -236,6 +248,8 @@ function ActionsCard(props: { w: number }) {
           <Toggle
             pressed={mark("italic").on}
             accessibilityLabel="斜体"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 7 }}
             onChange={({ pressed }) => mark("italic").toggle()}
             style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("italic").on ? glassFillActive() : "transparent" }}
           >
@@ -246,7 +260,7 @@ function ActionsCard(props: { w: number }) {
       </View>
 
       <Row>
-        <Link href="https://nsh.dev" style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
+        <Link href="https://nsh.dev" hitSlop={6} focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
           <Text style={tx(12, "600", ACCENT(), { textDecorationLine: "underline" })}>NSH 官方文档 ↗</Text>
         </Link>
         <Text style={tx(11, "400", FAINT())}>Link · 外部链接在新窗口打开</Text>
@@ -273,6 +287,8 @@ function ChoiceCard(props: { w: number }) {
             checked={wifi()}
             onChange={({ checked }) => wifi.set(checked)}
             accessibilityLabel="Wi-Fi"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: wifi() ? ACCENT() : glassTrackStrong(), justifyContent: "center" }}
             thumbStyle={{ width: 18, height: 18, borderRadius: 9, backgroundColor: glassKnob(), transform: [{ translateX: wifi() ? 18 : 0 }], transitionProperty: "transform", transitionDuration: 160 }}
@@ -283,6 +299,8 @@ function ChoiceCard(props: { w: number }) {
             checked={bt()}
             onChange={({ checked }) => bt.set(checked)}
             accessibilityLabel="蓝牙"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: bt() ? ACCENT() : glassTrackStrong(), justifyContent: "center" }}
             thumbStyle={{ width: 18, height: 18, borderRadius: 9, backgroundColor: glassKnob(), transform: [{ translateX: bt() ? 18 : 0 }], transitionProperty: "transform", transitionDuration: 160 }}
@@ -293,6 +311,8 @@ function ChoiceCard(props: { w: number }) {
             checked
             disabled
             accessibilityLabel="飞行模式（禁用）"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: glassFillActive(), justifyContent: "center" }}
             thumbStyle={{ width: 18, height: 18, borderRadius: 9, backgroundColor: glassKnobMuted(), transform: [{ translateX: 18 }] }}
@@ -309,6 +329,8 @@ function ChoiceCard(props: { w: number }) {
             checked={notify()}
             onChange={({ checked }) => notify.set(checked)}
             accessibilityLabel="通知"
+            hitSlop={6}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: notify() ? ACCENT() : glassHairStronger(), backgroundColor: notify() ? ACCENT() : "transparent" }}
             indicator={<Text style={tx(12, "700", ACCENT_INK())}>{notify() ? "✓" : ""}</Text>}
@@ -319,6 +341,8 @@ function ChoiceCard(props: { w: number }) {
             checked={auto()}
             onChange={({ checked }) => auto.set(checked)}
             accessibilityLabel="自动更新"
+            hitSlop={6}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: auto() ? ACCENT() : glassHairStronger(), backgroundColor: auto() ? ACCENT() : "transparent" }}
             indicator={<Text style={tx(12, "700", ACCENT_INK())}>{auto() ? "✓" : ""}</Text>}
@@ -329,6 +353,8 @@ function ChoiceCard(props: { w: number }) {
             checked
             disabled
             accessibilityLabel="禁用选项"
+            hitSlop={6}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: glassHairStrong(), backgroundColor: glassFillDisabled() }}
             indicator={<Text style={tx(12, "700", glassKnobFaint())}>✓</Text>}
@@ -363,6 +389,8 @@ function ChoiceCard(props: { w: number }) {
             pressed={fav()}
             onChange={({ pressed }) => fav.set(pressed)}
             accessibilityLabel="收藏"
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }}
             style={{ height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: fav() ? glassHairActive() : HAIR(), backgroundColor: fav() ? glassFillActive() : FILL() }}
           >
             <Text style={tx(12, "600", fav() ? TXT() : SUB())}>{fav() ? "★ 已收藏" : "☆ 收藏"}</Text>
@@ -528,7 +556,7 @@ function NavCard(props: { w: number }) {
   const more = signal(false);
   const page = signal(3);
   const tab = (value: string, label: string) => (
-    <Tab selected={section() === value} onPress={() => section.set(value)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}>
+    <Tab selected={section() === value} onPress={() => section.set(value)} hitSlop={8} focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}>
       <Text style={tx(12, "600", section() === value ? TXT() : SUB())}>{label}</Text>
     </Tab>
   );
@@ -537,6 +565,7 @@ function NavCard(props: { w: number }) {
       <View style={{ gap: 8 }}>
         <Text style={tx(11, "500", FAINT())}>Tabs</Text>
         <Tabs
+          focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
           style={{ flexDirection: "row", alignSelf: "flex-start", gap: 2, padding: 3, borderRadius: 12, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}
           indicatorStyle={{ top: 3, bottom: 3, borderRadius: 9, backgroundColor: glassTrackStrong(), borderWidth: 1, borderColor: glassHairSelected() }}
         >
@@ -591,7 +620,10 @@ function NavCard(props: { w: number }) {
           <View
             role="button"
             accessibilityState={{ expanded: more() }}
+            accessibilityLabel="展开存储空间"
             onPress={() => more.set(!more())}
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
             style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 6 }}
           >
             <Text style={tx(12.5, "600", TXT())}>存储空间</Text>
@@ -621,29 +653,90 @@ function NavCard(props: { w: number }) {
 // ─────────────────────────────────────────────── 5. 浮层与反馈
 function OverlayCard(props: { w: number }) {
   const dialogOpen = signal(false);
+  const alertOpen = signal(false);
+  const alertAnswer = signal("—");
+  const alertDone = signal("—");
   const sheetOpen = signal(false);
-  const answer = signal("—");
+  const menuAnswer = signal("—");
   const toastManager = new ToastManager();
   const shownToast = signal<ToastEntry[]>([]);
   const expanded = signal(false);
   const sync = () => shownToast.set(toastManager.visible(3));
-  setInterval(() => {
-    if (toastManager.advance(expanded()).changed) sync();
-  }, 50);
+  // 只在有 Toast 时启动 50ms ticker；无 Toast / 卸载时 cleanup 停止，避免常驻定时器
+  effect(() => {
+    if (shownToast().length === 0) return;
+    const id = setInterval(() => {
+      if (toastManager.advance(expanded()).changed) sync();
+    }, 50);
+    cleanup(() => clearInterval(id));
+  });
   const showToast = () => {
     toastManager.push(crypto.randomUUID(), { title: "已保存到本地草稿" }, { timeout: 4000 });
     sync();
   };
-  const confirm = async () => {
-    const { action } = await AlertDialog.show({
-      title: "删除这个项目？",
-      description: "删除后无法恢复，项目内的 12 个文件会一并移除。",
-      actions: [
-        { label: "取消", role: "cancel", id: "cancel" },
-        { label: "删除", role: "destructive", id: "delete" },
-      ],
-    });
-    answer.set(action === "delete" ? "已删除（AlertDialog 返回值）" : "已取消（保留项目）");
+  // HoverCard / Tooltip 的悬停延时与受控 open：由 trigger 的 pointerenter 驱动，点击/键盘同样可达
+  const tipOpen = signal(false);
+  const hoverOpen = signal(false);
+  let tipTimer: ReturnType<typeof setTimeout> | null = null;
+  let hoverOpenTimer: ReturnType<typeof setTimeout> | null = null;
+  let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  const clearTip = () => {
+    if (tipTimer !== null) {
+      clearTimeout(tipTimer);
+      tipTimer = null;
+    }
+  };
+  const showTipSoon = () => {
+    clearTip();
+    tipTimer = setTimeout(() => {
+      tipOpen.set(true);
+      tipTimer = null;
+    }, 150);
+  };
+  const hideTip = () => {
+    clearTip();
+    tipOpen.set(false);
+  };
+  const clearHoverOpen = () => {
+    if (hoverOpenTimer !== null) {
+      clearTimeout(hoverOpenTimer);
+      hoverOpenTimer = null;
+    }
+  };
+  const clearHoverClose = () => {
+    if (hoverCloseTimer !== null) {
+      clearTimeout(hoverCloseTimer);
+      hoverCloseTimer = null;
+    }
+  };
+  const showHoverSoon = () => {
+    clearHoverOpen();
+    clearHoverClose();
+    hoverOpenTimer = setTimeout(() => {
+      hoverOpen.set(true);
+      hoverOpenTimer = null;
+    }, 120);
+  };
+  const hideHoverSoon = (delay = 280) => {
+    clearHoverOpen();
+    clearHoverClose();
+    hoverCloseTimer = setTimeout(() => {
+      hoverOpen.set(false);
+      hoverCloseTimer = null;
+    }, delay);
+  };
+  const keepHover = () => {
+    clearHoverClose();
+    hoverOpen.set(true);
+  };
+  cleanup(() => {
+    clearTip();
+    clearHoverOpen();
+    clearHoverClose();
+  });
+  const answerAlert = (value: string) => {
+    alertAnswer.set(value);
+    alertOpen.set(false);
   };
   return (
     <Card w={props.w} title="浮层与反馈" note="Dialog / AlertDialog / Sheet / Popover / HoverCard / Tooltip / Menu / Toast">
@@ -651,10 +744,11 @@ function OverlayCard(props: { w: number }) {
         <Text style={tx(11, "500", FAINT())}>Dialog / AlertDialog / Sheet</Text>
         <Row wrap>
           <GButton label="打开 Dialog" tone="primary" onPress={() => dialogOpen.set(true)} />
-          <GButton label="打开 AlertDialog" tone="danger" onPress={confirm} />
+          <GButton label="打开 AlertDialog" tone="danger" onPress={() => alertOpen.set(true)} />
           <GButton label="打开 Sheet" tone="secondary" onPress={() => sheetOpen.set(true)} />
         </Row>
-        <Text style={tx(11.5, "400", SUB())}>AlertDialog 结果：{answer()}</Text>
+        <Text style={tx(11.5, "400", SUB())}>AlertDialog 结果：{alertAnswer()}</Text>
+        <Text style={tx(11.5, "400", SUB())}>AlertDialog 关闭记录：{alertDone()}</Text>
       </View>
 
       <View style={{ gap: 6 }}>
@@ -672,26 +766,50 @@ function OverlayCard(props: { w: number }) {
             </GlassSurface>
           </Popover>
           <HoverCard
+            open={hoverOpen()}
             offset={8}
             openDelay={120}
+            onOpenChange={(e) => hoverOpen.set(e.open)}
             popupStyle={{ padding: 0, backgroundColor: "transparent" }}
-            trigger={<View style={{ paddingHorizontal: 8, paddingVertical: 5 }}><Text style={tx(12.5, "600", ACCENT())}>@ada</Text></View>}
-          >
-            <GlassSurface variant="popup" radius={16} style={{ width: 250, padding: 14, gap: 5 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Avatar name="Ada Lovelace" style={{ width: 30, height: 30 }} imageStyle={{ borderRadius: 15 }} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
-                <View>
-                  <Text style={tx(12.5, "700", TXT())}>Ada Lovelace</Text>
-                  <Text style={tx(10.5, "400", SUB())}>计算科学先驱</Text>
-                </View>
+            trigger={
+              <View
+                role="button"
+                accessibilityLabel="@ada"
+                focusable
+                hitSlop={8}
+                onMouseEnter={showHoverSoon}
+                onMouseLeave={() => hideHoverSoon()}
+                onFocusIn={() => keepHover()}
+                onFocusOut={() => hideHoverSoon(0)}
+                onPress={() => keepHover()}
+                focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
+                style={{ paddingHorizontal: 8, paddingVertical: 5 }}
+              >
+                <Text style={tx(12.5, "600", ACCENT())}>@ada</Text>
               </View>
-              <Text style={tx(11.5, "400", SUB())}>为分析机写下了第一段程序，也留下了诗意科学。</Text>
-            </GlassSurface>
+            }
+          >
+            <View onMouseEnter={keepHover} onMouseLeave={() => hideHoverSoon()} style={{ borderRadius: 16 }}>
+              <GlassSurface variant="popup" radius={16} style={{ width: 250, padding: 14, gap: 5 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Avatar name="Ada Lovelace" style={{ width: 30, height: 30 }} imageStyle={{ borderRadius: 15 }} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
+                  <View>
+                    <Text style={tx(12.5, "700", TXT())}>Ada Lovelace</Text>
+                    <Text style={tx(10.5, "400", SUB())}>计算科学先驱</Text>
+                  </View>
+                </View>
+                <Text style={tx(11.5, "400", SUB())}>为分析机写下了第一段程序，也留下了诗意科学。</Text>
+              </GlassSurface>
+            </View>
           </HoverCard>
           <View
-            style={{ borderRadius: 10 }}
+            style={{ borderRadius: 10, alignSelf: "flex-start" }}
+            onMouseEnter={showTipSoon}
+            onMouseLeave={hideTip}
+            onFocusIn={() => tipOpen.set(true)}
+            onFocusOut={hideTip}
             tooltip={
-              <Tooltip placement="top" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 9, backgroundColor: glassPopup(), borderWidth: 1, borderColor: HAIR() }}>
+              <Tooltip open={tipOpen()} delay={120} placement="top" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 9, backgroundColor: glassPopup(), borderWidth: 1, borderColor: HAIR() }}>
                 <Text style={tx(11, "500", TXT())}>保存到本地草稿（⌘S）</Text>
               </Tooltip>
             }
@@ -707,27 +825,34 @@ function OverlayCard(props: { w: number }) {
           <Menu
             offset={4}
             trigger={
-              <View role="button" style={{ height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}>
+              <View
+                role="button"
+                accessibilityLabel="更多操作"
+                focusable
+                hitSlop={8}
+                focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }}
+                style={{ height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}
+              >
                 <Text style={tx(12, "600", TXT())}>更多操作 ▾</Text>
               </View>
             }
             popupStyle={{ padding: 0, backgroundColor: "transparent" }}
           >
             <GlassSurface variant="popup" radius={16} style={{ width: 200, padding: 5, gap: 2 }}>
-              <MenuItem onSelect={() => answer.set("菜单：新建文件")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem onSelect={() => menuAnswer.set("菜单：新建文件")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
                 <Text style={tx(12, "500", TXT())}>新建文件</Text>
               </MenuItem>
-              <MenuItem onSelect={() => answer.set("菜单：重命名")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem onSelect={() => menuAnswer.set("菜单：重命名")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
                 <Text style={tx(12, "500", TXT())}>重命名…</Text>
               </MenuItem>
               <MenuSeparator style={{ height: 1, backgroundColor: HAIR(), marginVertical: 3 }} />
-              <MenuItem destructive onSelect={() => answer.set("菜单：删除")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem destructive onSelect={() => menuAnswer.set("菜单：删除")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
                 <Text style={tx(12, "500", glassDanger())}>删除</Text>
               </MenuItem>
             </GlassSurface>
           </Menu>
           <GButton label="显示 Toast" size="sm" onPress={showToast} />
-          <Text style={tx(11, "400", SUB())}>点 Menu 项会更新下方结果：{answer()}</Text>
+          <Text style={tx(11, "400", SUB())}>点 Menu 项会更新下方结果：{menuAnswer()}</Text>
         </Row>
       </View>
 
@@ -751,27 +876,54 @@ function OverlayCard(props: { w: number }) {
         </GlassSurface>
       </Dialog>
 
+      <Dialog
+        open={alertOpen()}
+        animation="fade"
+        role="alertdialog"
+        onOpenChange={(e) => {
+          if (!e.open) alertDone.set("未选择操作（Esc / 点击遮罩关闭）");
+          alertOpen.set(e.open);
+        }}
+        accessibilityLabel="删除这个项目？"
+        backdropStyle={{ backgroundColor: glassScrim() }}
+        class="m-auto"
+        style={{ width: Math.min(340, windowSize().width - 36) }}
+      >
+        <GlassSurface variant="popup" radius={22} style={{ padding: 20, gap: 12 }}>
+          <Text style={tx(15, "700", TXT())}>删除这个项目？</Text>
+          <Text style={tx(12, "400", SUB())}>删除后无法恢复，项目内的 12 个文件会一并移除。</Text>
+          <Row gap={8}>
+            <View style={{ flex: 1 }} />
+            <GButton label="取消" tone="ghost" size="sm" onPress={() => answerAlert("已取消（保留项目）")} />
+            <GButton label="删除" tone="danger" size="sm" onPress={() => answerAlert("已删除（AlertDialog 返回值）")} />
+          </Row>
+        </GlassSurface>
+      </Dialog>
+
       <Sheet
         open={sheetOpen()}
         onOpenChange={(e) => sheetOpen.set(e.open)}
         side="right"
+        closeOnSwipe
         accessibilityLabel="筛选条件"
         backdropStyle={{ backgroundColor: glassScrimSoft() }}
-        popupStyle={{ width: Math.min(300, windowSize().width - 20), gap: 12, padding: 20, backgroundColor: glassSheet(), borderLeftWidth: 1, borderColor: HAIR() }}
+        popupStyle={{ width: Math.min(300, windowSize().width - 20), padding: 0, backgroundColor: "transparent", borderWidth: 0 }}
       >
-        <Text style={tx(15, "700", TXT())}>筛选</Text>
-        <Text style={tx(12, "400", SUB())}>Sheet 支持滑动关闭与底部抓取条；这里从右侧滑出，内容区域可自由放置官方控件。</Text>
-        <Row wrap>
-          <HintChip label="全部" />
-          <HintChip label="进行中" />
-          <HintChip label="已完成" />
-        </Row>
-        <View style={{ flex: 1 }} />
-        <GButton label="应用筛选" tone="primary" onPress={() => sheetOpen.set(false)} />
+        <GlassSurface variant="popup" radius={24} style={{ flex: 1, width: "100%", padding: 20, gap: 12 }}>
+          <Text style={tx(15, "700", TXT())}>筛选</Text>
+          <Text style={tx(12, "400", SUB())}>Sheet 支持滑动关闭、Esc 与焦点锁；面板本身改用共享液态玻璃 popup 材质，而不是平涂底色。</Text>
+          <Row wrap>
+            <HintChip label="全部" />
+            <HintChip label="进行中" />
+            <HintChip label="已完成" />
+          </Row>
+          <View style={{ flex: 1 }} />
+          <GButton label="应用筛选" tone="primary" onPress={() => sheetOpen.set(false)} />
+        </GlassSurface>
       </Sheet>
 
-      <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 16, alignItems: "center" }}>
-        <ToastStack placement="bottomCenter" style={{ width: 290 }} onExpandedChange={(e) => expanded.set(e.expanded)} onCancel={() => {
+      <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: windowSize().width < 720 ? 128 : 86, alignItems: "center", zIndex: 30, pointerEvents: "box-none" }}>
+        <ToastStack placement="bottomCenter" style={{ width: Math.min(290, windowSize().width - 24) }} onExpandedChange={(e) => expanded.set(e.expanded)} onCancel={() => {
           const newest = shownToast().filter((t) => t.status !== "ending").at(-1);
           if (newest) {
             toastManager.dismiss(newest.id);
@@ -781,6 +933,7 @@ function OverlayCard(props: { w: number }) {
           <Each of={shownToast()} key={(t: ToastEntry) => t.id}>
             {(t) => (
               <Toast
+                testID="toast-item"
                 transitionStatus={t().status}
                 accessibilityLabel={(t().value as { title: string }).title}
                 onDismissRequest={() => {
@@ -1030,7 +1183,7 @@ function KitCard(props: { w: number }) {
 function MaterialHero(props: { w: number }) {
   const hits = signal(0);
   return (
-    <GlassSurface variant="card" radius={26} style={{ width: props.w, padding: 20, gap: 14 }}>
+    <GlassSurface testID="hero-surface" variant="card" radius={26} style={{ width: props.w, padding: 20, gap: 14 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
         <View style={{ gap: 3, flex: 1, minWidth: 220 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -1043,8 +1196,8 @@ function MaterialHero(props: { w: number }) {
         </View>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-        <GlassButton label="确认操作" tone="primary" onPress={() => hits.update((n) => n + 1)} />
-        <GlassButton label="次要操作" tone="ghost" onPress={() => hits.update((n) => n + 1)} />
+        <GlassButton testID="hero-primary-btn" label="确认操作" tone="primary" onPress={() => hits.update((n) => n + 1)} />
+        <GlassButton testID="hero-ghost-btn" label="次要操作" tone="ghost" onPress={() => hits.update((n) => n + 1)} />
         <HintChip label="悬停 / 按住 / 松开 试试手感" />
       </View>
     </GlassSurface>
@@ -1108,6 +1261,8 @@ function Header(props: { w: number }) {
                 accessibilityLabel={"表面：" + s().label}
                 accessibilityState={{ selected: glassMode() === s().key }}
                 onPress={() => glassMode.set(s().key)}
+                hitSlop={8}
+                focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
                 style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: glassMode() === s().key ? ACCENT() : "transparent" }}
                 activeStyle={{ opacity: 0.75 }}
               >
@@ -1127,6 +1282,8 @@ function Header(props: { w: number }) {
                 accessibilityLabel={"外观：" + a().label}
                 accessibilityState={{ selected: appearance() === a().key }}
                 onPress={() => chooseAppearance(a().key)}
+                hitSlop={8}
+                focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
                 style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: appearance() === a().key ? ACCENT() : "transparent" }}
                 activeStyle={{ opacity: 0.75 }}
               >
@@ -1192,9 +1349,31 @@ function Wallpaper() {
 }
 
 function BackdropBar() {
+  const barOpen = signal(true);
+  const toggleLabel = () => (barOpen() ? "收起底图栏" : "展开底图栏");
+  if (!barOpen()) {
+    return (
+      <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
+        <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
+          <View
+            role="button"
+            accessibilityLabel="展开底图栏"
+            focusable
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
+            onPress={() => barOpen.set(true)}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6, paddingVertical: 4 }}
+          >
+            <Text style={tx(11.5, "600", TXT())}>底图 · {bgNow().label}</Text>
+            <Text style={tx(11, "600", SUB())}>▴</Text>
+          </View>
+        </GlassSurface>
+      </Overlay>
+    );
+  }
   return (
-    <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none" }}>
-      <GlassSurface variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 7, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
+    <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
+      <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 7, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6 }}>
           <Text style={tx(11, "600", SUB(), { marginRight: 2 })}>底图</Text>
           <Each of={BACKGROUNDS} key={(b) => b.key}>
@@ -1204,6 +1383,8 @@ function BackdropBar() {
                 accessibilityLabel={"切换底图：" + b().label}
                 accessibilityState={{ selected: backdrop() === b().key }}
                 onPress={() => chooseBg(b().key)}
+                hitSlop={8}
+                focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
                 style={{ width: 44, height: 28, borderRadius: 8, overflow: "hidden", borderWidth: backdrop() === b().key ? 2 : 1, borderColor: backdrop() === b().key ? ACCENT() : glassHairThumb(), backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" }}
                 activeStyle={{ opacity: 0.7, transform: [{ scale: 0.94 }] }}
               >
@@ -1216,6 +1397,18 @@ function BackdropBar() {
             )}
           </Each>
           <Text style={tx(11.5, "600", TXT(), { marginLeft: 2 })}>{bgNow().label}</Text>
+          <View
+            role="button"
+            accessibilityLabel={toggleLabel()}
+            accessibilityState={{ expanded: barOpen() }}
+            focusable
+            hitSlop={8}
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
+            onPress={() => barOpen.set(false)}
+            style={{ paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL() }}
+          >
+            <Text style={tx(11, "600", SUB())}>▾</Text>
+          </View>
         </View>
       </GlassSurface>
     </Overlay>
@@ -1232,7 +1425,7 @@ function App() {
     <View style={{ flex: 1, backgroundColor: "#070b16" }}>
       <Wallpaper />
       <Scroll style={{ flex: 1, width: "100%" }}>
-        <View style={{ width: "100%", alignItems: "center", paddingTop: 18, paddingBottom: 32, gap: 16 }}>
+        <View style={{ width: "100%", alignItems: "center", paddingTop: 18, paddingBottom: windowSize().width < 720 ? 140 : 104, gap: 16 }}>
           <Header w={contentW} />
           <MaterialHero w={contentW} />
           <KitCard w={contentW} />
@@ -1246,7 +1439,7 @@ function App() {
             <DataCard w={cardW} />
             <CoverageCard w={cardW} />
           </View>
-          <Text style={tx(10.5, "400", FAINT(), { textAlign: "center", paddingHorizontal: 20, textShadow: "0 1px 10px " + glassTextShadowStrong() })}>
+          <Text testID="page-footer" style={tx(10.5, "400", FAINT(), { textAlign: "center", paddingHorizontal: 20, textShadow: "0 1px 10px " + glassTextShadowStrong() })}>
             NSH 0.11 · 全部示例使用 nsh/base 官方组件 · 统一液态玻璃材质（自研共享 WGSL Shader）· 未在本页的重型组件：DataTable / DiffView / Editor / RichEditor / Terminal / TextView / DockArea / SplitView / NavStack / Command / Combobox / EmojiPicker / ColorPicker / Plot
           </Text>
         </View>
