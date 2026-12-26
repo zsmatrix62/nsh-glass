@@ -172,6 +172,6 @@ assertGlassTokens(true);    // 连 GLASS_EXAMPLE_TOKENS 一起查（58）
 1. token 级配对：以 `preview/theme.json` 的 `background` 为底，按 alpha 逐层合成 popup / sheet / toast / card tint / fallback / tabs / button / switch / chip 等；
 2. 合成表面配对：按 `src/surface.tsx` 的 `GLASS` 内部公式（`calm`/`held`/tint/饱和度/亮色亮度下限/暗色亮度上限 + 暗色最坏受光增量）在**亮底图与暗底图极值**上分别合成 `hybrid`/`liquid`/`frosted` 三表面与 primary/ghost 按钮，检查 `glass-text`、`-sub`、`-faint`、`accent`、`danger` 与按钮文字。
 
-结果：阶段 3g 修正 tint 0–255/0–1 混用 bug 并同步 floor 后 **138/138 通过，0 项未达 AA**（详见最新 `docs/verification/contrast-*.md`）。真实渲染对比由 `verify-cdp.mjs` 截图像素采样独立验证：页脚 38 组合最低 17.14、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮均 ≥4.5；覆盖边界见 `docs/verification.md`。请在改动 shader 光学或 token 时同步更新 `shader_surface_bg()` 并保持阈值诚实。
+结果：阶段 3g 修正 tint 0–255/0–1 混用 bug 并同步 floor 后 **138/138 通过，0 项未达 AA**（详见最新 `docs/verification/contrast-*.md`）。真实渲染对比由 `verify-cdp.mjs` 截图像素采样独立验证：页脚 36 组合最低 17.14、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮最低 **5.47**；覆盖边界见 `docs/verification.md`。请在改动 shader 光学或 token 时同步更新 `shader_surface_bg()` 并保持阈值诚实。
 
 已知限制（非本轮阻塞）：仍存在亮色 `liquid` 顶边高光偏亮的主观调优、亮色 GlassButton 偏乳白胶囊的观感增强、同屏 shader 层数/双阴影低端 GPU 性能观察、真机 GPU 帧率/触摸/其它浏览器验证，延后到 0.2（见 CHANGELOG Known limitations）。

@@ -67,7 +67,7 @@ node scripts/verify-perf.mjs [--url URL]
 - 交互：`GlassTabs`、`GlassSwitch`（旋钮开/关位、中心、文字标签、左右轨道六种点击 + Space/Enter + 命中区 ≥44pt + 隔空投送旋钮）、`GlassButtonGroup`、`GlassButton` 计数、底图切换、Dialog 打开与 Esc 关闭。
 - 浮层/反馈：Tooltip 悬停出现「保存到本地草稿（⌘S）」、HoverCard 悬停出现「Ada Lovelace」面板（亮/暗截图）；Toast 在底栏上方且 elementFromPoint 命中文本、页脚在最大滚动处完整可见（桌面/移动 × 亮/暗）；Sheet/AlertDialog 打开时存在新增 shader canvas（玻璃 popup 材质）并支持 Esc 关闭。
 - 焦点/降级：Tab 遍历检查焦点环 `outlineStyle=solid`、`outlineWidth>=2` 且亮/暗 token 颜色正确；`?nowebgl=1` 屏蔽 WebGL 后验证 GlassSurface/GlassButton 背景由亮 token 切到暗 token 再切回亮。
-- 阶段 3g 起以上全部 PASS（130/130 检查，退出码 0）；新增 GButton 浅→深→浅、页脚 38 组合像素对比、20 组合全页可见文字运行期对比、底图栏收起/展开、亮/暗焦点扫描与命中区审计；不要用脚本参数掩盖新回归。`verify-cdp.mjs` 支持 `VERIFY_CDP_ONLY_NEW=1` / `VERIFY_CDP_SKIP_*` 仅用于调试分段，最终验收必须无跳过跑全量。
+- 阶段 3g 起以上全部 PASS（130/130 检查，退出码 0）；新增 GButton 浅→深→浅、页脚 36 组合像素对比、20 组合全页可见文字运行期对比、底图栏收起/展开、亮/暗焦点扫描与命中区审计；不要用脚本参数掩盖新回归。`verify-cdp.mjs` 支持 `VERIFY_CDP_ONLY_NEW=1` / `VERIFY_CDP_SKIP_*` 仅用于调试分段，最终验收必须无跳过跑全量。
 
 ### 像素脚本阈值（固定）
 
@@ -80,7 +80,7 @@ node scripts/verify-perf.mjs [--url URL]
 ### 对比度脚本口径
 
 - 138 对，阈值保持 4.5（正文/标签/按钮/强调/危险）/3.0（UI/焦点），不放宽。除了以 `preview/theme.json` 的 `background` 作基底的 token 级 alpha 合成，还按 `src/surface.tsx` 的 `GLASS` 内部公式（`calm`/`held`/tint/饱和度/亮色亮度下限/暗色亮度上限 + 最坏受光增量）在亮底图与暗底图极值上合成 hybrid/liquid/frosted 三表面与 primary/ghost 按钮。
-- 阶段 3g 记录：修正 tint 0–255→0–1 归一化 bug 并同步 floor（hybrid 0.44 / liquid 0.43 / frosted 0.48）后 token/公式级 138/138 通过；并须以 `verify-cdp.mjs` 运行期实际采样为准（页脚 38 组合最低 17.14、20 组合可见文字最低 4.61、GButton 7 按钮均 ≥4.5），不要把 token 级数字宣称为所有实际渲染像素结论。改 shader 光学或 token 时必须同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值诚实；报告要如实列出失败项，不要改阈值掩盖。
+- 阶段 3g 记录：修正 tint 0–255→0–1 归一化 bug 并同步 floor（hybrid 0.44 / liquid 0.43 / frosted 0.48）后 token/公式级 138/138 通过；并须以 `verify-cdp.mjs` 运行期实际采样为准（页脚 36 组合最低 17.14、20 组合可见文字最低 4.61、GButton 7 按钮最低 **5.47**），不要把 token 级数字宣称为所有实际渲染像素结论。改 shader 光学或 token 时必须同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值诚实；报告要如实列出失败项，不要改阈值掩盖。
 
 ### 性能脚本口径
 

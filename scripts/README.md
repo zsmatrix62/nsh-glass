@@ -56,8 +56,8 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   - 无 WebGL 降级：`?nowebgl=1` 屏蔽 HTMLCanvasElement/OffscreenCanvas 的 webgl2，验证 `GlassSurface`/`GlassButton` 背景亮→暗→亮，截图 `fallback-*`（2）；
   - GlassButton 悬停→按住→松开过程帧（5 张）；hover 基准前等待 2000ms 让 `hoverY 144/8.2` 弹簧完全回稳；松开首帧用 `Page.startScreencast` 抓取首帧，避免 SwiftShader 下 `captureScreenshot` 300–500ms 延迟导致弹簧已回弹；release-2 等待 500ms 后截图，保证回稳帧采样稳定（阈值不放宽）。
   - console error / pageerror / Log error / HTTP >=400 / loadingFailed，横向溢出检查。
-- 阶段 3g 新增：GButton 浅→深→浅颜色与实际对比；页脚 38 组合元素隐藏后截图像素对比；全页 20 组合可见文字运行期对比；底图栏收起/展开 4 组合；亮/暗全页 Tab 焦点扫描（每侧 82 个交互停靠，忽略浏览器自动纳入的 Carousel 内部滚动容器）；命中区审计（121 节点，1 个 nsh/base 上游例外）；报告 JSON 记录 `footerContrast`/`renderContrast`/`gbuttonTheme`/`backdropBar`/`focusStops`/`hitTargets`。
-- 输出：`cdp-<ts>/` 下 36 张 PNG（含 footer 裁切小图）+ `cdp-report.json` / `.md`；退出码 0 全过（当前 130/130 检查）/ 1 有错误或失败。
+- 阶段 3g 新增：GButton 浅→深→浅颜色与实际对比；页脚 36 组合元素隐藏后截图像素对比；全页 20 组合可见文字运行期对比；底图栏收起/展开 4 组合；亮/暗全页 Tab 焦点扫描（每侧 82 个交互停靠，忽略浏览器自动纳入的 Carousel 内部滚动容器）；命中区审计（121 节点，1 个 nsh/base 上游例外）；报告 JSON 记录 `footerContrast`/`renderContrast`/`gbuttonTheme`/`backdropBar`/`focusStops`/`hitTargets`。
+- 输出：`cdp-<ts>/` 下 73 张 PNG（36 张截图 + 36 张 footer 裁切小图 + 1 张 `press-release-1` 过程帧）+ `cdp-report.json` / `.md`；退出码 0 全过（当前 130/130 检查）/ 1 有错误或失败。
 - 最近运行：线上运行退出 0，**130/130 PASS**，0 错误；记录 `docs/verification/cdp-20261226T173432Z/`。无头 WebGL 为 SwiftShader。
 
 ### `scripts/verify-pixels.py`
