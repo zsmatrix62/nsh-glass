@@ -22,12 +22,12 @@ python3 --version          # 标准库即可，无需 PIL/numpy
 
 ```bash
 nsh check preview           # 类型/打包检查；退出码 0 且 0 错误
-nsh test preview            # 行为断言：2 tests passed, 0 failed
+nsh test preview            # 行为断言：6 tests passed, 0 failed（App + LibraryFixture）
 nsh test preview --trace    # 可选：观测 commit/mount 操作数（perf 行在 stderr，步骤在 stdout）
 ```
 
-- `nsh check` 0 错误证明库导入、token 名与预览应用一致；`nsh test preview` 覆盖 Gallery 渲染、GlassButton/GlassTabs/GlassSwitch/GlassButtonGroup、三表面切换、亮/暗外观切换、Dialog。
-- 在**第三方应用**中：先 `nsh add --path ../nsh-glass`（或发布后 `nsh add github:zsmatrix62/nsh-glass`）并合并 `theme.tokens.json` 到应用 `theme.json`，设 `"appearance": "system"`，再在应用根运行 `nsh check` / `nsh test`。缺 `glass-*` token 时 check 会报 token 缺失，先把 61 对补齐再判断其它问题。
+- `nsh check` 0 错误证明库导入、token 名与预览应用一致；`nsh test preview` 覆盖 Gallery 渲染、三表面/亮暗切换、Dialog、GlassSwitch 旋钮/中心/标签/两侧轨道真实点击与 ≥44pt 命中、GlassButton 单一 testID/长标签自适应、GlassTabs/Switch 受控外部重置与 disabled、无 shader 降级亮→暗→亮响应式。
+- 在**第三方应用**中：先 `nsh add --path ../nsh-glass`（相对路径，避免绝对路径写进 lock；或发布后 `nsh add github:zsmatrix62/nsh-glass`）并合并 `theme.tokens.json` 到应用自带 `theme.json`（core 22 必需，建议 58 全量），设 `"appearance": "system"`，再在应用根运行 `nsh check` / `nsh test`。缺 `glass-*` token 时 `nsh check` 常以 TS2345 at `src/theme.ts` 暴露；`nsh package` 可能仅 warn 仍构建；运行时 `read()` 每缺失 token warn 一次并安全回退；可在启动/CI 调 `assertGlassTokens()` 硬校验。
 
 ## 2. 打包与部署脚本
 
@@ -37,7 +37,7 @@ bash scripts/deploy-preview.sh    # 默认 DRY-RUN，只打印目标不写文件
 bash scripts/deploy-preview.sh --confirm   # 才会 rsync 到 /home/kyle/prototypes/nsh-glass/ 并 curl -sI 校验
 ```
 
-- 本阶段/只改文档时不需要跑 `--confirm`；部署只允许写 `/home/kyle/prototypes/nsh-glass/`。
+- 只有任务明确允许部署且全部验证通过时才跑 `--confirm`；部署只允许写 `/home/kyle/prototypes/nsh-glass/`。本地复跑可用 `--url http://127.0.0.1:PORT/` 指向 `build-preview.sh` 产物静态服务。
 - 验证部署产物：`grep 'rel="icon"' <app_dir>/index.html`；`curl -sI https://proto.eeerr.cc/nsh-glass/` 应为 200。
 
 ## 3. 材质 / 视觉验证脚本
@@ -54,18 +54,20 @@ node scripts/verify-perf.mjs [--url URL]
 
 | 脚本 | 输入 | 输出 | 失败条件（非零） |
 |---|---|---|---|
-| `verify-tokens.py` | `src/theme.ts`、`preview/theme.json`、`theme.tokens.json`、`src/` | `docs/verification/tokens-<ts>.json` | 61 项数量/重复、light/dark 缺项或不成对、`theme.tokens.json` 漂移、`src/` raw hex |
-| `verify-cdp.mjs` | URL（默认线上部署页；支持本地 serve `--url`） | `docs/verification/cdp-<ts>/`（21 张 PNG + `cdp-report.json/.md`） | console error / pageerror / HTTP>=400 / loadingFailed、横向溢出（scrollWidth vs innerWidth）、交互或过程帧检查失败、页面未加载 |
+| `verify-tokens.py` | `src/theme.ts`、`preview/theme.json`、`theme.tokens.json`、`src/` | `docs/verification/tokens-<ts>.json` | core 22 + example 36 = 58 数量/重复/交叠、死 token 残留、访问函数缺失、core 未被源码使用、light/dark 缺项或不成对、`theme.tokens.json` 漂移、`src/` raw hex |
+| `verify-cdp.mjs` | URL（默认线上部署页；支持本地 serve `--url`） | `docs/verification/cdp-<ts>/`（37 张 PNG + `cdp-report.json/.md`） | console error / pageerror / HTTP>=400 / loadingFailed、横向溢出（scrollWidth vs innerWidth）、Switch 六点真实点击+键盘、Tooltip/HoverCard 悬停、Toast/页脚遮挡、Sheet/AlertDialog 玻璃 shader canvas、焦点环、无 WebGL 降级、交互或过程帧失败、页面未加载 |
 | `verify-pixels.py` | 最新 `cdp-<ts>/` 与 `docs/verification/baseline/` | `docs/verification/pixels-<ts>.json/.md` | 确定性失败、亮暗/三表面差异过小、按压过程帧无变化、基线回归超阈值、缺少截图 |
-| `verify-contrast.py` | `preview/theme.json` + `theme.tokens.json` | `docs/verification/contrast-<ts>.json/.md` | 任一配对低于 4.5（正文）或 3.0（大字/UI 组件） |
+| `verify-contrast.py` | `preview/theme.json` + `theme.tokens.json` | `docs/verification/contrast-<ts>.json/.md` | 138 对任一低于 4.5（正文/标签/按钮/强调/危险）或 3.0（UI 组件），或 token 不一致 |
 | `verify-perf.mjs` | 当前源码 + 编译产物 + 线上/本地 URL | `docs/verification/perf-<ts>.json/.md` | 构建/trace/CDP 关键步骤失败 |
 
 ### CDP 脚本实际检查什么
 
-- 亮/暗 × `hybrid/liquid/frosted` × `1280×900` 与 `390×844` 共 12 张截图；同状态重复截图 2×2 张（确定性）；GlassButton 悬停→按住→松开 5 张过程帧。
+- 亮/暗 × `hybrid/liquid/frosted` × `1280×900` 与 `390×844` 共 12 张截图；同状态重复截图 2×2 张（确定性）；GlassButton 悬停→按住→松开 5 张过程帧；Toast/页脚、Tooltip/HoverCard、Sheet/AlertDialog、焦点环、无 WebGL 降级等截图共 37 张。
 - 每次切换后检查可见状态文案（如 `外观状态 · 浅色 / 选择 浅色`、`表面 · 磨砂`）；表面对比度/亮暗切换/外观切换都由真实 Input 事件驱动。
-- 交互：`GlassTabs`、`GlassSwitch`（分别点轨道中心与空余侧）、`GlassButtonGroup`、`GlassButton` 计数、底图切换、Dialog 打开与 Esc 关闭。
-- 记录的已知真实行为：GlassSwitch 点击中心（旋钮位置）不触发切换、仅空余侧生效 → 脚本会 FAIL 该项（退出码 1），这是产品缺陷证据，不要用脚本参数掩盖。
+- 交互：`GlassTabs`、`GlassSwitch`（旋钮开/关位、中心、文字标签、左右轨道六种点击 + Space/Enter + 命中区 ≥44pt + 隔空投送旋钮）、`GlassButtonGroup`、`GlassButton` 计数、底图切换、Dialog 打开与 Esc 关闭。
+- 浮层/反馈：Tooltip 悬停出现「保存到本地草稿（⌘S）」、HoverCard 悬停出现「Ada Lovelace」面板（亮/暗截图）；Toast 在底栏上方且 elementFromPoint 命中文本、页脚在最大滚动处完整可见（桌面/移动 × 亮/暗）；Sheet/AlertDialog 打开时存在新增 shader canvas（玻璃 popup 材质）并支持 Esc 关闭。
+- 焦点/降级：Tab 遍历检查焦点环 `outlineStyle=solid`、`outlineWidth>=2` 且亮/暗 token 颜色正确；`?nowebgl=1` 屏蔽 WebGL 后验证 GlassSurface/GlassButton 背景由亮 token 切到暗 token 再切回亮。
+- 阶段 3d 起以上全部 PASS（60/60 检查，退出码 0）；不要用脚本参数掩盖新回归。
 
 ### 像素脚本阈值（固定）
 
@@ -77,8 +79,8 @@ node scripts/verify-perf.mjs [--url URL]
 
 ### 对比度脚本口径
 
-- 用 `preview/theme.json` 的 `background` 作基底，按 alpha 逐层合成 tint/popup/fallback/button 底色，再按 WCAG 2.1 相对亮度算比值；这是 **token 级保守估算**，不是逐像素测量，真实玻璃底图由 WGSL 决定。
-- 当前记录有 9 项未达 AA（`glass-text-faint` 约 3.1–3.6:1；亮色 `glass-switch-off` 轨道 / `glass-knob` 与暗色关态轨道 <3:1）。报告要如实列出，不要在验证脚本里改阈值掩盖。
+- 138 对，阈值保持 4.5（正文/标签/按钮/强调/危险）/3.0（UI/焦点），不放宽。除了以 `preview/theme.json` 的 `background` 作基底的 token 级 alpha 合成，还按 `src/surface.tsx` 的 `GLASS` 内部公式（`calm`/`held`/tint/饱和度/亮色亮度下限/暗色亮度上限 + 最坏受光增量）在亮底图与暗底图极值上合成 hybrid/liquid/frosted 三表面与 primary/ghost 按钮。
+- 阶段 3d 记录：138/138 全部通过（0 项未达 AA）。改 shader 光学或 token 时必须同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值诚实；报告要如实列出失败项，不要改阈值掩盖。
 
 ### 性能脚本口径
 
@@ -97,7 +99,7 @@ node scripts/verify-perf.mjs [--url URL]
 
 - 真机 GPU 连续动画帧率、按压/回弹手感（需真机 `--fps` 与人工）。
 - 无 shader 真机降级观感（无头始终走 SwiftShader shader 路径；Linux/GPUI 不绘制 `backdropFilter` 时的可读性需真机）。
-- 系统级 `reduceMotion` / OS 深色模式切换路径（脚本只做显式外观按钮与模块级 `setColorScheme`；代码路径需审阅）。
+- 系统级 `reduceMotion` / OS 深色模式切换路径（脚本只做显式外观按钮与模块级 `setColorScheme`；无 shader 降级已用模块 stub 与 `?nowebgl=1` 覆盖亮/暗切换，但真实无 shader GPU/Linux 不绘制 `backdropFilter` 的观感仍待真机复核）。
 - 第三方应用在自己的 `theme.json` 缺 token 时的运行时表现（可用临时应用在 `/tmp` 实验，勿改仓库）。
 - 不同 DPI/字体/真实触摸设备与 Safari/Firefox。
 
@@ -108,11 +110,11 @@ node scripts/verify-perf.mjs [--url URL]
 接入 GitHub Actions 时：
 1. 安装 NSH >= 0.11 并加 `$HOME/.local/bin` 到 PATH；准备 Node 22+、Python 3、Chrome（或容器内 chromium）。
 2. 缓存依赖/工具；每步保存退出码与 `docs/verification/` artifact。
-3. 注意当前 `verify-cdp.mjs` 与 `verify-contrast.py` 因已知产品缺陷会非零退出：修复前不要把这两步直接做成硬卡点，或先修复 `GlassSwitch` 命中/点击与对比度 token，再把它们设为必需 gate。
+3. 阶段 3d 后 `verify-cdp.mjs`、`verify-contrast.py`、`verify-tokens.py`、`verify-pixels.py` 均可作为硬卡点（全部退出 0）；基线更新走显式 PR（`--update-baseline`），不在 CI 自动更新。
 4. 线上 URL 验证依赖外网与部署状态；CI 可用本地 `nsh package` + 静态 server，通过 `--url http://127.0.0.1:PORT` 指向。
 5. 基线更新走显式 PR（`verify-pixels.py --update-baseline`），不在 CI 自动更新。
 
 ## 7. 汇报模板
 
-- 命令 + 退出码 + 输出摘要（例如 `nsh check preview` → 0 错误；`nsh test preview` → 2 passed；各脚本 → 报告路径与 pass/fail 数）。
+- 命令 + 退出码 + 输出摘要（例如 `nsh check preview` → 0 错误；`nsh test preview` → 6 passed；各脚本 → 报告路径与 pass/fail 数）。
 - 真实记录路径（`docs/verification/...`）；失败项单列「发现的问题」并给证据（文件/坐标/比值），附上限制说明（SwiftShader/未真机验证）。

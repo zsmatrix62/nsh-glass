@@ -30,11 +30,11 @@ NSH 平台专属的**液态玻璃（Liquid Glass）**材质与组件库：以共
 ```bash
 # 发布后
 nsh add github:zsmatrix62/nsh-glass
-# 本地仓库开发（路径按你的目录调整）
+# 本地仓库开发（用相对路径，避免绝对路径写进 nsh.lock；按你的目录调整）
 nsh add --path ../nsh-glass
 ```
 
-2. 合并主题 token：把 `theme.tokens.json` 里的 `cssVars.light` / `cssVars.dark` 合并进你应用 `theme.json` 的 `cssVars.light` / `cssVars.dark`。该文件包含 `GLASS_REQUIRED_TOKENS` 全部 61 项，亮/暗成对。
+2. 合并主题 token：宿主必须有自己的 `theme.json`（`cssVars.light` / `cssVars.dark` 结构），把 `theme.tokens.json` 里的两套合并进去。文件包含 **58** 个 `glass-*` token（亮/暗成对）：库组件直接使用的 22 项 `GLASS_CORE_TOKENS`，以及 Gallery / 自定义配方使用的 36 项 `GLASS_EXAMPLE_TOKENS`。宿主至少补齐 core 22 项，建议全量合并 58 项以获得 Gallery 同款配色。
 
 ```bash
 # 有 jq 时（保留你原有的其它 token）
@@ -59,7 +59,9 @@ json.dump(theme, open("theme.json", "w"), ensure_ascii=False, indent=2)
 { "appearance": "system", "theme": "theme.json" }
 ```
 
-完成后再运行 `nsh check` 确认 `token()` 名称与 `theme.json` 一致。详细 token 契约见 [`docs/theming.md`](docs/theming.md)。
+完成后再运行 `nsh check` 确认 `token()` 名称与 `theme.json` 一致。`nsh-glass/theme` 子路径导入已实测可用（与 `nsh-glass` 共用同一份 `src/theme.ts`）。详细 token 契约、失败模式与缺 token 排查见 [`docs/theming.md`](docs/theming.md)。
+
+> **v0.1.0 公共 API 范围**：仅 `GlassSurface` + 4 个控件（`GlassButton` / `GlassTabs` / `GlassSwitch` / `GlassButtonGroup`）+ token 辅助（`glassMode` / `surfaceNum` / `glassTint` / `GLASS_CORE_TOKENS` / `GLASS_EXAMPLE_TOKENS` / `assertGlassTokens` / `glass*()`）。Gallery 中其余 42 个组件是官方 `nsh/base` 示例，不属于本库导出。`reduceMotion` 来自 `nsh` 全局，不由本库导出。
 
 ## 最小可运行示例
 
@@ -95,17 +97,20 @@ mount(App);
 
 | 导出 | 类型 / 签名 | 说明 |
 |---|---|---|
-| `GlassSurface` | `(props: GlassSurfaceProps) => JSX.Element` | 任意尺寸的液态玻璃容器；默认 `variant="card"`、`radius=24`；`surface` 可覆盖全页表面；`renderScale` 首选性能旋钮；无 shader 时静态毛玻璃降级 |
-| `GlassButton` | `(props: GlassButtonProps) => JSX.Element` | 主/幽灵按钮（`tone: "primary" \| "ghost"`）；悬停追光鼓胀、按住生长、松开回弹；`renderScale=0.65` |
-| `GlassTabs` | `(props: GlassTabsProps) => JSX.Element` | 分段控件，选中片为滑行通透镜片（`options` / `value` / `onChange(i)`） |
-| `GlassSwitch` | `(props: GlassSwitchProps) => JSX.Element` | 玻璃开关（`label` / `on` / `onChange(v)`），旋钮穿过轨道时鼓成 1.55× 镜片 |
-| `GlassButtonGroup` | `(props: GlassButtonGroupProps) => JSX.Element` | 一整块玻璃的一体化按钮组（`items: { label, onPress }[]`），整块随指针鼓胀 |
+| `GlassSurface` | `(props: GlassSurfaceProps) => JSX.Element` | 任意尺寸的液态玻璃容器；默认 `variant="card"`、`radius=24`；`surface` 可覆盖全页表面；`renderScale` 首选性能旋钮；`allowBright` 仅供高亮发光件（如开关旋钮）跳过暗色亮度上限；无 shader 时静态毛玻璃降级 |
+| `GlassButton` | `(props: GlassButtonProps) => JSX.Element` | 主/幽灵按钮（`tone: "primary" \| "ghost"`）；`minWidth` 176/148 + 内边距自适应、长标签不裁切；`onLayout` 实测宽高驱动 shader；悬停追光鼓胀、按住生长、松开回弹；`disabledStyle` + 禁用抑制动效；`renderScale=0.65` |
+| `GlassTabs` | `(props: GlassTabsProps) => JSX.Element` | 分段控件，选中片为滑行通透镜片；**受控**（`value` 唯一状态源，外部重置即时同步）；`options` / `value` / `onChange(i)` / `disabled` |
+| `GlassSwitch` | `(props: GlassSwitchProps) => JSX.Element` | 玻璃开关（`label` / `on` / `onChange(v)` / `disabled`）；**受控**；整块开关+标签行 `role=switch` 命中区 ≥44pt，点击旋钮/中心/标签/轨道与 Space/Enter 均切换 |
+| `GlassButtonGroup` | `(props: GlassButtonGroupProps) => JSX.Element` | 一整块玻璃的一体化按钮组（`items: { label, onPress, disabled? }[]`），整块随指针鼓胀，项支持 `disabled` |
 | `GlassMode` / `GlassVariant` | `"hybrid" \| "liquid" \| "frosted"` / `"card" \| "popup" \| "chip"` | 表面与变体类型 |
-| `glassMode` | `Signal<GlassMode>`（默认 `"hybrid"`） | 全页表面模式 signal，`glassMode.set("liquid")` 即切换全页 |
+| `glassMode` | `Signal<GlassMode>`（默认 `"hybrid"`，不持久化） | 全页表面模式 signal，`glassMode.set("liquid")` 即切换全页；与 `GlassVariant`（容器形状/默认 tint）是两个维度 |
 | `surfaceNum` | `(mode?: GlassMode) => number` | 表面模式到 shader uniform 数值（0/1/2） |
 | `glassTint` | `(variant?: GlassVariant) => string` | 取某变体的默认玻璃 tint token |
-| `GLASS_REQUIRED_TOKENS` | 61 个 token 名的只读数组 | 宿主 `theme.json` 必须成对提供的 `glass-*` token 清单 |
-| `glass*()` | 61 个访问函数 | 如 `glassText()`、`glassTextSub()`、`glassHair()`、`glassTintCard()` 等，全部返回当前亮/暗 token 值 |
+| `GLASS_CORE_TOKENS` | 22 个 token 名的只读数组 | 库组件实际使用、宿主 `theme.json` 必须成对提供的核心 token |
+| `GLASS_EXAMPLE_TOKENS` | 36 个 token 名的只读数组 | Gallery / 自定义配方使用的示例 token（可选合并） |
+| `GLASS_ALL_TOKENS` / `GLASS_REQUIRED_TOKENS` | 58 项全量 / core 22 项别名 | 兼容旧导出：`GLASS_REQUIRED_TOKENS === GLASS_CORE_TOKENS` |
+| `assertGlassTokens(all?)` | `(all?: boolean) => true` | 宿主应用启动/CI 自检；缺失时打印并抛错（`all=true` 连示例 token 一起查） |
+| `glass*()` | 58 个访问函数 | 如 `glassText()`、`glassTextSub()`、`glassHair()`、`glassTintCard()` 等，全部返回当前亮/暗 token 值；缺 token 时一次性 `console.warn` + 安全回退 |
 | `GlassSurfaceProps` 等 | TypeScript 类型 | 各组件 props 与 `GlassToken` 类型 |
 
 从 `nsh-glass/theme` 可单独导入同一套主题层（`GlassMode`、`glassMode`、`surfaceNum`、`GLASS_REQUIRED_TOKENS`、`glassTint`、全部 `glass*()` 访问函数）。逐项 props 表、默认值、受控/非受控与可访问性见 [`docs/api.md`](docs/api.md)。
@@ -124,22 +129,24 @@ mount(App);
 
 ## 亮 / 暗主题
 
-- `preview/theme.json` 的 `cssVars.light` / `cssVars.dark` 定义完整亮暗两套 token；`theme.tokens.json` 抽出第三方需合并的 61 个 `glass-*` token（与 `preview/theme.json` 值一致，由 `scripts/verify-tokens.py` 防漂移）。
-- 应用 `nsh.json` 设 `"appearance": "system"`，运行时用 `setColorScheme("light" | "dark" | "system")`（从 `nsh` 导入）；`colorScheme()` 响应式读取当前外观。
-- Gallery 顶部提供「外观：系统 / 浅色 / 深色」切换与可见状态文案；shader 通过 `appearance` uniform 在亮色下减弱天光叠加、加深投影，**不改变暗色现有视觉**。
-- token 分组、命名、合并与缺 token 排查见 [`docs/theming.md`](docs/theming.md)。
+- `preview/theme.json` 的 `cssVars.light` / `cssVars.dark` 定义完整亮暗两套 token；`theme.tokens.json` 抽出第三方需合并的 **58** 个 `glass-*` token（22 core + 36 example，与 `preview/theme.json` 值一致，由 `scripts/verify-tokens.py` 防漂移）。
+- 应用 `nsh.json` 设 `"appearance": "system"`，运行时用 `setColorScheme("light" | "dark" | "system")`（从 `nsh` 导入）；`colorScheme()` 响应式读取当前外观。宿主 `nsh.json` 若锁死 `light`/`dark`，`setColorScheme()` 无效，必须改为 `"system"`。
+- Gallery 顶部提供「外观：系统 / 浅色 / 深色」切换与可见状态文案；shader 通过 `appearance` uniform 在亮色下减弱天光叠加、加深投影并保证表面亮度下限；暗色下在亮底图上施加亮度上限，保证白字/标签 AA。暗色默认首屏的材质观感保持原有暗色方向（对比度修正带来必要文字/按钮变化）。
+- **`glassMode` 默认 `hybrid` 且不持久化**；`GlassVariant` 是 `card`/`popup`/`chip` 的容器变体（默认 tint 与 renderScale），两者不要混淆。
+- token 分组、命名、合并、失败模式（`nsh check` TS2345 / `nsh package` 仅 warn / 运行时 undefined 与 uniform 警告）、版本化规则见 [`docs/theming.md`](docs/theming.md)。
 
 ## 无 shader 降级
 
-- 通过 `shadersAvailable()` 分支：可用时走共享 WGSL `Shader`；不可用（平台无 shader / 编译失败）时降级为静态毛玻璃 `View`。
-- 降级样式：`backdropFilter: blur(20px)` + `glass-fallback-bg` 半透明底色（亮 0.88 / 暗 0.74，保证宿主不绘制 blur 时仍可读）+ `glass-hair` 细边 + `glass-shadow-card` 投影；不使用白描边 / 外发光。
-- 降级态不启用指针追光、悬停鼓胀、按压形变与折射色散；常量材质仍保留。
-- 无 shader 只是兜底，不是默认观感；不得用毛玻璃冒充液态玻璃。
+- 通过 `shadersAvailable()` 分支：可用时走共享 WGSL `Shader`；不可用（平台无 shader / 编译失败）时降级为静态毛玻璃 `View`。用 `import { shadersAvailable } from "nsh"` 可在业务侧检测。
+- **降级是静态毛玻璃，不是液态玻璃**：没有折射/色散/指针追光/悬停鼓胀/按压形变；只有 `backdropFilter: blur(20px)` + `glass-fallback-bg` 半透明底色 + `glass-hair` 细边 + `glass-shadow-card` 投影，无白描边/外发光。无 shader 只是兜底，不是默认观感，不得用毛玻璃冒充液态玻璃。
+- 降级底色成对：亮 `rgba(246,249,255,0.78)`（较早期 0.88 降低不透明度避免近白卡）/ 暗 `rgba(10,16,30,0.74)`；亮→暗、暗→亮的降级样式现在在 JSX 内联响应式读取 token（修复旧版停留在亮色白卡的问题）。
+- 验证方式：`nsh test preview` 用 `modules: { nsh: { shadersAvailable: false } }` 断言 `GlassSurface` 与 `GlassButton` 的亮→暗→亮背景跟随；`verify-cdp.mjs` 在 `?nowebgl=1` 下屏蔽 WebGL 用真实浏览器复测。
+- 限制：降级态只在无头/模块替换下验证，尚未在真实无 shader GPU（Linux/GPUI 不绘制 `backdropFilter`）上逐像素验收；见 [`docs/material.md`](docs/material.md) §5 与 [`docs/verification.md`](docs/verification.md)。
 
 ## `reduceMotion`
 
-- 所有弹簧入口先判 `reduceMotion()`（来自 `nsh`）：为真时用 `.set(target)` 直接落位，指针/悬停/按压事件直接返回，不启动弹簧。
-- `GlassSwitch` 跳过 1.55× 镜片鼓胀与 140ms 定时；`GlassTabs` 选中片直接跳到目标位置。
+- 所有弹簧入口先判 `reduceMotion()`（来自 `nsh` 全局，不由本库导出）：为真时用 `.set(target)` 直接落位，指针/悬停/按压事件直接返回，不启动弹簧。
+- `GlassSwitch` 跳过 1.55× 镜片鼓胀与 140ms 定时，并清理已挂起 timer；`GlassTabs` 选中片直接跳到目标位置；`GlassButton` 按压不再瞬时鼓胀；轮播/Toast 等 Gallery 内定时器也有 `cleanup`。
 - 玻璃的静态光学（受光、折射、边缘光、阴影）全部保留，只去掉时间维度。
 
 ## 目录结构
@@ -147,7 +154,7 @@ mount(App);
 ```text
 nsh-glass/
 ├── nsh.json                # TSX nshm 包元数据 + exports（nsh-glass / nsh-glass/theme）
-├── theme.tokens.json       # 第三方合并用的 61 个 glass-* token（light/dark）
+├── theme.tokens.json       # 第三方合并用的 58 个 glass-* token（22 core + 36 example，light/dark）
 ├── README.md / LICENSE / CHANGELOG.md / AGENTS.md / llms.txt
 ├── docs/
 │   ├── design-language.md  # 设计语言规范 SSOT
@@ -162,9 +169,10 @@ nsh-glass/
 │   ├── index.tsx           # 公共入口导出
 │   ├── surface.tsx         # GlassSurface + WGSL + 静态降级
 │   ├── controls.tsx        # GlassButton / GlassTabs / GlassSwitch / GlassButtonGroup
-│   └── theme.ts            # 表面模式、61 个 token 访问函数与必填清单
+│   └── theme.ts            # 表面模式、58 个 token 访问函数、core/example 契约与 assertGlassTokens()
 ├── preview/                # 示例 Gallery 应用（依赖根库，nsh.lock 已提交）
 │   ├── nsh.json / theme.json / App.tsx / App.test.tsx
+│   ├── LibraryFixture.tsx / Library.test.tsx  # 受控/disabled/testID/长标签回归夹具
 │   └── assets/             # 8 张实景底图
 ├── skills/
 │   ├── nsh-glass/SKILL.md          # 第三方接入 / 使用技能
@@ -184,17 +192,17 @@ nsh test preview                        # 行为断言全通过
 
 # 工程化与验证脚本（结果写入 docs/verification/）
 bash scripts/build-preview.sh           # 打包 web 产物 + 注入 favicon + 校验非空
-python3 scripts/verify-tokens.py        # 61 token ⊆ preview/theme.json ⊆ theme.tokens.json；src/ 零 raw hex
-node scripts/verify-cdp.mjs             # 无头 Chrome/CDP：亮暗×三表面×两视口截图、错误/404、溢出、交互、按住过程帧
+python3 scripts/verify-tokens.py        # 22 core + 36 example = 58 与 preview/theme.json、theme.tokens.json 一致；src/ 零 raw hex
+node scripts/verify-cdp.mjs             # 无头 Chrome/CDP：亮暗×三表面×两视口截图、错误/404/溢出、Switch 六点命中+键盘、Tooltip/HoverCard、Toast/页脚、Sheet/AlertDialog、焦点环、无 WebGL 降级、按住过程帧
 python3 scripts/verify-pixels.py        # 确定性 / 亮暗差异 / 三表面差异 / 按压过程帧 / 基线回归
-python3 scripts/verify-contrast.py      # WCAG 对比度配对（正文 4.5 / 大字与 UI 3.0）
+python3 scripts/verify-contrast.py      # WCAG 对比度配对 138 项（token + 三表面极端底图合成；正文 4.5 / UI 3.0）
 node scripts/verify-perf.mjs            # 产物体积、--trace 操作数、CDP 加载与粗略 rAF（限定条件）
 bash scripts/deploy-preview.sh          # 默认 dry-run；仅 --confirm 才写部署目录
 ```
 
 脚本细节、阈值、退出码与本次实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`scripts/README.md`](scripts/README.md)。最近一次真实记录在 [`docs/verification/`](docs/verification/)（带 UTC 时间戳）。
 
-> 当前已知未修复项（验证脚本发现，待总控决策，详见 `docs/verification/`）：`GlassSwitch` 真实点击轨道中心/旋钮不触发切换、命中区 56×32 偏小；`glass-text-faint` 与亮色 `glass-switch-off`/旋钮的 token 级对比度未达 AA；详见 `docs/theming.md` 的「已知问题」与 `CHANGELOG.md` 的 Known limitations。
+> 阶段 3d 修复后的验证矩阵与实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`docs/verification/`](docs/verification/)；对比度、Switch 命中、浮层等旧问题已修复并以新记录为准，基线已按有意视觉变更显式更新。
 
 ## 文档与技能索引
 
@@ -203,7 +211,7 @@ bash scripts/deploy-preview.sh          # 默认 dry-run；仅 --confirm 才写�
 | [`docs/design-language.md`](docs/design-language.md) | 设计语言规范 SSOT：材质哲学、三表面、光、token、动效、控件、可访问性、性能 |
 | [`docs/material.md`](docs/material.md) | WGSL 实现说明：uniform 映射、边缘/色散、外观 uniform、降级、renderScale |
 | [`docs/api.md`](docs/api.md) | 五个组件逐项 props 表、行为、受控/非受控、可访问性；theme 全部导出与示例 |
-| [`docs/theming.md`](docs/theming.md) | 61 token 分组/用途、亮暗成对、合并方式、appearance/setColorScheme、排查 |
+| [`docs/theming.md`](docs/theming.md) | 22 core + 36 example = 58 token 分组/用途、亮暗成对、合并方式、appearance/setColorScheme、失败模式与排查 |
 | [`docs/motion-and-performance.md`](docs/motion-and-performance.md) | 弹簧参数、reduceMotion、frameRate、指针死区、`<Each>`、实测性能与局限 |
 | [`docs/verification.md`](docs/verification.md) | 验证矩阵、脚本输入输出/退出码、CI 化建议、无头无法验证项 |
 | [`AGENTS.md`](AGENTS.md) | 后续 coding agent 的仓库指南与红线 |

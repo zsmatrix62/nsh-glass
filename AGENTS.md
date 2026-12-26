@@ -8,14 +8,14 @@
 |---|---|---|
 | `nsh.json` | 根库元数据与 `exports`（`nsh-glass` → `src/index.tsx`，`nsh-glass/theme` → `src/theme.ts`） | 只使用合法字段 `name/version/nsh/exports/dependencies`；版本标签须等于 `version` |
 | `src/index.tsx` | 公共导出入口 | 不泄漏内部实现（不要加 `_` 开头的内部导出到入口） |
-| `src/surface.tsx` | `GlassSurface` + 共享 WGSL 材质 `GLASS` + 无 shader 静态降级 | 材质唯一实现；视觉红线见下 |
-| `src/controls.tsx` | `GlassButton` / `GlassTabs` / `GlassSwitch` / `GlassButtonGroup` | 行为用 `nsh/base`；材质走 `GlassSurface` 或 `GLASS`；动画只走弹簧 |
-| `src/theme.ts` | 表面类型/`glassMode`/`surfaceNum`/`GLASS_REQUIRED_TOKENS`/61 个 `glass*()` 访问函数 | 库内零 raw hex；所有颜色来自 `token()` |
-| `preview/` | Gallery 示例应用（`App.tsx`、`App.test.tsx`、`theme.json`、`nsh.json`、`nsh.lock`、`assets/`） | 测试文件必须放这里；`nsh.json` 保持 `"appearance": "system"` |
+| `src/surface.tsx` | `GlassSurface` + 共享 WGSL 材质 `GLASS` + 无 shader 静态降级 | 材质唯一实现；视觉红线见下；降级样式必须响应式内联读取 token |
+| `src/controls.tsx` | `GlassButton` / `GlassTabs` / `GlassSwitch` / `GlassButtonGroup` | 行为用 `nsh/base`；材质走 `GlassSurface` 或 `GLASS`；动画只走弹簧；Tabs/Switch props 受控；定时器 cleanup |
+| `src/theme.ts` | 表面类型/`glassMode`/`surfaceNum`/`GLASS_CORE_TOKENS`(22)/`GLASS_EXAMPLE_TOKENS`(36)/`assertGlassTokens`/58 个 `glass*()` 访问函数 | 库内零 raw hex；所有颜色来自 `token()`；缺 token 一次性 warn + 安全回退 |
+| `preview/` | Gallery 示例应用（`App.tsx`、`App.test.tsx`、`LibraryFixture.tsx`、`Library.test.tsx`、`theme.json`、`nsh.json`、`nsh.lock`、`assets/`） | 测试文件必须放这里；`nsh.json` 保持 `"appearance": "system"` |
 | `docs/` | `design-language.md`（SSOT）+ 实现/使用文档 + `verification/` 真实记录 | 不把规范数值整段复制进其它文档，引用章节即可 |
 | `skills/` | `nsh-glass` 使用技能、`nsh-glass-verify` 验证技能 | YAML frontmatter `name` / `description`；命令路径必须真实可跑 |
 | `scripts/` | 打包/部署/验证脚本 | 仓库根运行；失败非零退出；结果写 `docs/verification/`；不引入重依赖 |
-| `theme.tokens.json` | 第三方合并用的 61 对 `glass-*` token | 必须与 `preview/theme.json`、`GLASS_REQUIRED_TOKENS` 一致 |
+| `theme.tokens.json` | 第三方合并用的 58 对 `glass-*` token（22 core + 36 example） | 必须与 `preview/theme.json`、`GLASS_CORE_TOKENS`/`GLASS_EXAMPLE_TOKENS` 一致 |
 
 ## 环境与命令
 
@@ -59,11 +59,13 @@ node scripts/verify-perf.mjs
 3. **不做白描边**：边缘光只来自真实底图取色（环境色 + 逐通道色散棱线 + 朝光弧段衰减）；禁止整圈亮线、外发光环、纯白热点、`1px solid white` 假边。
 4. **性能优化不得改变视觉**：只能降 `renderScale`、裁剪计算带、减少重绘/帧率；不得删天光、折射、色散、边缘光学。
 5. **暗色不回归**：暗色（`appearance` uniform = 0）保持既有视觉；亮色必须是玻璃而不是白卡。
-6. **亮/暗成对**：任何新 token 必须同时在 `preview/theme.json` 的 `light` 与 `dark` 定义、同步进 `theme.tokens.json`，并加入 `src/theme.ts` 的 `GLASS_REQUIRED_TOKENS` 与访问函数；三者由 `scripts/verify-tokens.py` 校验不漂移。
+6. **亮/暗成对与 22+36 契约**：任何新 token 必须同时在 `preview/theme.json` 的 `light` 与 `dark` 定义、同步进 `theme.tokens.json`，加入 `src/theme.ts` 的 `GLASS_CORE_TOKENS`（库组件实际读取）或 `GLASS_EXAMPLE_TOKENS`（Gallery/示例配方）之一并生成访问函数；core token 必须被 `surface.tsx`/`controls.tsx`/`index.tsx` 或 `glassTint()` 实际引用（无死 token）。三者由 `scripts/verify-tokens.py` 校验不漂移；`GLASS_REQUIRED_TOKENS` 是 `GLASS_CORE_TOKENS` 的兼容别名。
 7. **库内零 raw hex**：`src/` 下所有颜色必须通过 `token()` / `glass*()` 读取；`verify-tokens.py` 会扫描注释外的 `#rrggbb`。
 8. **行为归 `nsh/base`，材质归 `GlassSurface`**：不重写角色/键盘/焦点/浮层语义；焦点环用 `focusVisibleStyle`，命中区建议 >= 44pt。
-9. **动效只走弹簧**：`reduceMotion()` 为真时直接 `.set()` 落位，保留静态光学；柔和跟随声明 `frameRate: 60`，按压反馈保持跟手；指针死区 `0.75pt`；不用 JS 定时器逐帧写 signal，不读 `nsh.time` 常驻动画。
-10. **无 shader 降级**：`shadersAvailable()` 为假时走静态毛玻璃（`glass-fallback-bg` + `glassHair` 细边 + 阴影），不启用追光/鼓胀/折射；降级不是默认观感。
+9. **动效只走弹簧**：`reduceMotion()` 为真时直接 `.set()` 落位，保留静态光学；柔和跟随声明 `frameRate: 60`，按压反馈保持跟手；指针死区 `0.75pt`；不用 JS 定时器逐帧写 signal，不读 `nsh.time` 常驻动画；`GlassSwitch` 140ms timer 与 Gallery Toast 50ms interval 必须有 `cleanup`。
+10. **无 shader 降级**：`shadersAvailable()` 为假时走静态毛玻璃（响应式 `glass-fallback-bg` + `glassHair` 细边 + 阴影），不启用追光/鼓胀/折射；降级是静态毛玻璃不是液态玻璃，不是默认观感；亮/暗切换必须跟随主题。
+11. **受控 props**：`GlassTabs.value` / `GlassSwitch.on` 是唯一状态源，点击只上报 `onChange`；不要恢复内部镜像 signal。`GlassButton` 的 `tone`、`GlassSurface` 的 `variant/radius/tint` 必须响应式按需读取。
+12. **焦点与命中**：自建控件统一 `focusVisibleStyle` 用 `glassFocusRing()` 且不被父层 `overflow: hidden` 裁剪；可点目标 ≥44pt（视觉小用 `hitSlop`/外扩可点行，视觉尺寸不变）；`GlassSwitch` 内部装饰层 `pointerEvents: "none"`。
 
 ## 部署与 Git 纪律
 
@@ -76,18 +78,21 @@ node scripts/verify-perf.mjs
 
 - **PATH**：非登录 shell 找不到 `nsh` → 先 `export PATH="$HOME/.local/bin:$PATH"`。
 - **`appearance` 必须是 `"system"`**：若应用 `nsh.json` 锁定 `light`/`dark`，`setColorScheme()` 无效，Gallery 外观切换会失效。
-- **`token()` 要成对定义**：只在 `light` 或只在 `dark` 定义 `glass-*`，切换外观时该颜色会缺失/不对；`nsh check` 会按应用 `theme.json` 校验 token 名，缺 token 先合并 `theme.tokens.json`。
-- **新 token 同步**：改 `preview/theme.json` 的 `glass-*` 后忘记更新 `theme.tokens.json` 或 `GLASS_REQUIRED_TOKENS`，`verify-tokens.py` 会失败。
+- **`token()` 要成对定义**：只在 `light` 或只在 `dark` 定义 `glass-*`，切换外观时该颜色会缺失/不对；`nsh check` 会按应用 `theme.json` 校验 token 名（缺失常报 TS2345 at `src/theme.ts`），先合并 `theme.tokens.json`（全量 58 或至少 core 22）。
+- **新 token 同步**：改 `preview/theme.json` 的 `glass-*` 后忘记更新 `theme.tokens.json`、`GLASS_CORE_TOKENS`/`GLASS_EXAMPLE_TOKENS` 或访问函数，`verify-tokens.py` 会失败；3 个死 token（`glass-danger-hair`、`glass-fill-disabled-strong`、`glass-fill-stronger`）已删除，不要再加回。
+- **缺 token 的诊断**：`nsh package` 可能只 warn 仍构建；运行时 `read()` 每个缺失 token 打印一次 `[nsh-glass] missing theme token ...` 并给安全回退；宿主可用 `assertGlassTokens()` 在启动/CI 硬失败。
 - **测试位置**：库根下放测试不会被 `nsh test preview` 发现；必须放 `preview/` 下。
-- **WGSL uniform 对齐**：`GLASS` 的 `Uniforms` 结构体字段（`press/bulge/touch/half/radius/tint/light/surface/appearance`）与 `surface.tsx`、`controls.tsx` 两处 writer 必须一致；漏传 `appearance` 会让亮色退化为暗色叠加。
-- **`sheen={false}`** 只关闭指针位置跟随 `sx/sy`，悬停整体受光（`bulge/sheen`）仍会升起；要完全静态用 `reduceMotion()` 或不用可交互事件路径。
-- **`GlassSwitch`/`GlassTabs` 的 `value`/`on` 只在挂载时读取**：父组件需通过 `onChange` 持久化状态；外部直接改传入值不会自动同步内部 signal。
+- **WGSL uniform 对齐**：`GLASS` 的 `Uniforms` 结构体字段（`press/bulge/touch/half/radius/tint/light/surface/appearance/bright`）与 `surface.tsx`、`controls.tsx` 两处 writer 必须一致；漏传 `appearance` 会让亮色退化为暗色叠加，漏传 `bright` 会把开关白色旋钮压暗。
+- **亮度保底/上限**：亮色 `floorL`（hybrid 0.32 / liquid 0.27 / frosted +0.04）与暗色 `ceilL = 0.10` 是对比度修复的一部分，改 shader 光学或 token 时同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值不放宽。
+- **`sheen={false}`** 现在同时门控指针位置跟随与 `sheen/bulge` 悬停受光弹簧；`swell` 仍可独立开启；要完全静态用 `reduceMotion()`。
+- **受控**：`GlassTabs.value` / `GlassSwitch.on` 现在完全受控，父组件需在 `onChange` 回写；外部直接改传入值会同步视觉与无障碍态（`effect` 驱动镜片/旋钮）。不要恢复内部镜像 signal。
 - **无头渲染限制**：无头 Chrome 走 SwiftShader，不能拿它评 60fps 或真机手感；真机用 `NSH_FPS=1 nsh run preview/App.tsx --fps`。
 - **favicon 404**：Web 产物需 `scripts/build-preview.sh` 注入 `<link rel="icon" href="data:,">`；手写 `nsh package` 后直接部署会丢该注入。
 - **`<Each key>`**：列表用 `<Each>`/稳定 key；有状态控件不要放在动态分支或 `.map` 重建子树里。
 
-## 当前已知问题（验证脚本发现，改动前先确认是否已被总控修复）
+## 已修复问题（阶段 3d，供后续避免回归）
 
-- `GlassSwitch`：真实鼠标点击轨道中心（26×26 旋钮玻璃层）不触发切换，仅轨道空余区可点；视觉命中区 56×32 < 44pt。
-- 对比度：`glass-text-faint` 亮/暗约 3.1–3.6:1（< 4.5）；亮色 `glass-switch-off` 轨道 / `glass-knob` 与暗色关态轨道对比 < 3:1。
-- 详见 `docs/verification/contrast-20261226T123314Z.md` 与 `docs/verification/cdp-20261226T122624Z/cdp-report.md`。
+- `GlassSwitch`：点击旋钮/中心/标签/左右轨道全部通过（内部装饰层 `pointerEvents: none` + 外层 `role=switch` 行）；命中区 ≥44pt；Space/Enter 可切换；`on` 完全受控并清理 140ms timer。
+- 对比度：`verify-contrast.py` 138 对全部通过（含三表面 × 亮/暗底图极值与按钮）；亮/暗 token、tint、按钮与 shader 亮度保底/上限同步调整；阈值未放宽，基线已按有意视觉变更更新。
+- 其它：Toast/页脚不被底栏遮挡；Tooltip/HoverCard 悬停可用；Sheet/AlertDialog 用玻璃 popup 材质；无 shader 降级响应式亮暗切换；焦点环与 disabled 全覆盖；`verify-cdp`/`verify-pixels`/`verify-contrast`/`verify-tokens`/`verify-perf` 全部 exit 0（记录见 `docs/verification/` 最新时间戳）。
+- 仍延后到 0.2 的项见 `CHANGELOG.md` Known limitations。

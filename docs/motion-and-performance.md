@@ -25,16 +25,16 @@
 - 形变与按压：shader `grow = 1 + 0.024 * press`（`press=1` → 1.024）；`GlassSurface` 悬停 `growX/growY` 见上表；`GlassButton` 按住时 `bulge=1.35`。
 - 所有弹簧都从**当前值**直接重定向到新目标，天然可中断/连点；不先归零重播。
 - 指针位移死区 `0.75pt`（`GlassSurface` 与 `GlassButton` 的 `onMouseMove` 均判断 `Math.abs(dx) > 0.75 || Math.abs(dy) > 0.75` 才重开弹簧），减少指针停留时每帧重绘。
-- 唯一显式定时器：`GlassSwitch` 的 `140ms`（`lens` 从 1.55× 回落）；重复点击会 `clearTimeout` 旧 timer。
+- 显式定时器：`GlassSwitch` 的 `140ms`（`lens` 从 1.55× 回落，重复切换/`reduceMotion`/卸载均 `clearTimeout` via `cleanup`）；Gallery `ToastManager` 的 50ms ticker 仅在 `shownToast()` 非空时启动并在 effect cleanup 中停止。
 - 没有装饰性循环动画、没有用 JS 定时器逐帧写 signal、不读 `nsh.time` 驱动常驻动画。
 
 ## 2. `sheen` / `swell` / `pressable` 与 `reduceMotion()`
 
-- `sheen`（`GlassSurface` 默认 `true`）：`false` 时 `onMouseMove` 不更新 `sx/sy`（关闭指针位置追光）；但当前实现仍会执行 `sheen.spring(0.85, soft)` 与 `over` 分支，所以悬停受光 `bulge` 仍会升起。要完全静态请在系统/应用层 `reduceMotion()` 为真，或不要依赖悬停交互。
+- `sheen`（`GlassSurface` 默认 `true`）：`false` 时 `onMouseMove`/`onMouseLeave` 不更新 `sx/sy`，也不驱动 `sheen/bulge` 悬停受光弹簧；`swell` 仍可独立开启。要完全静态请在系统/应用层 `reduceMotion()` 为真，或不要依赖悬停交互。
 - `swell`（默认 `false`）：开启悬停液滴鼓胀，并仅此时给 `Shader` 绑定 `transform` 合成层；不开时不建该合成层。
 - `pressable`（默认 `false`）：开启按压缩放（shader `press` 弹簧）；`GlassButtonGroup` 作为整块玻璃同时开 `swell pressable`；`GlassButton` 自带按压手感，不等同于 `pressable` 封装。
 - `reduceMotion()`（`import { reduceMotion } from "nsh"`）：
-  - `GlassSurface`：`still()` 为真时 `onMouseMove`/`onMouseLeave` 直接返回；`onPressDown/Up` 不启动 `press`；`swell` 的 `growX/growY` 不变化；`GlassTabs` 的 `pick` 直接 `lensX.set(...)`；`GlassSwitch` 的 `flip` 只 `x.set(to)` 并跳过 1.55× 镜片与 140ms timer；`GlassButton` 的 `go()` 改为 `.set()`，`move/leave` 提前返回。
+  - `GlassSurface`：`still()` 为真时 `onMouseMove`/`onMouseLeave` 直接返回；`onPressDown/Up` 不启动 `press`；`swell` 的 `growX/growY` 不变化；`GlassTabs` 的 `effect` 直接 `lensX.set(...)`；`GlassSwitch` 的 `effect` 取消挂起 timer、`x.set(to)` 并跳过 1.55× 镜片鼓胀；`GlassButton` 的 `move` 提前返回、按压 `onPressDown/Up` 直接 return（不瞬时鼓胀），`leave` 直接落位。
   - 静态光学（受光、折射、边缘色散、阴影）完全保留；去掉的只是时间维度；状态变化仍有颜色/文字/形状表达。
 - 本仓库无头验证脚本未自动模拟系统 `prefers-reduced-motion`（仅代码路径审阅 + `nsh test` 行为测试不覆盖）；真机/low-level 模拟见 `docs/verification.md` 已知限制。
 

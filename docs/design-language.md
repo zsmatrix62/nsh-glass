@@ -102,7 +102,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 
 ## 4. 亮 / 暗两套主题 token
 
-以下为库 token 的约定与亮色原则（阶段 1 记录时仅有暗色常量；阶段 2 已按本节原则落地完整 light/dark 两套 token，实际 token 名、数值与合并方式以 `theme.tokens.json`、`preview/theme.json` 与 `docs/theming.md` 为准）。
+以下为库 token 的约定与亮色原则（阶段 1 记录时仅有暗色常量；阶段 2 已按本节原则落地完整 light/dark 两套 token；阶段 3d 按对比度实测调整了取值并确立 22 core + 36 example = 58 token 契约，移除了 3 个死 token；实际 token 名、数值、合并与失败模式以 `theme.tokens.json`、`preview/theme.json` 与 `docs/theming.md` 为准）。
 
 ### 4.1 文本层级与表面 token（暗色现值 → 亮色原则）
 
@@ -162,7 +162,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 ### 5.3 `reduceMotion`
 
 - 所有弹簧入口先判 `reduceMotion()`：为真时用 `.set(target)` 直接落位，指针/悬停/按压事件直接返回，不启动弹簧。
-- `LensSwitch` 在 `reduceMotion` 下只 `x.set(to)`，跳过 1.55× 鼓胀与 140ms 定时。
+- `LensSwitch` 在 `reduceMotion` 下只 `x.set(to)`，跳过 1.55× 鼓胀与 140ms 定时并清理 timer；`GlassButton` 按压不瞬时鼓胀。
 - 降级后玻璃的静态光学（受光、折射、边缘光、阴影）**全部保留**；去掉的只有时间维度。
 
 ## 6. 控件规范
@@ -187,17 +187,18 @@ frosted = clamp(surface - 1.5, 0, 1)
 
 ### 6.2 `GlassButton`（阶段 2 由 `HeroGlassButton` 抽出）
 
-- 尺寸：高 `48`，圆角 `H/2`；主按钮宽 `176`，次要/幽灵宽 `148`。
+- 尺寸：高 `48`，圆角 `H/2`；主按钮 `minWidth 176`、次要/幽灵 `minWidth 148`，长标签按内容自适应不裁切（`onLayout` 实测宽高驱动 shader `half`/半径/指针中心）。
 - 材质：直接使用 `GLASS` shader；`renderScale=0.65`；tint 主 `rgba(255,255,255,0.13)`、幽灵 `rgba(255,255,255,0.06)`；shadow `0 12px 26px rgba(0,0,0,0.36)`。
 - 行为：内层 `nsh/base` `Button` 负责按压语义与 `onPress`；`onPressDown/Up` 驱动 `press` 与 `bulge`；`onMouseMove/Leave` 驱动指针高光与鼓胀；`accessibilityLabel` 必填。
-- 焦点：`focusVisibleStyle` 2pt 实线、offset 3（暗色白色；亮色改深色/强调色）。禁用态降低透明度，不改变材质结构。
+- 焦点：`focusVisibleStyle` 2pt 实线、offset 3（暗色白色；亮色改深色/强调色），画在不被外层 `overflow` 裁剪的位置；禁用态 `disabledStyle` 降透明度并抑制 hover/press 动效。`testID` 只在最外层节点一次。
 - 文字：主 `15/600` 白色，次 `14/600` 冷白；`textShadow` 仅作底图复杂时的最低可读性兜底。
 
 ### 6.3 `GlassTabs`
 
 - 外轨：`GlassSurface variant="popup" radius=24`，tint `rgba(10,16,30,0.36)`；内选中片：`GlassSurface variant="chip" radius=20`，tint `rgba(8,14,26,0.40)`。
 - 几何：单段 `84×40`，内边距 `4`，整体 `260×48`；选中片 `translateX` 随索引滑行，弹簧 `300/24`。
-- 语义：每段用 `Button` + `accessibilityLabel`（如“分段：月”）+ `accessibilityState.selected`；未来接入官方 `Tabs` 语义时保持 `role=tablist/tab`（示意）。
+- 语义：每段用 `Button` + `accessibilityLabel`（如“分段：月”）+ `accessibilityState.selected/disabled` + `hitSlop` + `focusVisibleStyle`；未来接入官方 `Tabs` 语义时保持 `role=tablist/tab`（示意）。
+- 受控：`value` 是唯一状态源，外部改 `value` 时镜片与 `selected` 同步；`pick` 只上报 `onChange`，`disabled` 时不触发。
 - `reduceMotion` 下索引切换直接 `set` 到目标位置。
 
 ### 6.4 `GlassSwitch`
@@ -205,7 +206,8 @@ frosted = clamp(surface - 1.5, 0, 1)
 - 轨道 `56×32`，胶囊；开 `#3291ff`，关 `rgba(255,255,255,0.14)`；边 `1px`（开 `rgba(255,255,255,0.28)`、关 `rgba(255,255,255,0.14)`）。
 - 旋钮 `26×26`，`GlassSurface variant="chip" radius=13`，tint `rgba(255,255,255,0.55)`；行程左 `3` / 右 `27`（`W-K-3`）。
 - 切换：位移 `256/15`；镜头先 `440/24` 到 `1.55×`，`140ms` 后 `240/18` 回到 `1×`；`reduceMotion` 直接落位。
-- 语义：`role="switch"`、`accessibilityLabel`、`accessibilityState.checked`；整体命中区需补到 44pt（`hitSlop` 约 6–8，或外包可点区域）。
+- 语义与命中：整行（开关+标签）由外层 `role="switch"` 容器承接点击，内部轨道/旋钮/镜片/文字 `pointerEvents: none`；`accessibilityLabel`、`accessibilityState.checked/disabled`、`focusVisibleStyle`、`hitSlop={8}` + 上下 padding/margin 把可点高度补到 ≥44pt（视觉尺寸不变）；支持 Space/Enter 与点击旋钮/中心/标签/两侧轨道。
+- 受控：`on` 是唯一状态源，外部改 `on` 旋钮与 `checked` 同步；`flip` 只上报 `onChange`；`140ms` timer 用 `cleanup` 清理，`reduceMotion` 跳过鼓胀并清 timer。
 
 ### 6.5 `GlassButtonGroup`
 
