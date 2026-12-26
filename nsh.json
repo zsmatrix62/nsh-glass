@@ -1,0 +1,9 @@
+{
+  "name": "nsh-glass",
+  "version": "0.1.0",
+  "nsh": ">=0.11",
+  "exports": {
+    "nsh-glass": "src/index.tsx",
+    "nsh-glass/theme": "src/theme.ts"
+  }
+}

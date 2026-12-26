@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nsh-glass",
+      "version": "0.1.0",
+      "path": "..",
+      "exports": {
+        "nsh-glass": "src/index.tsx",
+        "nsh-glass/theme": "src/theme.ts"
+      }
+    }
+  ]
+}
