@@ -1,0 +1,1880 @@
+{
+  "timestamp": "2026-12-26T15:10:01.054325+00:00",
+  "command": "python3 scripts/verify-contrast.py",
+  "method": "WCAG 2.1 relative luminance；token 级配对按 background + 半透明 token 逐层 alpha 合成；另按 src/surface.tsx 的 GLASS 内部公式（calm/held/tint/亮色亮度保底/暗色亮度上限）在亮/暗底图极值上合成 hybrid/liquid/frosted 表面与按钮，阈值不放宽；仍为估算，真实像素见 CDP 截图与逐像素检查",
+  "thresholds": {
+    "normal_text": 4.5,
+    "large_text_or_ui": 3.0
+  },
+  "total_pairs": 138,
+  "passed": 138,
+  "failed": 0,
+  "failures": [],
+  "results": [
+    {
+      "mode": "light",
+      "pair": "glass-text on popup",
+      "category": "正文（浮层）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-popup=rgba(250,252,255,0.96)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 17.9,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on fallback",
+      "category": "正文（无 shader 降级）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-fallback-bg=rgba(246,249,255,0.78)"
+      ],
+      "composited_bg": "#f6f8fc",
+      "ratio": 17.32,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on sheet",
+      "category": "正文（Sheet）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-sheet=rgba(248,251,255,0.92)"
+      ],
+      "composited_bg": "#f8fafe",
+      "ratio": 17.69,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on toast",
+      "category": "正文（Toast）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-toast=rgba(250,252,255,0.95)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 17.89,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on card tint",
+      "category": "正文（玻璃卡片近似）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 17.13,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on tabs lens",
+      "category": "正文（分段选中片）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-tabs=rgba(244,248,255,0.58)",
+        "glass-tint-lens=rgba(255,255,255,0.68)"
+      ],
+      "composited_bg": "#fbfcfd",
+      "ratio": 18.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on popup",
+      "category": "次级说明（浮层）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-popup=rgba(250,252,255,0.96)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 12.9,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on card tint",
+      "category": "次级说明（卡片）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 12.45,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on tabs lens",
+      "category": "次级说明（分段未选中）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-tabs=rgba(244,248,255,0.58)",
+        "glass-tint-lens=rgba(255,255,255,0.68)"
+      ],
+      "composited_bg": "#fbfcfd",
+      "ratio": 12.96,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on popup",
+      "category": "弱化标签（浮层）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-popup=rgba(250,252,255,0.96)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 10.48,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on card tint",
+      "category": "弱化标签（卡片）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 10.17,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on fallback",
+      "category": "弱化标签（降级）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-fallback-bg=rgba(246,249,255,0.78)"
+      ],
+      "composited_bg": "#f6f8fc",
+      "ratio": 10.25,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button",
+      "category": "主按钮文字",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-tint-button=rgba(255,255,255,0.52)"
+      ],
+      "composited_bg": "#fafbfc",
+      "ratio": 18.4,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button",
+      "category": "次要按钮文字",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-tint-button-ghost=rgba(246,249,255,0.48)"
+      ],
+      "composited_bg": "#f6f8fc",
+      "ratio": 14.2,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent-ink on glass-accent",
+      "category": "强调填充上的文字",
+      "foreground": "glass-accent-ink = #f6f9ff",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-accent=#0a2868"
+      ],
+      "composited_bg": "#0a2868",
+      "ratio": 13.13,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on glass-tint-card",
+      "category": "强调色图形/UI",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 12.86,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on popup",
+      "category": "危险文字（浮层）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-popup=rgba(250,252,255,0.96)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 12.17,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on fallback",
+      "category": "危险文字（降级）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-fallback-bg=rgba(246,249,255,0.78)"
+      ],
+      "composited_bg": "#f6f8fc",
+      "ratio": 11.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on card tint",
+      "category": "危险文字（卡片）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 11.65,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-focus-ring on popup",
+      "category": "焦点环（浮层）",
+      "foreground": "glass-focus-ring = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-popup=rgba(250,252,255,0.96)"
+      ],
+      "composited_bg": "#fafcfe",
+      "ratio": 17.9,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-focus-ring on card tint",
+      "category": "焦点环（卡片）",
+      "foreground": "glass-focus-ring = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 17.13,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-focus-ring on fallback",
+      "category": "焦点环（降级）",
+      "foreground": "glass-focus-ring = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-fallback-bg=rgba(246,249,255,0.78)"
+      ],
+      "composited_bg": "#f6f8fc",
+      "ratio": 17.32,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-switch-on vs card tint",
+      "category": "开关轨道（开）",
+      "foreground": "glass-switch-on = #1d5fd6",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 5.33,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-knob on glass-switch-on",
+      "category": "开关旋钮（开）",
+      "foreground": "glass-knob = #ffffff",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-switch-on=#1d5fd6"
+      ],
+      "composited_bg": "#1d5fd6",
+      "ratio": 5.74,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-switch-off vs card tint",
+      "category": "开关轨道（关）",
+      "foreground": "glass-switch-off = rgba(20,26,36,0.62)",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#f5f7f9",
+      "ratio": 4.77,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-knob on glass-switch-off",
+      "category": "开关旋钮（关）",
+      "foreground": "glass-knob = #ffffff",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-switch-off=rgba(20,26,36,0.62)"
+      ],
+      "composited_bg": "#6a6e75",
+      "ratio": 5.14,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on chip done",
+      "category": "完成态芯片文字",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "background=#f4f4f2",
+        "glass-tint-card=rgba(246,249,255,0.52)",
+        "glass-chip-done=rgba(31,85,200,0.10)"
+      ],
+      "composited_bg": "#e0e6f4",
+      "ratio": 14.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on hybrid surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa981388454",
+      "ratio": 1818726.92,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on hybrid surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa981388454",
+      "ratio": 159.29,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on hybrid surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa981388454",
+      "ratio": 60.61,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on hybrid surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa981388454",
+      "ratio": 1365583.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on hybrid surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa981388454",
+      "ratio": 1236354.42,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × hybrid × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/hybrid) button tint rgba(255,255,255,0.52) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#845284538454",
+      "ratio": 1993763.5,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × hybrid × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/hybrid) button tint rgba(246,249,255,0.48) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#75e177517a30",
+      "ratio": 416.27,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on hybrid surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f6e80fd841d",
+      "ratio": 1811029.05,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on hybrid surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f6e80fd841d",
+      "ratio": 159.29,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on hybrid surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f6e80fd841d",
+      "ratio": 60.61,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on hybrid surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f6e80fd841d",
+      "ratio": 1359803.09,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on hybrid surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f6e80fd841d",
+      "ratio": 1231121.48,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × hybrid × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/hybrid) button tint rgba(255,255,255,0.52) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#84178419841d",
+      "ratio": 1985526.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × hybrid × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/hybrid) button tint rgba(246,249,255,0.48) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#75a1771279f5",
+      "ratio": 416.24,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on liquid surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#244824ba259a",
+      "ratio": 89043.68,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on liquid surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#244824ba259a",
+      "ratio": 152.19,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on liquid surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#244824ba259a",
+      "ratio": 58.92,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on liquid surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#244824ba259a",
+      "ratio": 66858.05,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on liquid surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#244824ba259a",
+      "ratio": 60531.1,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × liquid × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/liquid) button tint rgba(255,255,255,0.52) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#25962598259a",
+      "ratio": 97523.32,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × liquid × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/liquid) button tint rgba(246,249,255,0.48) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#218c21f422c4",
+      "ratio": 384.85,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on liquid surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#23b12423250a",
+      "ratio": 85678.28,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on liquid surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#23b12423250a",
+      "ratio": 152.03,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on liquid surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#23b12423250a",
+      "ratio": 58.88,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on liquid surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#23b12423250a",
+      "ratio": 64331.16,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on liquid surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#23b12423250a",
+      "ratio": 58243.34,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × liquid × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/liquid) button tint rgba(255,255,255,0.52) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#25002502250a",
+      "ratio": 93923.81,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × liquid × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/liquid) button tint rgba(246,249,255,0.48) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#20f3215c2232",
+      "ratio": 384.08,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on frosted surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa0812f844c",
+      "ratio": 1817564.21,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on frosted surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa0812f844c",
+      "ratio": 159.29,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on frosted surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa0812f844c",
+      "ratio": 60.61,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on frosted surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa0812f844c",
+      "ratio": 1364709.98,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on frosted surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7fa0812f844c",
+      "ratio": 1235564.02,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × frosted × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/frosted) button tint rgba(255,255,255,0.52) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#8449844a844c",
+      "ratio": 1992519.16,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × frosted × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/frosted) button tint rgba(246,249,255,0.48) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#75d777487a27",
+      "ratio": 416.27,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text on frosted surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #0e141f",
+      "background_chain": [
+        "shader(light/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f7d810d842e",
+      "ratio": 1813063.31,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-sub on frosted surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(14,20,31,0.88)",
+      "background_chain": [
+        "shader(light/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f7d810d842e",
+      "ratio": 159.29,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-text-faint on frosted surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(14,20,31,0.82)",
+      "background_chain": [
+        "shader(light/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f7d810d842e",
+      "ratio": 60.61,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-accent on frosted surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #0a2868",
+      "background_chain": [
+        "shader(light/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f7d810d842e",
+      "ratio": 1361330.5,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-danger on frosted surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #6b081a",
+      "background_chain": [
+        "shader(light/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(246,249,255,0.52)"
+      ],
+      "composited_bg": "#7f7d810d842e",
+      "ratio": 1232504.34,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text on primary button × frosted × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #0b1018",
+      "background_chain": [
+        "shader(light/frosted) button tint rgba(255,255,255,0.52) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#84268428842e",
+      "ratio": 1987702.56,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "light",
+      "pair": "glass-button-text-ghost on ghost button × frosted × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(14,20,31,0.92)",
+      "background_chain": [
+        "shader(light/frosted) button tint rgba(246,249,255,0.48) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#75b177227a07",
+      "ratio": 416.25,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on popup",
+      "category": "正文（浮层）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-popup=rgba(10,16,30,0.94)"
+      ],
+      "composited_bg": "#0a101d",
+      "ratio": 17.69,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on fallback",
+      "category": "正文（无 shader 降级）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-fallback-bg=rgba(10,16,30,0.74)"
+      ],
+      "composited_bg": "#0c101b",
+      "ratio": 17.67,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on sheet",
+      "category": "正文（Sheet）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-sheet=rgba(12,18,32,0.90)"
+      ],
+      "composited_bg": "#0c121f",
+      "ratio": 17.44,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on toast",
+      "category": "正文（Toast）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-toast=rgba(24,24,27,0.95)"
+      ],
+      "composited_bg": "#18181b",
+      "ratio": 16.56,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on card tint",
+      "category": "正文（玻璃卡片近似）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 17.64,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on tabs lens",
+      "category": "正文（分段选中片）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-tabs=rgba(10,16,30,0.36)",
+        "glass-tint-lens=rgba(8,14,26,0.40)"
+      ],
+      "composited_bg": "#0c1018",
+      "ratio": 17.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on popup",
+      "category": "次级说明（浮层）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "background=#101113",
+        "glass-popup=rgba(10,16,30,0.94)"
+      ],
+      "composited_bg": "#0a101d",
+      "ratio": 11.42,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on card tint",
+      "category": "次级说明（卡片）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 11.4,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on tabs lens",
+      "category": "次级说明（分段未选中）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-tabs=rgba(10,16,30,0.36)",
+        "glass-tint-lens=rgba(8,14,26,0.40)"
+      ],
+      "composited_bg": "#0c1018",
+      "ratio": 11.48,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on popup",
+      "category": "弱化标签（浮层）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "background=#101113",
+        "glass-popup=rgba(10,16,30,0.94)"
+      ],
+      "composited_bg": "#0a101d",
+      "ratio": 11.92,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on card tint",
+      "category": "弱化标签（卡片）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 11.9,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on fallback",
+      "category": "弱化标签（降级）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "background=#101113",
+        "glass-fallback-bg=rgba(10,16,30,0.74)"
+      ],
+      "composited_bg": "#0c101b",
+      "ratio": 11.92,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button",
+      "category": "主按钮文字",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-tint-button=rgba(255,255,255,0.13)"
+      ],
+      "composited_bg": "#2d3035",
+      "ratio": 13.28,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button",
+      "category": "次要按钮文字",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-tint-button-ghost=rgba(255,255,255,0.06)"
+      ],
+      "composited_bg": "#1c1f25",
+      "ratio": 13.8,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent-ink on glass-accent",
+      "category": "强调填充上的文字",
+      "foreground": "glass-accent-ink = #081120",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-accent=#dcebff"
+      ],
+      "composited_bg": "#dcebff",
+      "ratio": 15.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on glass-tint-card",
+      "category": "强调色图形/UI",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 15.67,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on popup",
+      "category": "危险文字（浮层）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "background=#101113",
+        "glass-popup=rgba(10,16,30,0.94)"
+      ],
+      "composited_bg": "#0a101d",
+      "ratio": 12.6,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on fallback",
+      "category": "危险文字（降级）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "background=#101113",
+        "glass-fallback-bg=rgba(10,16,30,0.74)"
+      ],
+      "composited_bg": "#0c101b",
+      "ratio": 12.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on card tint",
+      "category": "危险文字（卡片）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 12.56,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-focus-ring on popup",
+      "category": "焦点环（浮层）",
+      "foreground": "glass-focus-ring = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-popup=rgba(10,16,30,0.94)"
+      ],
+      "composited_bg": "#0a101d",
+      "ratio": 18.99,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-focus-ring on card tint",
+      "category": "焦点环（卡片）",
+      "foreground": "glass-focus-ring = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 18.94,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-focus-ring on fallback",
+      "category": "焦点环（降级）",
+      "foreground": "glass-focus-ring = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-fallback-bg=rgba(10,16,30,0.74)"
+      ],
+      "composited_bg": "#0c101b",
+      "ratio": 18.98,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-switch-on vs card tint",
+      "category": "开关轨道（开）",
+      "foreground": "glass-switch-on = #3291ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 5.98,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-knob on glass-switch-on",
+      "category": "开关旋钮（开）",
+      "foreground": "glass-knob = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-switch-on=#3291ff"
+      ],
+      "composited_bg": "#3291ff",
+      "ratio": 3.17,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-switch-off vs card tint",
+      "category": "开关轨道（关）",
+      "foreground": "glass-switch-off = rgba(176,192,224,0.46)",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#0e1117",
+      "ratio": 3.06,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-knob on glass-switch-off",
+      "category": "开关旋钮（关）",
+      "foreground": "glass-knob = #ffffff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-switch-off=rgba(176,192,224,0.46)"
+      ],
+      "composited_bg": "#586173",
+      "ratio": 6.19,
+      "threshold": 3.0,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on chip done",
+      "category": "完成态芯片文字",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "background=#101113",
+        "glass-tint-card=rgba(10,16,30,0.34)",
+        "glass-chip-done=rgba(110,193,255,0.12)"
+      ],
+      "composited_bg": "#192633",
+      "ratio": 14.33,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on hybrid surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on hybrid surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on hybrid surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on hybrid surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on hybrid surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/hybrid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × hybrid × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/hybrid) button tint rgba(255,255,255,0.13) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × hybrid × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/hybrid) button tint rgba(255,255,255,0.06) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on hybrid surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on hybrid surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on hybrid surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on hybrid surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on hybrid surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/hybrid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × hybrid × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/hybrid) button tint rgba(255,255,255,0.13) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × hybrid × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/hybrid) button tint rgba(255,255,255,0.06) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on liquid surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on liquid surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on liquid surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on liquid surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on liquid surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/liquid) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × liquid × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/liquid) button tint rgba(255,255,255,0.13) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × liquid × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/liquid) button tint rgba(255,255,255,0.06) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on liquid surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on liquid surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on liquid surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on liquid surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on liquid surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/liquid) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × liquid × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/liquid) button tint rgba(255,255,255,0.13) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × liquid × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/liquid) button tint rgba(255,255,255,0.06) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on frosted surface × 亮底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on frosted surface × 亮底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on frosted surface × 亮底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on frosted surface × 亮底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on frosted surface × 亮底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/frosted) over 亮底图 rgb(0.96, 0.97, 0.98) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × frosted × 亮底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/frosted) button tint rgba(255,255,255,0.13) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × frosted × 亮底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/frosted) button tint rgba(255,255,255,0.06) over 亮底图 rgb(0.96, 0.97, 0.98)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text on frosted surface × 暗底图",
+      "category": "正文（合成表面）",
+      "foreground": "glass-text = #f3f7ff",
+      "background_chain": [
+        "shader(dark/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.51,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-sub on frosted surface × 暗底图",
+      "category": "次级文字（合成表面）",
+      "foreground": "glass-text-sub = rgba(214,226,255,0.88)",
+      "background_chain": [
+        "shader(dark/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.59,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-text-faint on frosted surface × 暗底图",
+      "category": "弱化标签（合成表面）",
+      "foreground": "glass-text-faint = rgba(214,226,255,0.90)",
+      "background_chain": [
+        "shader(dark/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.72,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-accent on frosted surface × 暗底图",
+      "category": "强调文字（合成表面）",
+      "foreground": "glass-accent = #dcebff",
+      "background_chain": [
+        "shader(dark/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 5.78,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-danger on frosted surface × 暗底图",
+      "category": "危险文字（合成表面）",
+      "foreground": "glass-danger = #ffc3cc",
+      "background_chain": [
+        "shader(dark/frosted) over 暗底图 rgb(0.02, 0.03, 0.06) + rgba(10,16,30,0.34)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 4.63,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text on primary button × frosted × 暗底图",
+      "category": "主按钮文字（合成表面）",
+      "foreground": "glass-button-text = #ffffff",
+      "background_chain": [
+        "shader(dark/frosted) button tint rgba(255,255,255,0.13) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.99,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "pair": "glass-button-text-ghost on ghost button × frosted × 暗底图",
+      "category": "幽灵按钮文字（合成表面）",
+      "foreground": "glass-button-text-ghost = rgba(240,246,255,0.95)",
+      "background_chain": [
+        "shader(dark/frosted) button tint rgba(255,255,255,0.06) over 暗底图 rgb(0.02, 0.03, 0.06)"
+      ],
+      "composited_bg": "#565960",
+      "ratio": 6.0,
+      "threshold": 4.5,
+      "pass": true
+    }
+  ],
+  "ok": true
+}

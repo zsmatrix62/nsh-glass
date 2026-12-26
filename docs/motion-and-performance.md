@@ -1,7 +1,7 @@
 # 动效与性能
 
 > 规范数值与原则以 [`design-language.md`](design-language.md) §5（动效）与 §8（性能与降级）为准；本文记录实现位置、降级行为与真实验证数据。
-> 实测原始数据：[`docs/verification/perf-20261226T123205Z.md`](verification/perf-20261226T123205Z.md) / `.json`（2026-12-26 UTC）。
+> 实测原始数据：[`docs/verification/perf-20261226T151001Z.md`](verification/perf-20261226T151001Z.md) / `.json`（2026-12-26 UTC，阶段 3d 修复后）。
 
 ## 1. 弹簧与时长（实现对照）
 
@@ -44,50 +44,50 @@
 - `<Each>`：列表/选项用 `<Each of={...} key="index">` 或稳定 key（Gallery 中表面 `SURFACES`、外观 `APPEARANCES`、底图 `BACKGROUNDS`、GlassTabs 的 `options` 等）；避免用 `.map` 或高频 signal 条件替换重建有状态子树/材质层。`GlassButtonGroup` 的 `items` 是固定数量动作数组（次数少），实现用 `items.map`；有状态动态列表应优先 `<Each>`。
 - 重绘纪律：只有 `swell` 玻璃绑定 transform 合成层；不要在每帧写 signal；不为了省成本删光学项（见 `design-language.md §8`）。
 
-## 4. 实测记录（本次运行，真实数据）
+## 4. 实测记录（阶段 3d 修复后，2026-12-26 UTC）
 
 来源记录：
 
-- `docs/verification/perf-20261226T123205Z.md`（`node scripts/verify-perf.mjs`）
-- `docs/verification/cdp-20261226T122624Z/cdp-report.md`（`node scripts/verify-cdp.mjs`）
-- `docs/verification/pixels-20261226T123205Z.md`（`python3 scripts/verify-pixels.py`）
+- `docs/verification/perf-20261226T151001Z.md`（`node scripts/verify-perf.mjs`，线上部署 URL）
+- `docs/verification/cdp-20261226T151646Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，60/60 PASS）
+- `docs/verification/pixels-20261226T151859Z.md`（`python3 scripts/verify-pixels.py`，32/32 PASS，基线已更新）
 
 ### 4.1 打包体积（`.nsh/out/web/NSH Glass`）
 
-- 127 个文件，原始总量 **18,616,641 bytes（17.75 MB）**，gzip 估算 **12,392,957 bytes（11.82 MB）**（含预先压缩的 `.gz`/`.br` 与底图）。
-- 最大文件：`nsh.0c5bf02ad2.wasm` 7,687,923 bytes（已有 `.br` 2,016,481 bytes / `.gz` 2,413,964 bytes）；`nsh-syntaxes.ea0da56d04.bin` 921,717 bytes；8 张底图各约 100–550 KB。
-- 说明：体积主要是 NSH 运行时 wasm/语法资源与预览底图；第三方只导入库时不会拉整个预览应用（阶段 4 发布时需确认 `nsh add` 拉取范围，见架构评审）。
+- 127 个文件，原始总量 **18,516,947 bytes（17.66 MB）**，gzip 估算 **12,346,735 bytes（11.77 MB）**（含预先压缩的 `.gz`/`.br` 与底图）。
+- 最大文件：`nsh.252d394aa6.wasm` 7,609,349 bytes（`.br` 2,000,234 / `.gz` 2,392,514）；`nsh-syntaxes.ea0da56d04.bin` 921,717 bytes；8 张底图各约 100–550 KB。
+- 与阶段 3a（18,616,641 bytes / 127 files）基本持平，略有下降；说明：体积主要是 NSH 运行时 wasm/语法资源与预览底图。
 
-### 4.2 `nsh test preview --trace`（无头测试引擎，commit 操作数/µs）
+### 4.2 `nsh test preview --trace`（无头测试引擎，6 tests passed）
 
 本次记录（每次运行毫秒级数字会有波动，以 `perf-*.json` 为准）：
 
 | 步骤 | items | ops | commit µs | mount items | turn µs |
 |---|---|---|---|---|---|
-| `open(preview/App.tsx)` 首帧 | 4532 | 4025 | ~37,000 | 4532 | — |
-| 首帧 `perf first frame` | — | — | eval ~15,700 µs / total ~45,400 µs | — | — |
-| `press(确认操作)` | 22 | 5 | ~150 | 22 | ~180 |
-| `press(切换底图：霞光雪山)` | 110 | 102 | ~500–900 | 110 | ~600–950 |
-| `press(切换底图：极光渐变)` | 315 | 232 | ~750–880 | 315 | ~840–950 |
-| `press(分段：月)` | 20 | 8 | ~330–410 | 20 | ~360–460 |
-| `press(表面：磨砂)` | 44 | 29 | ~250–330 | 44 | ~290–385 |
-| `press(表面：通透)` | 44 | 29 | ~250–330 | 44 | ~280–375 |
-| `press(表面：混合)` | 44 | 29 | ~250–320 | 44 | ~280–372 |
-| `press(外观：浅色)`（system 默认已浅色） | 27 | 11 | ~170–230 | 27 | ~200–300 |
-| `press(外观：深色)` | 530 | 529 | ~3,900–5,100 | 530 | ~4,000–5,200 |
-| `press(打开 Dialog)` | 74 | 83 | ~1,500–1,900 | 74 | ~1,600–2,000 |
+| `open(preview/App.tsx)` 首帧 | 4616 | 4200 | 37863 | 4616 | — |
+| 首帧 `perf first frame` | — | — | eval 4257 µs / total 14678 µs | — | — |
+| `press(确认操作)` | 22 | 5 | 182 | 22 | 217 |
+| `press(切换底图：霞光雪山)` | 110 | 102 | 488 | 110 | 560 |
+| `press(切换底图：极光渐变)` | 315 | 232 | 734 | 315 | 803 |
+| `press(分段：月)` | 20 | 11 | 478 | 20 | 535 |
+| `press(表面：磨砂)` | 44 | 29 | 300 | 44 | 367 |
+| `press(表面：通透)` | 44 | 29 | 529 | 44 | 699 |
+| `press(表面：混合)` | 44 | 29 | 553 | 44 | 670 |
+| `press(外观：浅色)` | 27 | 11 | 171 | 27 | 221 |
+| `press(外观：深色)` | 533 | 599 | 4256 | 533 | 4335 |
+| `press(打开 Dialog)` | 75 | 87 | 1562 | 75 | 1612 |
 
-含义：表面切换是轻量重绘（29 ops / ~0.3ms，只重算 shader uniform/少量节点）；底图切图需要 100–300 ops / <1ms；亮暗切换中 `外观：深色`/`系统` 会换整套 token，提交 500+ ops / ~4–5ms（仍低于 16.7ms 帧预算，但比表面切换贵，属预期）；初始挂载 4025 ops / 4532 items（~37ms，首帧 total ~45–71ms）是冷启动成本，包含全部 Gallery。
+含义：表面切换是轻量重绘（29 ops / ~0.3–0.55ms，只重算 shader uniform/少量节点）；底图切图需要 100–300 ops / <1ms；亮暗切换 `外观：深色` 换整套 token，提交 533 ops / ~4.3ms（仍低于 16.7ms 帧预算，属预期）；初始挂载 4200 ops / 4616 items（~38ms）是冷启动成本，包含全部 Gallery；与阶段 3a 的 29 步/46,761µs 首帧同量级，无数量级 commit 回归。
 
 ### 4.3 CDP：加载、资源与粗略帧间隔（无头 SwiftShader，非真机结论）
 
-本次记录（`--headless=new --disable-gpu`，机器 8 cores Intel Xeon Platinum，loadavg 6.68 / 5.17 / 3.68 → 6.29 / 5.17 / 3.71）：
+本次记录（`--headless=new --disable-gpu`，8 cores Intel Xeon Platinum，loadavg 2.62 / 2.15 / 3.15 → 1.81 / 2 / 3.06）：
 
 - WebGL 渲染器：`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`（软件渲染）。
-- 导航资源：`nsh.*.wasm` 7,687,923 bytes（decoded）/ 解码传输耗时 ~1.63s（无缓存、CDN）；JS `nsh.06d725f4ad.js` 290,885 bytes ~21ms；`app.3f75695b63.js` 93,168 bytes ~18ms；底图约 40–55ms 各张。
-- 页面可交互近似耗时（导航 → 查到「确认操作」且出现 shader canvas）：**3,667–4,491 ms**（轮询粒度 50ms，含 wasm 初始化与 SwiftShader shader 首帧；真机/有缓存会不同）。
-- 交互采样期间 rAF（采样 1.6s，模拟悬停/按住/松开）：25 帧 / 1,713ms，mean 69ms，median 16.7ms，p90 233ms，max 233ms；delta 序列可见 16.6ms 连续帧夹着 250–333ms 长间隔。
-- **解读边界**：这是无头 SwiftShader 软件渲染 + 共享机器高负载（loadavg ~6）+ CDP 驱动事件的粗略观测，**不能**用作 60fps 结论或手感验收；长间隔很可能是软件着色与主线程争用，不是真机表现，也不是“性能回归”的定量证据。真机验收必须用下面命令。
+- 导航资源：`nsh.252d394aa6.wasm` 7,609,349 bytes 解码传输 ~1.82s（无缓存）；`nsh.06d725f4ad.js` 290,885 bytes ~23ms；`app.3568cacb3c.js` 104,598 bytes ~21ms。
+- 页面可交互近似耗时（导航 → 查到「确认操作」且出现 shader canvas）：**3,816 ms**（轮询粒度 50ms，含 wasm 初始化与 SwiftShader shader 首帧；真机/有缓存会不同）。
+- 交互采样期间 rAF：26 帧 / 1,782ms，mean 68.59ms，median 16.7ms，p90 216.7ms，max 216.7ms。
+- **解读边界**：这是无头 SwiftShader 软件渲染 + 共享机器负载 + CDP 驱动事件的粗略观测，**不能**用作 60fps 结论或手感验收；真机验收必须用下面命令。
 
 ### 4.4 真机 / 非无头测量方法
 
@@ -104,10 +104,11 @@
 ## 5. 当前性能限制与已知风险
 
 - **真机 GPU 连续动效手感待真机确认**：本次仅在无头 SwiftShader 下采集，未在真机 GPU 上量测连续弹簧帧率与观感。
-- **无 shader 降级待真机实测**：`shadersAvailable() === false` 的静态路径本机无法触发（无头始终有 SwiftShader WebGL）；并用 `backdropFilter` 依赖宿主是否绘制，Linux/GPUI 兜底可读性待实测（见 `docs/material.md §5`）。
-- **`reduceMotion` 与系统跟随外观**未做系统级真机验证，只做了代码路径审阅与 `nsh test` 显式切换断言。
+- **无 shader 真机降级观感待复核**：已通过 `shadersAvailable: false` 模块替身与 CDP `?nowebgl=1` 屏蔽 WebGL 验证亮/暗响应式切换；但真实无 shader GPU（Linux/GPUI 不绘制 `backdropFilter`）的观感仍待真机复核（见 `docs/material.md §5`）。
+- **`reduceMotion` 与系统跟随外观**未做系统级真机验证，只做了代码路径审阅、模块级 `setColorScheme` 与 `nsh test` 显式切换断言。
 - **动态源**：玻璃叠在视频/实时图表/滚动重绘源上的成本未测；设计语言建议降 `renderScale`、减层数、关闭非必需 `sheen`/`swell`，不要删光学。
-- **体积**：打包产物 ~18.6MB 原始 / ~12.4MB gzip 估算；未做第三方导入仓库体积优化（需先看架构评审结论）。
+- **体积**：打包产物 ~17.66MB 原始 / ~11.77MB gzip 估算；未做第三方导入仓库体积优化（需先看架构评审结论）。
+- **同屏 shader 层数/双阴影低端 GPU 性能观察**延后到 0.2；本轮不据此调整光学公式。
 
 ## 6. 性能改动红线（重申）
 
