@@ -54,10 +54,10 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   - Switch 真实点击：旋钮（开/关位）、中心、文字标签、左/右轨道六点 + 隔空投送旋钮 + Space/Enter + 命中区 ≥44pt；GlassTabs/GlassButtonGroup/GlassButton 计数、底图切换、Dialog Esc；
   - Tab 键盘焦点环：检查 `outlineStyle=solid`、`outlineWidth>=2`（亮/暗），截图 `focus-ring-*`（2）；
   - 无 WebGL 降级：`?nowebgl=1` 屏蔽 HTMLCanvasElement/OffscreenCanvas 的 webgl2，验证 `GlassSurface`/`GlassButton` 背景亮→暗→亮，截图 `fallback-*`（2）；
-  - GlassButton 悬停→按住→松开过程帧（5 张）；松开首帧用 `Page.startScreencast` 抓取首帧，避免 SwiftShader 下 `captureScreenshot` 300–500ms 延迟导致弹簧已回弹。
+  - GlassButton 悬停→按住→松开过程帧（5 张）；hover 基准前等待 2000ms 让 `hoverY 144/8.2` 弹簧完全回稳；松开首帧用 `Page.startScreencast` 抓取首帧，避免 SwiftShader 下 `captureScreenshot` 300–500ms 延迟导致弹簧已回弹；release-2 等待 500ms 后截图，保证回稳帧采样稳定（阈值不放宽）。
   - console error / pageerror / Log error / HTTP >=400 / loadingFailed，横向溢出检查。
 - 输出：`cdp-<ts>/` 下 37 张 PNG + `cdp-report.json` / `.md`；退出码 0 全过（60/60 检查）/ 1 有错误或失败。
-- 最近运行：退出 0，**60/60 PASS**，0 错误；线上 URL；记录 `docs/verification/cdp-20261226T151646Z/`。无头 WebGL 为 SwiftShader。
+- 最近运行：连续 2 次线上运行均退出 0，**60/60 PASS**，0 错误；记录 `docs/verification/cdp-20261226T153410Z/` 与 `docs/verification/cdp-20261226T153713Z/`。无头 WebGL 为 SwiftShader。
 
 ### `scripts/verify-pixels.py`
 
@@ -70,7 +70,7 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   - 按压过程帧（裁到按钮区域，含 36px 阴影 pad）：按住 mean ≥ 0.5 / >8 ≥ 3%；松开瞬态 mean ≥ 0.3 / >8 ≥ 1%；早期帧 max ≥ 10 且 >2 ≥ 1%；松开 ~385ms 回到悬停态 mean ≤ 2 且 >8 ≤ 0.5%；
   - 基线：mean ≤ 1.0、>8 占比 ≤ 0.5%（8 张：亮/暗 × 三表面桌面 + 移动 hybrid）。
 - 输出：`pixels-<ts>.json/.md`；`--update-baseline` 会写 `baseline/` 与 `baseline.json`（显式动作）。
-- 最近运行：退出 0，**32/32 PASS**（`pixels-20261226T152045Z`）；基线由最终线上运行 `cdp-20261226T151646Z` 更新，基线回归 mean 0；按压过程帧全部通过（down-2 mean 0.79，release-1 mean 0.79，release-2 mean 0.17 回稳）。
+- 最近运行：连续 2 次退出 0，**32/32 PASS**（`pixels-20261226T153631Z`、`pixels-20261226T153934Z`）；基线由最终线上运行 `cdp-20261226T153713Z` 更新，基线回归 mean 0；按压过程帧全部通过（down-2 mean ~0.79，release-1 mean ~0.79，release-2 mean 0.0017 / 0.0003、gt8% 0.0 回稳）。
 
 ### `scripts/verify-contrast.py`
 

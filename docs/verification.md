@@ -13,8 +13,8 @@
 | 3 | `bash scripts/build-preview.sh` | 必需 | `preview/` + 根库 | `.nsh/out/web/NSH Glass/`（已忽略） | **0** | `127 files, 18516947 bytes`，favicon `<link rel="icon" href="data:,">` 已注入并校验 |
 | 4 | `bash scripts/deploy-preview.sh --confirm` | 允许部署时 | `.nsh/out/web` | 写 `/home/kyle/prototypes/nsh-glass/` + `curl -sI` | **0** | `HTTP 200`（详见部署日志与 issue 评论） |
 | 5 | `python3 scripts/verify-tokens.py` | 必需 | `src/theme.ts`、`preview/theme.json`、`theme.tokens.json`、`src/` | [`tokens-20261226T151000Z.json`](verification/tokens-20261226T151000Z.json) | **0** | `core=22 example=36 total=58 preview_glass=58/58 tokens=58/58 raw_hex=0`；3 个死 token 已删 |
-| 6 | `node scripts/verify-cdp.mjs`（默认线上 URL） | 必需 | 部署页 `https://proto.eeerr.cc/nsh-glass/` | [`cdp-20261226T151646Z/`](verification/cdp-20261226T151646Z/)（37 张截图 + report） | **0** | **60/60 检查 PASS**，0 console error / 0 pageerror / 0 404 / 0 横向溢出；渲染器 SwiftShader；含 Switch 六点真实点击+Space/Enter、Tooltip/HoverCard、Toast/页脚遮挡、Sheet/AlertDialog shader canvas、Tab 焦点环、`?nowebgl=1` 降级亮→暗→亮、按住/松开过程帧 |
-| 7 | `python3 scripts/verify-pixels.py` | 必需 | `cdp-20261226T151646Z/` + 更新后的 `baseline/` | [`pixels-20261226T152045Z.md`](verification/pixels-20261226T152045Z.md) / `.json` | **0** | **32/32 PASS**：确定性 max 0；亮/暗 mean 63.76–91.30；三表面 mean 4.53–27.30；按压过程帧通过（release 首帧用 CDP screencast 抓取）；8 张基线回归 mean 0（基线按阶段 3d 有意视觉变更显式更新） |
+| 6 | `node scripts/verify-cdp.mjs`（默认线上 URL，连续 2 次） | 必需 | 部署页 `https://proto.eeerr.cc/nsh-glass/` | [`cdp-20261226T153410Z/`](verification/cdp-20261226T153410Z/)、[`cdp-20261226T153713Z/`](verification/cdp-20261226T153713Z/)（各 37 张截图 + report） | **0 / 0** | 两次均 **60/60 检查 PASS**，0 console error / 0 pageerror / 0 404 / 0 横向溢出；渲染器 SwiftShader；含 Switch 六点真实点击+Space/Enter、Tooltip/HoverCard、Toast/页脚遮挡、Sheet/AlertDialog shader canvas、Tab 焦点环、`?nowebgl=1` 降级亮→暗→亮、按住/松开过程帧 |
+| 7 | `python3 scripts/verify-pixels.py`（连续 2 次） | 必需 | 上述两次 `cdp-*` + 更新后的 `baseline/` | [`pixels-20261226T153631Z.md`](verification/pixels-20261226T153631Z.md)、[`pixels-20261226T153934Z.md`](verification/pixels-20261226T153934Z.md) / `.json` | **0 / 0** | 两次均 **32/32 PASS**：确定性 max 0；亮/暗 mean 63.76–91.30；三表面 mean 4.53–27.30；按压过程帧通过（release 首帧用 CDP screencast 抓取；release-2 回稳帧 mean 0.0017 / 0.0003、gt8% 均 0.0）；8 张基线回归 mean 0（基线按阶段 3d 有意视觉变更显式更新，source_run=`cdp-20261226T153713Z`） |
 | 8 | `python3 scripts/verify-contrast.py` | 必需 | `preview/theme.json` + `theme.tokens.json` + `GLASS` 合成公式 | [`contrast-20261226T151001Z.md`](verification/contrast-20261226T151001Z.md) / `.json` | **0** | **138/138 通过，0 项未达 AA**（正文/标签/按钮/强调/危险 4.5；UI/焦点 3.0；含三表面 × 亮/暗底图极值合成） |
 | 9 | `node scripts/verify-perf.mjs`（默认线上 URL） | 可选（性能观测） | 当前源码构建 + `--trace` + CDP | [`perf-20261226T151001Z.md`](verification/perf-20261226T151001Z.md) / `.json` | **0** | 产物 127 文件 / 18,516,947 B（gzip 12,346,735）；trace 56 步、首帧 total 14,678µs、初始 commit 4200 ops/~37.9ms、深色切换 533 ops/~4.3ms；CDP 可交互 ~3,816ms，rAF mean 68.59ms（SwiftShader 限制） |
 | 10 | 文档/技能/链接检查 | 必需 | README、AGENTS、llms、docs/*、skills/* | 终端 | **0** | 相对链接全部可达；两个 SKILL frontmatter 有效；库内零 raw hex |
@@ -26,7 +26,8 @@
 - **无 shader 降级**：`nsh test` 用 `modules: { nsh: { shadersAvailable: false } }` 与 CDP `?nowebgl=1` 均验证 `.nsh-backdrop`/`#hero-surface` 与按钮背景由 `rgba(246,249,255,0.78)` 切到 `rgba(10,16,30,0.74)` 再切回；旧版白底白字问题消失。
 - **对比度**：亮/暗 token 成对调整；亮色 shader 亮度下限（hybrid 0.32 / liquid 0.27 / frosted +0.04）解决暗底图 liquid 深墨不可读；暗色 shader 亮度上限（`ceilL=0.10`，在受光后）解决亮底图白字/标签不可读，`allowBright` 仅豁免白色旋钮；`verify-contrast.py` 138/138 通过且阈值未放宽。
 - **焦点/disabled/testID/长度**：所有自建控件与预览常用控件补 `focusVisibleStyle = glassFocusRing()`；`GlassButton` 外层 `overflow: visible` 不裁焦点环；`disabledStyle` + 抑制动效/回调；`GlassButton` 仅外层一个 `testID`；`minWidth 176/148` + 内边距自适应长标签不裁切（`LibraryFixture` 回归）。
-- **基线更新说明**：本次为有意视觉变更（对比度 token、shader 亮度保底/上限、按钮/开关外观、焦点/命中与文案），`docs/verification/baseline/` 8 张全部由最终线上运行 `cdp-20261226T151646Z` 显式更新（`verify-pixels.py --update-baseline`）；更新后同轮与复跑基线 mean 均为 0。暗色首屏相对旧基线的主要差异来自对比度修正（亮底图上表面亮度上限、按钮与暗色 faint/sub 文字提亮），符合 P0-5 要求。
+- **基线更新说明**：本次为有意视觉变更（对比度 token、shader 亮度保底/上限、按钮/开关外观、焦点/命中与文案），`docs/verification/baseline/` 8 张全部由最终线上运行 `cdp-20261226T153713Z` 显式更新（`verify-pixels.py --update-baseline`）；更新后连续两次复跑基线 mean 均为 0。暗色首屏相对旧基线的主要差异来自对比度修正（亮底图上表面亮度上限、按钮与暗色 faint/sub 文字提亮），符合 P0-5 要求。
+- **采样稳定性修复（Mika 复核）**：`verify-pixels.py` 的 `press-release-2-settled-back` 曾因 hover 基准帧在 `hoverY` 弹簧未完全收敛时拍摄而偶发 gt8% 0.53–0.57% > 0.5%；修复为 `verify-cdp.mjs` 拍 hover 前等待 2000ms、release-2 等待 500ms 后截图（阈值保持 mean≤2.0、gt8%≤0.5% 不放宽），连续两次线上运行均 32/32 PASS 且 release-2 gt8%=0.0。
 
 ### 历史记录说明
 
@@ -52,7 +53,7 @@
 2. 先读同名 `.md`：包含命令、时间、结论、阈值表、失败项；`.json` 是原始统计/事件/步骤数据。
 3. CDP 报告看图：
    - `light|dark-{hybrid,liquid,frosted}-{1280x900,390x844}.png`（主体 12 张）
-   - `determinism-*`（确定性）、`press-hover / press-down-1 / press-down-2 / press-release-1 / press-release-2.png`（按压过程帧；release-1 为 CDP screencast 抓取的松开后首帧，避免 SwiftShader `captureScreenshot` 300–500ms 延迟导致弹簧已回弹的抖动）
+   - `determinism-*`（确定性）、`press-hover / press-down-1 / press-down-2 / press-release-1 / press-release-2.png`（按压过程帧；release-1 为 CDP screencast 抓取的松开后首帧，避免 SwiftShader `captureScreenshot` 300–500ms 延迟导致弹簧已回弹的抖动；hover 基准等待 2000ms 让 `hoverY 144/8.2` 弹簧完全回稳，release-2 等待 500ms 后截图，消除 `press-release-2-settled-back` 的采样抖动，阈值未放宽）
    - `toast-{light,dark}-{vp}.png`、`tooltip-*`、`hovercard-*`、`sheet-*`、`alert-*`、`focus-ring-*`、`fallback-*` 等交互/浮层/降级/焦点证据截图
 4. 基线回归：`verify-pixels.py` 默认取最新 `cdp-*` 与 `docs/verification/baseline/` 比较；更新基线是显式动作：`python3 scripts/verify-pixels.py --update-baseline`（随有意视觉变更一起提交）。
 5. 不要手改记录里的数字；复跑生成新时间戳；清理旧记录时确认新记录完整。

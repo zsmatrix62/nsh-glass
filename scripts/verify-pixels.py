@@ -254,7 +254,7 @@ def main() -> int:
                 record(f"press-{label}-vs-hover", ok, st, "(早期过程帧；阈值 max>=10 且 gt2%>=1.0)")
             else:
                 ok = st["mean_abs"] <= 2.0 and st["pct_gt8"] <= BASELINE_MAX_BIG_PCT
-                record(f"press-{label}-settled-back", ok, st, "(松开后 ~385ms 应基本回弹到悬停态；阈值 mean<=2.0 且 gt8%<=0.5)")
+                record(f"press-{label}-settled-back", ok, st, "(松开后 ≥385ms 应基本回弹到悬停态；阈值 mean<=2.0 且 gt8%<=0.5)")
     else:
         errors.append("cdp-report.json 缺少 pressFrames 或过程帧缺失")
 

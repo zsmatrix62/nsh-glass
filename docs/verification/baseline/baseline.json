@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-26T15:20:45.185153+00:00",
-  "source_run": "docs/verification/cdp-20261226T151646Z",
+  "created_at": "2026-12-26T15:40:37.908070+00:00",
+  "source_run": "docs/verification/cdp-20261226T153713Z",
   "source_url": "https://proto.eeerr.cc/nsh-glass/",
   "note": "无头 Chrome + SwiftShader 基线；仅作同环境回归对比，不代表真机 GPU 像素。",
   "files": [

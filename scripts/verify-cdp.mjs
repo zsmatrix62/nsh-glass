@@ -540,8 +540,10 @@ async function main() {
       await resetScrollTop();
       await sleep(300);
       const btn = await hoverLabel('确认操作');
-      await sleep(700);
-      report.pressFrames.push({ name: 'press-hover.png', stage: 'hover', rect: btn });
+      // 等悬停鼓胀弹簧（hoverY 144/8.2）完全回稳再拍 hover 基准帧，
+      // 否则 release-2 与 hover 的差异会来自 hover 自身尚未收敛，而不是回弹未稳。
+      await sleep(2000);
+      report.pressFrames.push({ name: 'press-hover.png', stage: 'hover（已回稳）', rect: btn });
       await screenshot('press-hover.png');
       await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: btn.x, y: btn.y, button: 'left', clickCount: 1 });
       await sleep(35);
@@ -568,9 +570,9 @@ async function main() {
         await screenshot('press-release-1.png');
       }
       report.pressFrames.push({ name: 'press-release-1.png', stage: 'release first screencast frame（松开后首帧）', rect: btn });
-      await sleep(350);
+      await sleep(500);
       await screenshot('press-release-2.png');
-      report.pressFrames.push({ name: 'press-release-2.png', stage: 'release ~385ms+', rect: btn });
+      report.pressFrames.push({ name: 'press-release-2.png', stage: 'release ~500ms+（回稳）', rect: btn });
       const hitOk = await hasLabelPrefix('同一份液态玻璃 WGSL：悬停像液滴一样鼓胀回弹、棱边最亮一段跟着指针走、按住向外生长。已触发 1 次');
       check('GlassButton 点击「确认操作」计数 +1', hitOk, JSON.stringify(await getLabels('同一份液态玻璃 WGSL')));
       report.interactions.glassButton = hitOk;

@@ -1,13 +1,13 @@
 # CDP 真帧验证记录
 
-- 时间（UTC）：2026-12-26T15:16:46.423Z
+- 时间（UTC）：2026-12-26T15:34:10.810Z
 - 命令：`node scripts/verify-cdp.mjs --url https://proto.eeerr.cc/nsh-glass/ --viewports 1280x900,390x844`
 - URL：https://proto.eeerr.cc/nsh-glass/
 - Chrome：Chrome/158.0.8127.36
 - WebGL 渲染器：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
 - 结论：PASS（检查 60/60 通过，错误 0）
 
-截图共 36 张，见本目录 PNG；按住过程帧：press-hover.png(hover)、press-down-1.png(down ~35ms+)、press-down-2.png(down ~255ms+)、press-release-1.png(release first screencast frame（松开后首帧）)、press-release-2.png(release ~385ms+)
+截图共 36 张，见本目录 PNG；按住过程帧：press-hover.png(hover（已回稳）)、press-down-1.png(down ~35ms+)、press-down-2.png(down ~255ms+)、press-release-1.png(release first screencast frame（松开后首帧）)、press-release-2.png(release ~500ms+（回稳）)
 
 ## 检查项
 
@@ -65,7 +65,7 @@
 | [390x844/dark/liquid] 状态切换 | PASS | status=["外观状态 · 深色 / 选择 深色"] |
 | [390x844/dark/frosted] 状态切换 | PASS | status=["外观状态 · 深色 / 选择 深色"] |
 | [390x844/light] 页脚最大滚动处完整可见且不被底栏遮挡 | PASS | {"fr":{"top":644,"bottom":704,"left":4,"right":387},"br":{"top":754,"bottom":830},"visible":true,"aboveBar":true,"hitFooter":true} |
-| [390x844/light] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本 | PASS | {"rect":{"left":50,"top":672,"right":340,"bottom":716},"barTop":754,"visible":true,"aboveBar":true,"hitInside":true,"hitNotBar":true,"hitText":"已保存到本地草稿","text":"已保存到本地草稿"} |
+| [390x844/light] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本 | PASS | {"rect":{"left":50,"top":688,"right":340,"bottom":732},"barTop":754,"visible":true,"aboveBar":true,"hitInside":true,"hitNotBar":true,"hitText":"已保存到本地草稿","text":"已保存到本地草稿"} |
 | [390x844/dark] 页脚最大滚动处完整可见且不被底栏遮挡 | PASS | {"fr":{"top":644,"bottom":704,"left":4,"right":387},"br":{"top":754,"bottom":830},"visible":true,"aboveBar":true,"hitFooter":true} |
 | [390x844/dark] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本 | PASS | {"rect":{"left":50,"top":672,"right":340,"bottom":716},"barTop":754,"visible":true,"aboveBar":true,"hitInside":true,"hitNotBar":true,"hitText":"已保存到本地草稿","text":"已保存到本地草稿"} |
 | [390x844] 移动端点击 GlassTabs | PASS |  |

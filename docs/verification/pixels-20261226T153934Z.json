@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-26T15:21:19.176403+00:00",
-  "command": "python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T151646Z",
-  "run_dir": "docs/verification/cdp-20261226T151646Z",
+  "timestamp": "2026-12-26T15:40:08.696247+00:00",
+  "command": "python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T153713Z",
+  "run_dir": "docs/verification/cdp-20261226T153713Z",
   "thresholds": {
     "determinism_max_diff": 2,
     "determinism_gt8_pct_max": 0.05,
@@ -432,10 +432,10 @@
           356,
           365
         ],
-        "mean_abs": 0.3913,
-        "max_diff": 47,
-        "pct_gt2": 5.927,
-        "pct_gt8": 0.884
+        "mean_abs": 0.4633,
+        "max_diff": 53,
+        "pct_gt2": 6.694,
+        "pct_gt8": 1.247
       }
     },
     {
@@ -450,10 +450,10 @@
           356,
           365
         ],
-        "mean_abs": 0.7936,
+        "mean_abs": 0.7826,
         "max_diff": 59,
-        "pct_gt2": 8.69,
-        "pct_gt8": 4.231
+        "pct_gt2": 8.673,
+        "pct_gt8": 4.241
       }
     },
     {
@@ -468,16 +468,16 @@
           356,
           365
         ],
-        "mean_abs": 0.7931,
+        "mean_abs": 0.7819,
         "max_diff": 59,
-        "pct_gt2": 8.669,
-        "pct_gt8": 4.231
+        "pct_gt2": 8.653,
+        "pct_gt8": 4.241
       }
     },
     {
       "name": "press-press-release-2-settled-back",
       "pass": true,
-      "detail": "(松开后 ~385ms 应基本回弹到悬停态；阈值 mean<=2.0 且 gt8%<=0.5)",
+      "detail": "(松开后 ≥385ms 应基本回弹到悬停态；阈值 mean<=2.0 且 gt8%<=0.5)",
       "stats": {
         "pixels": 29760,
         "crop": [
@@ -486,10 +486,10 @@
           356,
           365
         ],
-        "mean_abs": 0.174,
-        "max_diff": 17,
-        "pct_gt2": 1.038,
-        "pct_gt8": 0.202
+        "mean_abs": 0.0003,
+        "max_diff": 1,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
       }
     },
     {
