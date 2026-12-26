@@ -114,3 +114,50 @@ test("no-shader fallback follows light -> dark -> light (GlassSurface + GlassBut
   await app.setColorScheme("light");
   expect(app.viewStyle("id:hero-surface")?.backgroundColor).toBe(surfaceLight?.backgroundColor);
 });
+
+test("GButton colors follow runtime light -> dark -> light switching", async () => {
+  const app = await open("./App.tsx", { width: 1280, height: 900 });
+  await app.setColorScheme("light");
+  const primaryBgLight = app.viewStyle("label:主按钮")?.backgroundColor;
+  const primaryFgLight = app.spanStyle("label:主按钮 >> text:主按钮").color;
+  const dangerBgLight = app.viewStyle("label:打开 AlertDialog")?.backgroundColor;
+  const dangerFgLight = app.spanStyle("label:打开 AlertDialog >> text:打开 AlertDialog").color;
+  const secondaryBgLight = app.viewStyle("label:打开 Sheet")?.backgroundColor;
+  expect(primaryBgLight).toBeTruthy();
+  expect(dangerBgLight).toBeTruthy();
+  expect(secondaryBgLight).toBeTruthy();
+
+  await app.setColorScheme("dark");
+  const primaryBgDark = app.viewStyle("label:主按钮")?.backgroundColor;
+  const primaryFgDark = app.spanStyle("label:主按钮 >> text:主按钮").color;
+  const dangerBgDark = app.viewStyle("label:打开 AlertDialog")?.backgroundColor;
+  const dangerFgDark = app.spanStyle("label:打开 AlertDialog >> text:打开 AlertDialog").color;
+  const secondaryBgDark = app.viewStyle("label:打开 Sheet")?.backgroundColor;
+  expect(primaryBgDark).not.toBe(primaryBgLight);
+  expect(primaryFgDark).not.toBe(primaryFgLight);
+  expect(dangerBgDark).not.toBe(dangerBgLight);
+  expect(dangerFgDark).not.toBe(dangerFgLight);
+  expect(secondaryBgDark).not.toBe(secondaryBgLight);
+  // 暗色下主按钮为浅色强调底 + 深色字（不再残留亮色深蓝底）
+  expect(String(primaryBgDark).toLowerCase()).toContain("dcebff");
+
+  await app.setColorScheme("light");
+  expect(app.viewStyle("label:主按钮")?.backgroundColor).toBe(primaryBgLight);
+  expect(app.spanStyle("label:主按钮 >> text:主按钮").color).toBe(primaryFgLight);
+  expect(app.viewStyle("label:打开 AlertDialog")?.backgroundColor).toBe(dangerBgLight);
+  expect(app.spanStyle("label:打开 AlertDialog >> text:打开 AlertDialog").color).toBe(dangerFgLight);
+  expect(app.viewStyle("label:打开 Sheet")?.backgroundColor).toBe(secondaryBgLight);
+});
+
+test("Backdrop bar actually collapses to capsule and expands again", async () => {
+  const app = await open("./App.tsx", { width: 1280, height: 900 });
+  expect(app.count("label:切换底图：极光渐变")).toBe(1);
+  await app.press("label:收起底图栏");
+  expect(app.count("label:展开底图栏")).toBe(1);
+  expect(app.count("label:切换底图：极光渐变")).toBe(0);
+  expect(app.count("label:切换底图：霞光雪山")).toBe(0);
+  await app.press("label:展开底图栏");
+  expect(app.count("label:收起底图栏")).toBe(1);
+  expect(app.count("label:切换底图：极光渐变")).toBe(1);
+  expect(app.count("label:切换底图：霞光雪山")).toBe(1);
+});

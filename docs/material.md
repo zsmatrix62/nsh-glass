@@ -42,7 +42,7 @@ struct Uniforms {
 - `half` 任一维 < 1 时 shader 直接 `return vec4f(0.0)`（布局尚未测量完成的首帧不画）。
 - `GLASS` 里所有颜色运算只使用传入的 `tint` uniform 与底图采样；WGSL 源码内没有 raw hex / 固定颜色常量（除光学方向与天光/冷反光的无量纲色向量，这些是材质光学公式的一部分，不是主题色；规范见 §3.1）。
 - `reduceMotion()` 完全在 JS 侧处理，不改 shader 结构；静态光学（受光/折射/边缘/阴影）保留，指针/悬停/按压弹簧不启动（GlassButton 按压不瞬时鼓胀；GlassSwitch 140ms timer 清理）。
-- `GLASS` 内新增两个可读性因子：亮色表面亮度下限（`floorL = mix(0.32, 0.27, liquid) + 0.04 * frosted`，向 tint/冷白混合抬升过暗表面）与暗色表面亮度上限（`ceilL = 0.10`，在体积受光/指针高光之后压住过亮表面；`bright=1` 的白色旋钮跳过）。
+- `GLASS` 内新增两个可读性因子：亮色表面亮度下限（`floorL = mix(0.44, 0.43, liquid) + 0.04 * frosted`，向 tint/冷白混合抬升过暗表面）与暗色表面亮度上限（`ceilL = 0.10`，在体积受光/指针高光之后压住过亮表面；阶段 3g 在边缘光学之后对 `depth > 8` 内容区再次施加，保留最外 8px 亮核/棱线；`bright=1` 的白色旋钮跳过）。
 
 ## 2. 三表面参数与 uniform 映射
 
@@ -53,9 +53,9 @@ let liquid  = clamp(1.0 - abs(uniforms.surface - 1.0), 0.0, 1.0);
 let frosted = clamp(uniforms.surface - 1.5, 0.0, 1.0);
 ```
 
-- `hybrid`（surface=0）：`liquid=0, frosted=0`；边带 `bezel = min(short*0.40, 30)`；弯折 `2.7`；`calm` 暗色上限 `0.085`（亮色 `0.085 + 0.06*frosted*lightMode`）；tint 权重 `1`；`rimDim=1`；指针追光启用（`follow = bulge*(1-frosted)`）；亮色亮度下限 `floorL = 0.32`。
-- `liquid`（surface=1）：`liquid=1, frosted=0`；边带更宽 `min(short*0.54, 40)`；弯折 `3.5`；`calm` 暗色上限 `0.085`；`held` 混合强度 `0.50`；tint 权重 `1 - 0.72 = 0.28`；指针追光最明显；性能略高（边带宽）；亮色亮度下限 `floorL = 0.27`（暗底图上避免深墨文字不可读，同时保留通透折射）。
-- `frosted`（surface=2）：`liquid=0, frosted=1`；边带同 hybrid；`follow=0`（光始终来自正上方）；磨砂染色 `tone = clamp(0.1176 + l*(0.83 - 0.405*l), 0, 1)`，milky 饱和 `×1.3`；`calm` 暗色上限 `0.085`（亮色加 `0.06`）；`held` 混合强度 `0.98`；`rimDim=0.70`；亮色亮度下限 `floorL = 0.36`。
+- `hybrid`（surface=0）：`liquid=0, frosted=0`；边带 `bezel = min(short*0.40, 30)`；弯折 `2.7`；`calm` 暗色上限 `0.085`（亮色 `0.085 + 0.06*frosted*lightMode`）；tint 权重 `1`；`rimDim=1`；指针追光启用（`follow = bulge*(1-frosted)`）；亮色亮度下限 `floorL = 0.44`。
+- `liquid`（surface=1）：`liquid=1, frosted=0`；边带更宽 `min(short*0.54, 40)`；弯折 `3.5`；`calm` 暗色上限 `0.085`；`held` 混合强度 `0.50`；tint 权重 `1 - 0.72 = 0.28`；指针追光最明显；性能略高（边带宽）；亮色亮度下限 `floorL = 0.43`（暗底图上避免深墨文字不可读，同时保留通透折射）。
+- `frosted`（surface=2）：`liquid=0, frosted=1`；边带同 hybrid；`follow=0`（光始终来自正上方）；磨砂染色 `tone = clamp(0.1176 + l*(0.83 - 0.405*l), 0, 1)`，milky 饱和 `×1.3`；`calm` 暗色上限 `0.085`（亮色加 `0.06`）；`held` 混合强度 `0.98`；`rimDim=0.70`；亮色亮度下限 `floorL = 0.48`。
 - 具体视觉定义与对比表见 `design-language.md §2`；实现中的完整公式以 `src/surface.tsx` 的 `GLASS` 字符串为准，修改前先对照规范并更新 `design-language.md`（除非只是重构不改变行为）。
 
 ## 3. 渲染管线（按 `shade(uv)` 顺序）
@@ -69,7 +69,7 @@ let frosted = clamp(uniforms.surface - 1.5, 0.0, 1.0);
    - 采样入口 `sample_backdrop(p * inv + 0.5)`，`inv = 1/nsh.size`；内部解析度由 `renderScale` 决定（见 §6）。
 5. **磨砂染色**：`frosted > 0.001` 时按 `FROSTED` 曲线把背后压成奶色调（低饱和/提亮），再与 `c` 按 `frosted` 混合。
 6. **保对比**：先保存 `edgeRaw = c`（供边缘光取环境色）；`held = calm(c, 0.085 + 0.06*frosted*lightMode)`，内部按 `smoothstep(4, 28, depth) * (0.92 - 0.42*liquid + 0.06*frosted)` 混向 `held`；饱和度 ×1.16；再按 `tint.a * (1 - 0.72*liquid)` 叠 tint。
-7. **亮度保底/上限**：亮色（`lightMode > 0`）在 tint 后若 `luminance(c) < floorL`，向 `mix(tint.rgb, (0.94,0.97,1.0), 0.5)` 混合抬升（按 hybrid/liquid/frosted 分档）；暗色在步骤 8–9（含受光/指针高光）之后若 `luminance(c) > ceilL = 0.10`，向深色 `(0.03,0.05,0.09)` 混合压低，保证亮底图上白字/标签 AA；`bright=1`（`allowBright` 白色旋钮）跳过该上限。
+7. **亮度保底/上限**：亮色（`lightMode > 0`）在 tint 后若 `luminance(c) < floorL`，向 `mix(tint.rgb, (0.94,0.97,1.0), 0.5)` 混合抬升（hybrid 0.44 / liquid 0.43 / frosted 0.48）；暗色在步骤 8–9（含受光/指针高光）之后若 `luminance(c) > ceilL = 0.10`，向深色 `(0.03,0.05,0.09)` 混合压低，且在边缘光学之后对 `depth > 8` 再压一次（保留最外 8px 棱线亮核），保证亮底图上白字/标签 AA；`bright=1`（`allowBright` 白色旋钮）跳过该上限。
 8. **受光/体积**：顶部冷色天光（0.08 × topness²）、左上角柔光（0.07）、斜向柔光带（0.045）、底部内暗（0.10）；亮色 `lightMode` 下天光/角光按 `lightDim` 减弱，斜向带系数 `mix(1, 0.5, lightMode)`。
 9. **指针高光**：`+ (1, 0.99, 0.97) * touchN * (0.08 + 0.20*bulge) + touchN³ * 0.14`（不随 `lightMode` 变暗，是玻璃表面光源）。
 10. **边缘光学（非白描边）**：只在 `depth < max(bezel*1.3, 28)` 计算：
@@ -85,7 +85,7 @@ let frosted = clamp(uniforms.surface - 1.5, 0.0, 1.0);
 - 来源：JS 侧 `colorScheme() === "light" ? 1 : 0`（`nsh` 响应式读取），由 `GlassSurface` 与 `GlassButton` 每处传到 `uniforms.appearance`。
 - shader 侧：`lightMode = clamp(uniforms.appearance, 0.0, 1.0)`；当 `appearance = 0`（暗色）时 `lightDim = 1`、天光/斜向带/投影系数全为暗色原值 → **暗色视觉不回归**。
 - 亮色（`appearance = 1`）：① 天光/角光 ×0.45（`1 - 0.55`）；② 斜向柔光带 ×0.5；③ 外部投影强度 ×1.35、上限 0.68→0.78；④ 表面亮度下限按 hybrid/liquid/frosted 分档抬升，保证深墨文字在暗底图上 ≥AA；⑤ `calm` 的 frosted 上限仅在亮色加 0.06；不改变暗色既有光学路径。
-- 暗色（`appearance = 0`）新增表面亮度上限 `ceilL = 0.10`（在体积受光之后）与亮色下限相对：亮底图（雪峰等）上白字/标签仍需可读；暗底图下多数像素低于上限，既有暗色观感方向保持。`allowBright`（`bright=1`）跳过上限，仅用于白色旋钮。
+- 暗色（`appearance = 0`）新增表面亮度上限 `ceilL = 0.10`（受光后 + 边缘光学后 `depth>8` 内容区）与亮色下限相对：亮底图（雪峰等）上白字/标签仍需可读；暗底图下多数像素低于上限，既有暗色观感方向保持。`allowBright`（`bright=1`）跳过上限，仅用于白色旋钮。
 - 新增加 shader 分支时：如引入与外观相关的新叠加项，必须使用 `lightMode`（或 `lightDim`）且保证 `appearance=0` 时与原公式完全一致；并在亮/暗两套底图（最亮/最暗）下复验。
 
 ## 5. 无 shader 静态降级（静态毛玻璃，非液态玻璃）

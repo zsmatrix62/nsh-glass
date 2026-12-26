@@ -67,7 +67,7 @@ node scripts/verify-perf.mjs [--url URL]
 - 交互：`GlassTabs`、`GlassSwitch`（旋钮开/关位、中心、文字标签、左右轨道六种点击 + Space/Enter + 命中区 ≥44pt + 隔空投送旋钮）、`GlassButtonGroup`、`GlassButton` 计数、底图切换、Dialog 打开与 Esc 关闭。
 - 浮层/反馈：Tooltip 悬停出现「保存到本地草稿（⌘S）」、HoverCard 悬停出现「Ada Lovelace」面板（亮/暗截图）；Toast 在底栏上方且 elementFromPoint 命中文本、页脚在最大滚动处完整可见（桌面/移动 × 亮/暗）；Sheet/AlertDialog 打开时存在新增 shader canvas（玻璃 popup 材质）并支持 Esc 关闭。
 - 焦点/降级：Tab 遍历检查焦点环 `outlineStyle=solid`、`outlineWidth>=2` 且亮/暗 token 颜色正确；`?nowebgl=1` 屏蔽 WebGL 后验证 GlassSurface/GlassButton 背景由亮 token 切到暗 token 再切回亮。
-- 阶段 3d 起以上全部 PASS（60/60 检查，退出码 0）；不要用脚本参数掩盖新回归。
+- 阶段 3g 起以上全部 PASS（130/130 检查，退出码 0）；新增 GButton 浅→深→浅、页脚 38 组合像素对比、20 组合全页可见文字运行期对比、底图栏收起/展开、亮/暗焦点扫描与命中区审计；不要用脚本参数掩盖新回归。`verify-cdp.mjs` 支持 `VERIFY_CDP_ONLY_NEW=1` / `VERIFY_CDP_SKIP_*` 仅用于调试分段，最终验收必须无跳过跑全量。
 
 ### 像素脚本阈值（固定）
 
@@ -80,7 +80,7 @@ node scripts/verify-perf.mjs [--url URL]
 ### 对比度脚本口径
 
 - 138 对，阈值保持 4.5（正文/标签/按钮/强调/危险）/3.0（UI/焦点），不放宽。除了以 `preview/theme.json` 的 `background` 作基底的 token 级 alpha 合成，还按 `src/surface.tsx` 的 `GLASS` 内部公式（`calm`/`held`/tint/饱和度/亮色亮度下限/暗色亮度上限 + 最坏受光增量）在亮底图与暗底图极值上合成 hybrid/liquid/frosted 三表面与 primary/ghost 按钮。
-- 阶段 3d 记录：138/138 全部通过（0 项未达 AA）。改 shader 光学或 token 时必须同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值诚实；报告要如实列出失败项，不要改阈值掩盖。
+- 阶段 3g 记录：修正 tint 0–255→0–1 归一化 bug 并同步 floor（hybrid 0.44 / liquid 0.43 / frosted 0.48）后 token/公式级 138/138 通过；并须以 `verify-cdp.mjs` 运行期实际采样为准（页脚 38 组合最低 17.14、20 组合可见文字最低 4.61、GButton 7 按钮均 ≥4.5），不要把 token 级数字宣称为所有实际渲染像素结论。改 shader 光学或 token 时必须同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值诚实；报告要如实列出失败项，不要改阈值掩盖。
 
 ### 性能脚本口径
 
@@ -102,6 +102,7 @@ node scripts/verify-perf.mjs [--url URL]
 - 系统级 `reduceMotion` / OS 深色模式切换路径（脚本只做显式外观按钮与模块级 `setColorScheme`；无 shader 降级已用模块 stub 与 `?nowebgl=1` 覆盖亮/暗切换，但真实无 shader GPU/Linux 不绘制 `backdropFilter` 的观感仍待真机复核）。
 - 第三方应用在自己的 `theme.json` 缺 token 时的运行时表现（可用临时应用在 `/tmp` 实验，勿改仓库）。
 - 不同 DPI/字体/真实触摸设备与 Safari/Firefox。
+- `nsh/base` `ResizablePanelGroup` 分隔条无 `hitSlop`，v0.1.0 命中审计列为唯一上游例外；Carousel 内部横向滚动容器被 Chrome 自动纳入 Tab 序，作为被动滚动区排除在交互焦点扫描外。
 
 ## 6. CI 化建议（目前未接入 CI，手动执行）
 
@@ -110,7 +111,7 @@ node scripts/verify-perf.mjs [--url URL]
 接入 GitHub Actions 时：
 1. 安装 NSH >= 0.11 并加 `$HOME/.local/bin` 到 PATH；准备 Node 22+、Python 3、Chrome（或容器内 chromium）。
 2. 缓存依赖/工具；每步保存退出码与 `docs/verification/` artifact。
-3. 阶段 3d 后 `verify-cdp.mjs`、`verify-contrast.py`、`verify-tokens.py`、`verify-pixels.py` 均可作为硬卡点（全部退出 0）；基线更新走显式 PR（`--update-baseline`），不在 CI 自动更新。
+3. 阶段 3g 后 `verify-cdp.mjs`、`verify-contrast.py`、`verify-tokens.py`、`verify-pixels.py` 均可作为硬卡点（全部退出 0）；基线更新走显式 PR（`--update-baseline`），不在 CI 自动更新。
 4. 线上 URL 验证依赖外网与部署状态；CI 可用本地 `nsh package` + 静态 server，通过 `--url http://127.0.0.1:PORT` 指向。
 5. 基线更新走显式 PR（`verify-pixels.py --update-baseline`），不在 CI 自动更新。
 

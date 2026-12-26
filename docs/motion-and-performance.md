@@ -1,7 +1,7 @@
 # 动效与性能
 
 > 规范数值与原则以 [`design-language.md`](design-language.md) §5（动效）与 §8（性能与降级）为准；本文记录实现位置、降级行为与真实验证数据。
-> 实测原始数据：[`docs/verification/perf-20261226T151001Z.md`](verification/perf-20261226T151001Z.md) / `.json`（2026-12-26 UTC，阶段 3d 修复后）。
+> 实测原始数据：[`docs/verification/perf-20261226T174417Z.md`](verification/perf-20261226T174417Z.md) / `.json`（2026-12-26 UTC，阶段 3g 修复后）。
 
 ## 1. 弹簧与时长（实现对照）
 
@@ -44,13 +44,13 @@
 - `<Each>`：列表/选项用 `<Each of={...} key="index">` 或稳定 key（Gallery 中表面 `SURFACES`、外观 `APPEARANCES`、底图 `BACKGROUNDS`、GlassTabs 的 `options` 等）；避免用 `.map` 或高频 signal 条件替换重建有状态子树/材质层。`GlassButtonGroup` 的 `items` 是固定数量动作数组（次数少），实现用 `items.map`；有状态动态列表应优先 `<Each>`。
 - 重绘纪律：只有 `swell` 玻璃绑定 transform 合成层；不要在每帧写 signal；不为了省成本删光学项（见 `design-language.md §8`）。
 
-## 4. 实测记录（阶段 3d 修复后，2026-12-26 UTC）
+## 4. 实测记录（阶段 3g 修复后，2026-12-26 UTC）
 
 来源记录：
 
 - `docs/verification/perf-20261226T151001Z.md`（`node scripts/verify-perf.mjs`，线上部署 URL）
-- `docs/verification/cdp-20261226T153713Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，60/60 PASS，press-release 稳定版）
-- `docs/verification/pixels-20261226T153934Z.md`（`python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T153713Z`，32/32 PASS，输入为 `cdp-20261226T153713Z`）
+- `docs/verification/cdp-20261226T173432Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，130/130 PASS，含 GButton/页脚/底栏/焦点/命中/运行期对比）
+- `docs/verification/pixels-20261226T174333Z.md`（`python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T173432Z`，32/32 PASS，输入为 `cdp-20261226T173432Z`）
 
 ### 4.1 打包体积（`.nsh/out/web/NSH Glass`）
 

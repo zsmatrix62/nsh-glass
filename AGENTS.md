@@ -83,16 +83,17 @@ node scripts/verify-perf.mjs
 - **缺 token 的诊断**：`nsh check` 与 `nsh package --target web` 都不报错/静默成功；运行时 `read()` 每个缺失 token 打印一次 `[nsh-glass] missing theme token ...` 并按 `colorScheme()` 返回安全回退（非 undefined）；唯一硬失败是 `assertGlassTokens()`（默认 core 22，`true` 查全量 58）在启动/CI 抛错。详见 `docs/theming.md §6`。
 - **测试位置**：库根下放测试不会被 `nsh test preview` 发现；必须放 `preview/` 下。
 - **WGSL uniform 对齐**：`GLASS` 的 `Uniforms` 结构体字段（`press/bulge/touch/half/radius/tint/light/surface/appearance/bright`）与 `surface.tsx`、`controls.tsx` 两处 writer 必须一致；漏传 `appearance` 会让亮色退化为暗色叠加，漏传 `bright` 会把开关白色旋钮压暗。
-- **亮度保底/上限**：亮色 `floorL`（hybrid 0.32 / liquid 0.27 / frosted +0.04）与暗色 `ceilL = 0.10` 是对比度修复的一部分，改 shader 光学或 token 时同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值不放宽。
+- **亮度保底/上限**：亮色 `floorL`（hybrid 0.44 / liquid 0.43 / frosted +0.04）与暗色 `ceilL = 0.10`（受光后 + 边缘光学后 `depth>8` 内容区再压一次）是对比度修复的一部分，改 shader 光学或 token 时同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值不放宽。
 - **`sheen={false}`** 现在同时门控指针位置跟随与 `sheen/bulge` 悬停受光弹簧；`swell` 仍可独立开启；要完全静态用 `reduceMotion()`。
 - **受控**：`GlassTabs.value` / `GlassSwitch.on` 现在完全受控，父组件需在 `onChange` 回写；外部直接改传入值会同步视觉与无障碍态（`effect` 驱动镜片/旋钮）。不要恢复内部镜像 signal。
 - **无头渲染限制**：无头 Chrome 走 SwiftShader，不能拿它评 60fps 或真机手感；真机用 `NSH_FPS=1 nsh run preview/App.tsx --fps`。
 - **favicon 404**：Web 产物需 `scripts/build-preview.sh` 注入 `<link rel="icon" href="data:,">`；手写 `nsh package` 后直接部署会丢该注入。
 - **`<Each key>`**：列表用 `<Each>`/稳定 key；有状态控件不要放在动态分支或 `.map` 重建子树里。
 
-## 已修复问题（阶段 3d，供后续避免回归）
+## 已修复问题（阶段 3d + 阶段 3g，供后续避免回归）
 
 - `GlassSwitch`：点击旋钮/中心/标签/左右轨道全部通过（内部装饰层 `pointerEvents: none` + 外层 `role=switch` 行）；命中区 ≥44pt；Space/Enter 可切换；`on` 完全受控并清理 140ms timer。
-- 对比度：`verify-contrast.py` 138 对全部通过（含三表面 × 亮/暗底图极值与按钮）；亮/暗 token、tint、按钮与 shader 亮度保底/上限同步调整；阈值未放宽，基线已按有意视觉变更更新。
+- 对比度（阶段 3d + 3g）：`verify-contrast.py` 修正 tint 归一化后 token/公式级 138/138 通过；`verify-cdp.mjs` 运行期真实渲染采样：页脚 38 组合最低 17.14、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮均 ≥4.5；阈值未放宽，基线已按阶段 3g 有意视觉变更更新。
+- 视觉复测（阶段 3g）：GButton 背景/字色 JSX 响应式读取 token；页脚置入玻璃 popup 底板；BackdropBar 用 `<If>` 响应式收起/展开；Avatar 首字母自定义 fallback 用 TXT；暗色 Tabs/Toggle 选中态改 ACCENT/ACCENT_INK、Tree 选中底色走 token；Carousel 分页/翻页与 Tree 焦点环补齐；关键交互目标补到 ≥44pt（唯一上游例外 `调整侧栏宽度`，见 CHANGELOG Known limitations）；`App.test.tsx` 8 tests 通过。
 - 其它：Toast/页脚不被底栏遮挡；Tooltip/HoverCard 悬停可用；Sheet/AlertDialog 用玻璃 popup 材质；无 shader 降级响应式亮暗切换；焦点环与 disabled 全覆盖；`verify-cdp`/`verify-pixels`/`verify-contrast`/`verify-tokens`/`verify-perf` 全部 exit 0（记录见 `docs/verification/` 最新时间戳）。
 - 仍延后到 0.2 的项见 `CHANGELOG.md` Known limitations。

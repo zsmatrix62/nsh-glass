@@ -1,0 +1,5679 @@
+{
+  "timestamp": "2026-12-26T17:34:32.890Z",
+  "command": "node scripts/verify-cdp.mjs --url https://proto.eeerr.cc/nsh-glass/ --viewports 1280x900,390x844",
+  "url": "https://proto.eeerr.cc/nsh-glass/",
+  "chrome": "Chrome/158.0.8127.36",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "[1280x900] 页面加载并出现液态玻璃 canvas",
+      "pass": true
+    },
+    {
+      "name": "[1280x900/浅色] 无横向溢出",
+      "pass": true,
+      "detail": "docScrollWidth=1280 innerWidth=1280 scrollContainer=1280/1280"
+    },
+    {
+      "name": "[1280x900/深色] 无横向溢出",
+      "pass": true,
+      "detail": "docScrollWidth=1280 innerWidth=1280 scrollContainer=1280/1280"
+    },
+    {
+      "name": "[1280x900/light/hybrid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[1280x900/light/liquid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[1280x900/light/frosted] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[1280x900/dark/hybrid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[1280x900/dark/liquid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[1280x900/dark/frosted] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[1280x900/light] 页脚最大滚动处完整可见且不被底栏遮挡",
+      "pass": true,
+      "detail": "{\"fr\":{\"top\":754,\"bottom\":784,\"left\":168,\"right\":1112},\"br\":{\"top\":844,\"bottom\":886},\"visible\":true,\"aboveBar\":true,\"hitFooter\":true}"
+    },
+    {
+      "name": "[1280x900/light] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本",
+      "pass": true,
+      "detail": "{\"rect\":{\"left\":495,\"top\":786,\"right\":785,\"bottom\":830},\"barTop\":844,\"visible\":true,\"aboveBar\":true,\"hitInside\":true,\"hitNotBar\":true,\"hitText\":\"已保存到本地草稿\",\"text\":\"已保存到本地草稿\"}"
+    },
+    {
+      "name": "[1280x900/dark] 页脚最大滚动处完整可见且不被底栏遮挡",
+      "pass": true,
+      "detail": "{\"fr\":{\"top\":754,\"bottom\":784,\"left\":168,\"right\":1112},\"br\":{\"top\":844,\"bottom\":886},\"visible\":true,\"aboveBar\":true,\"hitFooter\":true}"
+    },
+    {
+      "name": "[1280x900/dark] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本",
+      "pass": true,
+      "detail": "{\"rect\":{\"left\":495,\"top\":770,\"right\":785,\"bottom\":814},\"barTop\":844,\"visible\":true,\"aboveBar\":true,\"hitInside\":true,\"hitNotBar\":true,\"hitText\":\"已保存到本地草稿\",\"text\":\"已保存到本地草稿\"}"
+    },
+    {
+      "name": "GlassTabs 点击「月」",
+      "pass": true,
+      "detail": "[\"GlassTabs · 选中片是滑行的通透镜片（当前分段：月）\"]"
+    },
+    {
+      "name": "GlassSwitch role=switch 命中区 >= 44pt",
+      "pass": true,
+      "detail": "{\"left\":144,\"top\":542,\"width\":992,\"height\":44,\"x\":640,\"y\":564}"
+    },
+    {
+      "name": "GlassSwitch 旋钮（开位置）点击切换「夜间模式」",
+      "pass": true,
+      "detail": "on -> off"
+    },
+    {
+      "name": "GlassSwitch 旋钮（关位置）点击切换「夜间模式」",
+      "pass": true,
+      "detail": "off -> on"
+    },
+    {
+      "name": "GlassSwitch 开关中心点击切换「夜间模式」",
+      "pass": true,
+      "detail": "on -> off"
+    },
+    {
+      "name": "GlassSwitch 文字标签点击切换「夜间模式」",
+      "pass": true,
+      "detail": "off -> on"
+    },
+    {
+      "name": "GlassSwitch 左侧轨道点击切换「夜间模式」",
+      "pass": true,
+      "detail": "on -> off"
+    },
+    {
+      "name": "GlassSwitch 右侧轨道点击切换「夜间模式」",
+      "pass": true,
+      "detail": "off -> on"
+    },
+    {
+      "name": "GlassSwitch 点击旋钮切换「隔空投送」",
+      "pass": true,
+      "detail": "off -> on"
+    },
+    {
+      "name": "GlassSwitch Space/Enter 键盘切换",
+      "pass": true,
+      "detail": "on -> off -> on"
+    },
+    {
+      "name": "GlassButtonGroup 点击「复制文本」",
+      "pass": true,
+      "detail": "[\"已操作 1 次\"]"
+    },
+    {
+      "name": "底图切换「霞光雪山」",
+      "pass": true
+    },
+    {
+      "name": "Dialog 打开后出现「同步完成」",
+      "pass": true
+    },
+    {
+      "name": "Dialog 按 Esc 关闭",
+      "pass": true
+    },
+    {
+      "name": "[light] Sheet 使用玻璃 popup 材质（shader canvas）",
+      "pass": true,
+      "detail": "open=true canvas 20 -> 21"
+    },
+    {
+      "name": "[light] Sheet Esc 关闭",
+      "pass": true
+    },
+    {
+      "name": "[light] AlertDialog 使用玻璃 popup 材质（shader canvas）",
+      "pass": true,
+      "detail": "open=true canvas 20 -> 21"
+    },
+    {
+      "name": "[light] AlertDialog Esc 关闭",
+      "pass": true
+    },
+    {
+      "name": "[dark] Sheet 使用玻璃 popup 材质（shader canvas）",
+      "pass": true,
+      "detail": "open=true canvas 20 -> 21"
+    },
+    {
+      "name": "[dark] Sheet Esc 关闭",
+      "pass": true
+    },
+    {
+      "name": "[dark] AlertDialog 使用玻璃 popup 材质（shader canvas）",
+      "pass": true,
+      "detail": "open=true canvas 20 -> 21"
+    },
+    {
+      "name": "[dark] AlertDialog Esc 关闭",
+      "pass": true
+    },
+    {
+      "name": "[light] Tooltip 悬停出现文案",
+      "pass": true
+    },
+    {
+      "name": "[light] HoverCard 悬停出现 Ada Lovelace 面板",
+      "pass": true
+    },
+    {
+      "name": "[dark] Tooltip 悬停出现文案",
+      "pass": true
+    },
+    {
+      "name": "[dark] HoverCard 悬停出现 Ada Lovelace 面板",
+      "pass": true
+    },
+    {
+      "name": "[light] Tab 键盘焦点环可见（glassFocusRing）",
+      "pass": true,
+      "detail": "{\"tag\":\"DIV\",\"label\":\"表面：混合\",\"outlineStyle\":\"solid\",\"outlineWidth\":2,\"outlineColor\":\"rgb(11, 17, 28)\"}"
+    },
+    {
+      "name": "[dark] Tab 键盘焦点环可见（glassFocusRing）",
+      "pass": true,
+      "detail": "{\"tag\":\"DIV\",\"label\":\"确认操作\",\"outlineStyle\":\"solid\",\"outlineWidth\":2,\"outlineColor\":\"rgb(255, 255, 255)\"}"
+    },
+    {
+      "name": "GlassButton 点击「确认操作」计数 +1",
+      "pass": true,
+      "detail": "[\"同一份液态玻璃 WGSL：悬停像液滴一样鼓胀回弹、棱边最亮一段跟着指针走、按住向外生长。已触发 1 次\"]"
+    },
+    {
+      "name": "[390x844] 页面加载并出现液态玻璃 canvas",
+      "pass": true
+    },
+    {
+      "name": "[390x844/浅色] 无横向溢出",
+      "pass": true,
+      "detail": "docScrollWidth=390 innerWidth=390 scrollContainer=390/390"
+    },
+    {
+      "name": "[390x844/深色] 无横向溢出",
+      "pass": true,
+      "detail": "docScrollWidth=390 innerWidth=390 scrollContainer=390/390"
+    },
+    {
+      "name": "[390x844/light/hybrid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[390x844/light/liquid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[390x844/light/frosted] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 浅色 / 选择 浅色\"]"
+    },
+    {
+      "name": "[390x844/dark/hybrid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[390x844/dark/liquid] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[390x844/dark/frosted] 状态切换",
+      "pass": true,
+      "detail": "status=[\"外观状态 · 深色 / 选择 深色\"]"
+    },
+    {
+      "name": "[390x844/light] 页脚最大滚动处完整可见且不被底栏遮挡",
+      "pass": true,
+      "detail": "{\"fr\":{\"top\":617,\"bottom\":692,\"left\":45,\"right\":346},\"br\":{\"top\":754,\"bottom\":830},\"visible\":true,\"aboveBar\":true,\"hitFooter\":true}"
+    },
+    {
+      "name": "[390x844/light] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本",
+      "pass": true,
+      "detail": "{\"rect\":{\"left\":50,\"top\":672,\"right\":340,\"bottom\":716},\"barTop\":754,\"visible\":true,\"aboveBar\":true,\"hitInside\":true,\"hitNotBar\":true,\"hitText\":\"已保存到本地草稿\",\"text\":\"已保存到本地草稿\"}"
+    },
+    {
+      "name": "[390x844/dark] 页脚最大滚动处完整可见且不被底栏遮挡",
+      "pass": true,
+      "detail": "{\"fr\":{\"top\":617,\"bottom\":692,\"left\":45,\"right\":346},\"br\":{\"top\":754,\"bottom\":830},\"visible\":true,\"aboveBar\":true,\"hitFooter\":true}"
+    },
+    {
+      "name": "[390x844/dark] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本",
+      "pass": true,
+      "detail": "{\"rect\":{\"left\":50,\"top\":672,\"right\":340,\"bottom\":716},\"barTop\":754,\"visible\":true,\"aboveBar\":true,\"hitInside\":true,\"hitNotBar\":true,\"hitText\":\"已保存到本地草稿\",\"text\":\"已保存到本地草稿\"}"
+    },
+    {
+      "name": "[390x844] 移动端点击 GlassTabs",
+      "pass": true
+    },
+    {
+      "name": "[底图栏 1280x900/light] 点击收起为小胶囊、aria-expanded 同步、再点可展开",
+      "pass": true,
+      "detail": "{\"viewport\":\"1280x900\",\"appearance\":\"light\",\"collapsedOk\":true,\"expandedOk\":true,\"collapsed\":{\"hasExpand\":true,\"expandedAttr\":\"false\",\"thumbs\":0,\"bar\":{\"width\":123,\"height\":36,\"left\":579,\"right\":702},\"text\":\"底图 · 极光渐变▴\"},\"expanded\":{\"hasCollapse\":true,\"expandedAttr\":\"true\",\"thumbs\":9}}"
+    },
+    {
+      "name": "[底图栏 1280x900/dark] 点击收起为小胶囊、aria-expanded 同步、再点可展开",
+      "pass": true,
+      "detail": "{\"viewport\":\"1280x900\",\"appearance\":\"dark\",\"collapsedOk\":true,\"expandedOk\":true,\"collapsed\":{\"hasExpand\":true,\"expandedAttr\":\"false\",\"thumbs\":0,\"bar\":{\"width\":123,\"height\":36,\"left\":579,\"right\":702},\"text\":\"底图 · 极光渐变▴\"},\"expanded\":{\"hasCollapse\":true,\"expandedAttr\":\"true\",\"thumbs\":9}}"
+    },
+    {
+      "name": "[底图栏 390x844/light] 点击收起为小胶囊、aria-expanded 同步、再点可展开",
+      "pass": true,
+      "detail": "{\"viewport\":\"390x844\",\"appearance\":\"light\",\"collapsedOk\":true,\"expandedOk\":true,\"collapsed\":{\"hasExpand\":true,\"expandedAttr\":\"false\",\"thumbs\":0,\"bar\":{\"width\":123,\"height\":36,\"left\":134,\"right\":257},\"text\":\"底图 · 极光渐变▴\"},\"expanded\":{\"hasCollapse\":true,\"expandedAttr\":\"true\",\"thumbs\":9}}"
+    },
+    {
+      "name": "[底图栏 390x844/dark] 点击收起为小胶囊、aria-expanded 同步、再点可展开",
+      "pass": true,
+      "detail": "{\"viewport\":\"390x844\",\"appearance\":\"dark\",\"collapsedOk\":true,\"expandedOk\":true,\"collapsed\":{\"hasExpand\":true,\"expandedAttr\":\"false\",\"thumbs\":0,\"bar\":{\"width\":123,\"height\":36,\"left\":134,\"right\":257},\"text\":\"底图 · 极光渐变▴\"},\"expanded\":{\"hasCollapse\":true,\"expandedAttr\":\"true\",\"thumbs\":9}}"
+    },
+    {
+      "name": "[全页 Tab 焦点扫描 light] 每个可交互焦点停靠都有 ≥2px 可见焦点环（含 Carousel 分页/翻页与 Tree）",
+      "pass": true,
+      "detail": "stops=82 ignoredPassiveScroll=1 bad=0 missing=[] badSamples=[]"
+    },
+    {
+      "name": "[全页 Tab 焦点扫描 dark] 每个可交互焦点停靠都有 ≥2px 可见焦点环（含 Carousel 分页/翻页与 Tree）",
+      "pass": true,
+      "detail": "stops=82 ignoredPassiveScroll=1 bad=0 missing=[] badSamples=[]"
+    },
+    {
+      "name": "[命中区] 除已声明 nsh/base 上游例外外，非禁用交互节点有效尺寸 ≥44×44（含 hitSlop）",
+      "pass": true,
+      "detail": "total=121 passed=120 upstreamExceptions=1 remaining=0 failures=[]"
+    },
+    {
+      "name": "[GButton 主题切换] 主按钮 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(246, 249, 255) 17.42 dark=rgb(8, 17, 32) 15.63 light2=rgb(246, 249, 255) 17.42"
+    },
+    {
+      "name": "[GButton 主题切换] 次按钮 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(11, 17, 28) 7.4 dark=rgb(243, 247, 255) 6.01 light2=rgb(11, 17, 28) 7.4"
+    },
+    {
+      "name": "[GButton 主题切换] 幽灵 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(11, 17, 28) 8.29 dark=rgb(243, 247, 255) 9.65 light2=rgb(11, 17, 28) 8.29"
+    },
+    {
+      "name": "[GButton 主题切换] 危险 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(56, 3, 13) 7.03 dark=rgb(255, 214, 220) 5.8 light2=rgb(56, 3, 13) 7.03"
+    },
+    {
+      "name": "[GButton 主题切换] 打开 AlertDialog 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(56, 3, 13) 6.6 dark=rgb(255, 214, 220) 5.47 light2=rgb(56, 3, 13) 6.6"
+    },
+    {
+      "name": "[GButton 主题切换] 显示 Toast 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(11, 17, 28) 7.53 dark=rgb(243, 247, 255) 6.63 light2=rgb(11, 17, 28) 7.53"
+    },
+    {
+      "name": "[GButton 主题切换] 推进进度 浅→深→浅颜色响应且实际合成对比 ≥4.5",
+      "pass": true,
+      "detail": "light=rgb(11, 17, 28) 6.72 dark=rgb(243, 247, 255) 12.1 light2=rgb(11, 17, 28) 6.72"
+    },
+    {
+      "name": "[footer light/hybrid/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/hybrid/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/hybrid/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.71 bg=[244,248,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.74 bg=[246,248,249] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[14,20,33] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[14,20,33] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[13,20,34] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.14 bg=[13,20,35] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[14,20,33] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[13,20,34] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/aurora/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[13,20,34] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/forest/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[14,20,33] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/snowpeak/1280x900] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.15 bg=[13,20,34] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/hybrid/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/hybrid/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/hybrid/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/liquid/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer light/frosted/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/hybrid/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/liquid/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/aurora/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.93 bg=[247,249,253] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/forest/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.92 bg=[247,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[footer dark/frosted/snowpeak/390x844] 页脚 10.5px 文字按实际合成背景 ≥4.5",
+      "pass": true,
+      "detail": "min=17.89 bg=[246,249,252] visible=true aboveBar=true"
+    },
+    {
+      "name": "[render-contrast light/hybrid/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.12 text=\"▾\" color=rgb(12, 20, 32) bg=[130,135,144] failures=0"
+    },
+    {
+      "name": "[render-contrast light/hybrid/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.16 text=\"苹果\" color=rgb(11, 17, 28) bg=[131,134,137] failures=0"
+    },
+    {
+      "name": "[render-contrast light/hybrid/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.55 text=\"›\" color=rgb(11, 17, 28) bg=[131,140,151] failures=0"
+    },
+    {
+      "name": "[render-contrast light/liquid/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.47 text=\"已操作 0 次\" color=rgb(12, 20, 32) bg=[106,146,158] failures=0"
+    },
+    {
+      "name": "[render-contrast light/liquid/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.08 text=\"▾\" color=rgb(12, 20, 32) bg=[128,136,133] failures=0"
+    },
+    {
+      "name": "[render-contrast light/liquid/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.98 text=\"▾\" color=rgb(12, 20, 32) bg=[135,129,157] failures=0"
+    },
+    {
+      "name": "[render-contrast light/frosted/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.28 text=\"▾\" color=rgb(12, 20, 32) bg=[133,137,148] failures=0"
+    },
+    {
+      "name": "[render-contrast light/frosted/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.35 text=\"苹果\" color=rgb(11, 17, 28) bg=[133,137,139] failures=0"
+    },
+    {
+      "name": "[render-contrast light/frosted/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=5.77 text=\"›\" color=rgb(11, 17, 28) bg=[133,143,156] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/hybrid/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.86 text=\"GH\" color=rgb(243, 247, 255) bg=[114,109,82] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/hybrid/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.87 text=\"LT\" color=rgb(243, 247, 255) bg=[101,110,112] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/hybrid/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.93 text=\"LT\" color=rgb(243, 247, 255) bg=[92,109,130] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/liquid/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.86 text=\"GH\" color=rgb(243, 247, 255) bg=[116,109,73] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/liquid/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.85 text=\"LT\" color=rgb(243, 247, 255) bg=[103,110,111] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/liquid/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.86 text=\"GH\" color=rgb(243, 247, 255) bg=[93,110,131] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/frosted/aurora/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.88 text=\"GH\" color=rgb(243, 247, 255) bg=[114,109,77] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/frosted/forest/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.87 text=\"LT\" color=rgb(243, 247, 255) bg=[104,109,114] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/frosted/snowpeak/1280x900] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.87 text=\"LT\" color=rgb(243, 247, 255) bg=[91,110,133] failures=0"
+    },
+    {
+      "name": "[render-contrast light/liquid/aurora/390x844] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.61 text=\"已操作 0 次\" color=rgb(12, 20, 32) bg=[142,123,118] failures=0"
+    },
+    {
+      "name": "[render-contrast dark/hybrid/forest/390x844] 全部非禁用文字实际渲染对比 ≥4.5",
+      "pass": true,
+      "detail": "min=4.84 text=\"AL\" color=rgb(243, 247, 255) bg=[109,108,115] failures=0"
+    },
+    {
+      "name": "无 WebGL 降级路径加载（无 shader canvas）",
+      "pass": true
+    },
+    {
+      "name": "无 shader 降级：GlassSurface 背景随亮→暗变为暗色 token",
+      "pass": true,
+      "detail": "light=rgba(246, 249, 255, 0.78) dark=rgba(10, 16, 30, 0.74)"
+    },
+    {
+      "name": "无 shader 降级：GlassButton 背景随亮→暗切换",
+      "pass": true,
+      "detail": "light=rgba(246, 249, 255, 0.78) dark=rgba(10, 16, 30, 0.74)"
+    },
+    {
+      "name": "无 shader 降级：暗→亮恢复亮色 token",
+      "pass": true,
+      "detail": "back=rgba(246, 249, 255, 0.78)/rgba(246, 249, 255, 0.78)"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "light-hybrid-1280x900.png",
+      "bytes": 422527,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "light-liquid-1280x900.png",
+      "bytes": 442714,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "light-frosted-1280x900.png",
+      "bytes": 419336,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "dark-hybrid-1280x900.png",
+      "bytes": 434883,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "dark-liquid-1280x900.png",
+      "bytes": 415964,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "dark-frosted-1280x900.png",
+      "bytes": 432313,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "determinism-1280x900-a.png",
+      "bytes": 422527,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "determinism-1280x900-b.png",
+      "bytes": 422527,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "toast-light-1280x900.png",
+      "bytes": 340604,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "toast-dark-1280x900.png",
+      "bytes": 340595,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "sheet-light-1280x900.png",
+      "bytes": 352762,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "alert-light-1280x900.png",
+      "bytes": 322137,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "sheet-dark-1280x900.png",
+      "bytes": 355685,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "alert-dark-1280x900.png",
+      "bytes": 325041,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "tooltip-light-1280x900.png",
+      "bytes": 340375,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "hovercard-light-1280x900.png",
+      "bytes": 346610,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "tooltip-dark-1280x900.png",
+      "bytes": 340375,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "hovercard-dark-1280x900.png",
+      "bytes": 346618,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "focus-ring-light-1280x900.png",
+      "bytes": 417707,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "focus-ring-dark-1280x900.png",
+      "bytes": 423241,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "press-hover.png",
+      "bytes": 408449,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "press-down-1.png",
+      "bytes": 407946,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "press-down-2.png",
+      "bytes": 407487,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "press-release-2.png",
+      "bytes": 408337,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "light-hybrid-390x844.png",
+      "bytes": 255054,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "light-liquid-390x844.png",
+      "bytes": 268354,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "light-frosted-390x844.png",
+      "bytes": 257425,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "dark-hybrid-390x844.png",
+      "bytes": 259583,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "dark-liquid-390x844.png",
+      "bytes": 251478,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "dark-frosted-390x844.png",
+      "bytes": 261219,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "determinism-390x844-a.png",
+      "bytes": 255059,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "determinism-390x844-b.png",
+      "bytes": 255059,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "toast-light-390x844.png",
+      "bytes": 195353,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "toast-dark-390x844.png",
+      "bytes": 195340,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "fallback-light-1280x900.png",
+      "bytes": 280374,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "fallback-dark-1280x900.png",
+      "bytes": 289261,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "pressFrames": [
+    {
+      "name": "press-hover.png",
+      "stage": "hover（已回稳）",
+      "rect": {
+        "x": 232,
+        "y": 305,
+        "left": 144,
+        "top": 281,
+        "width": 176,
+        "height": 48
+      }
+    },
+    {
+      "name": "press-down-1.png",
+      "stage": "down ~35ms+",
+      "rect": {
+        "x": 232,
+        "y": 305,
+        "left": 144,
+        "top": 281,
+        "width": 176,
+        "height": 48
+      }
+    },
+    {
+      "name": "press-down-2.png",
+      "stage": "down ~255ms+",
+      "rect": {
+        "x": 232,
+        "y": 305,
+        "left": 144,
+        "top": 281,
+        "width": 176,
+        "height": 48
+      }
+    },
+    {
+      "name": "press-release-1.png",
+      "stage": "release first screencast frame（松开后首帧）",
+      "rect": {
+        "x": 232,
+        "y": 305,
+        "left": 144,
+        "top": 281,
+        "width": 176,
+        "height": 48
+      }
+    },
+    {
+      "name": "press-release-2.png",
+      "stage": "release ~500ms+（回稳）",
+      "rect": {
+        "x": 232,
+        "y": 305,
+        "left": 144,
+        "top": 281,
+        "width": 176,
+        "height": 48
+      }
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "interactions": {
+    "glassTabs": true,
+    "glassSwitch": {
+      "sequence": true,
+      "knob": true,
+      "keyboard": true
+    },
+    "glassButtonGroup": true,
+    "backdrop": true,
+    "dialog": true,
+    "glassButton": true,
+    "mobileTab": true,
+    "gbuttonTheme": true
+  },
+  "overflow": [
+    {
+      "viewport": "1280x900",
+      "appearance": "浅色",
+      "innerWidth": 1280,
+      "docScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "docScrollHeight": 900,
+      "scrollContainer": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "深色",
+      "innerWidth": 1280,
+      "docScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "docScrollHeight": 900,
+      "scrollContainer": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "浅色",
+      "innerWidth": 390,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "docScrollHeight": 844,
+      "scrollContainer": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "深色",
+      "innerWidth": 390,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "docScrollHeight": 844,
+      "scrollContainer": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": false
+    }
+  ],
+  "footerContrast": [
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.71,
+      "worstBg": [
+        244,
+        248,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.74,
+      "worstBg": [
+        246,
+        248,
+        249
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "aurora",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        14,
+        20,
+        33
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "forest",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        14,
+        20,
+        33
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        13,
+        20,
+        34
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "aurora",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.14,
+      "worstBg": [
+        13,
+        20,
+        35
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "forest",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        14,
+        20,
+        33
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        13,
+        20,
+        34
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "aurora",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        13,
+        20,
+        34
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "forest",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        14,
+        20,
+        33
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "color": "rgb(243, 247, 255)",
+      "minRatio": 17.15,
+      "worstBg": [
+        13,
+        20,
+        34
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "aurora",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.93,
+      "worstBg": [
+        247,
+        249,
+        253
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "forest",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.92,
+      "worstBg": [
+        247,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "color": "rgb(11, 17, 28)",
+      "minRatio": 17.89,
+      "worstBg": [
+        246,
+        249,
+        252
+      ],
+      "visible": true,
+      "aboveBar": true
+    }
+  ],
+  "gbuttonTheme": [
+    {
+      "label": "主按钮",
+      "light": {
+        "label": "主按钮",
+        "text": "主按钮",
+        "color": "rgb(246, 249, 255)",
+        "minRatio": 17.42,
+        "worstBg": [
+          4,
+          18,
+          53
+        ]
+      },
+      "dark": {
+        "label": "主按钮",
+        "text": "主按钮",
+        "color": "rgb(8, 17, 32)",
+        "minRatio": 15.63,
+        "worstBg": [
+          220,
+          235,
+          255
+        ]
+      },
+      "light2": {
+        "label": "主按钮",
+        "text": "主按钮",
+        "color": "rgb(246, 249, 255)",
+        "minRatio": 17.42,
+        "worstBg": [
+          4,
+          18,
+          53
+        ]
+      }
+    },
+    {
+      "label": "次按钮",
+      "light": {
+        "label": "次按钮",
+        "text": "次按钮",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 7.4,
+        "worstBg": [
+          163,
+          161,
+          168
+        ]
+      },
+      "dark": {
+        "label": "次按钮",
+        "text": "次按钮",
+        "color": "rgb(243, 247, 255)",
+        "minRatio": 6.01,
+        "worstBg": [
+          119,
+          87,
+          77
+        ]
+      },
+      "light2": {
+        "label": "次按钮",
+        "text": "次按钮",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 7.4,
+        "worstBg": [
+          163,
+          161,
+          168
+        ]
+      }
+    },
+    {
+      "label": "幽灵",
+      "light": {
+        "label": "幽灵",
+        "text": "幽灵",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 8.29,
+        "worstBg": [
+          166,
+          172,
+          183
+        ]
+      },
+      "dark": {
+        "label": "幽灵",
+        "text": "幽灵",
+        "color": "rgb(243, 247, 255)",
+        "minRatio": 9.65,
+        "worstBg": [
+          57,
+          64,
+          81
+        ]
+      },
+      "light2": {
+        "label": "幽灵",
+        "text": "幽灵",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 8.29,
+        "worstBg": [
+          166,
+          172,
+          183
+        ]
+      }
+    },
+    {
+      "label": "危险",
+      "light": {
+        "label": "危险",
+        "text": "危险",
+        "color": "rgb(56, 3, 13)",
+        "minRatio": 7.03,
+        "worstBg": [
+          151,
+          165,
+          178
+        ]
+      },
+      "dark": {
+        "label": "危险",
+        "text": "危险",
+        "color": "rgb(255, 214, 220)",
+        "minRatio": 5.8,
+        "worstBg": [
+          63,
+          86,
+          104
+        ]
+      },
+      "light2": {
+        "label": "危险",
+        "text": "危险",
+        "color": "rgb(56, 3, 13)",
+        "minRatio": 7.03,
+        "worstBg": [
+          151,
+          165,
+          178
+        ]
+      }
+    },
+    {
+      "label": "打开 AlertDialog",
+      "light": {
+        "label": "打开 AlertDialog",
+        "text": "打开 AlertDialog",
+        "color": "rgb(56, 3, 13)",
+        "minRatio": 6.6,
+        "worstBg": [
+          168,
+          154,
+          165
+        ]
+      },
+      "dark": {
+        "label": "打开 AlertDialog",
+        "text": "打开 AlertDialog",
+        "color": "rgb(255, 214, 220)",
+        "minRatio": 5.47,
+        "worstBg": [
+          125,
+          73,
+          67
+        ]
+      },
+      "light2": {
+        "label": "打开 AlertDialog",
+        "text": "打开 AlertDialog",
+        "color": "rgb(56, 3, 13)",
+        "minRatio": 6.6,
+        "worstBg": [
+          168,
+          154,
+          165
+        ]
+      }
+    },
+    {
+      "label": "显示 Toast",
+      "light": {
+        "label": "显示 Toast",
+        "text": "显示 Toast",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 7.53,
+        "worstBg": [
+          172,
+          159,
+          180
+        ]
+      },
+      "dark": {
+        "label": "显示 Toast",
+        "text": "显示 Toast",
+        "color": "rgb(243, 247, 255)",
+        "minRatio": 6.63,
+        "worstBg": [
+          122,
+          75,
+          80
+        ]
+      },
+      "light2": {
+        "label": "显示 Toast",
+        "text": "显示 Toast",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 7.53,
+        "worstBg": [
+          172,
+          159,
+          180
+        ]
+      }
+    },
+    {
+      "label": "推进进度",
+      "light": {
+        "label": "推进进度",
+        "text": "推进进度",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 6.72,
+        "worstBg": [
+          150,
+          154,
+          165
+        ]
+      },
+      "dark": {
+        "label": "推进进度",
+        "text": "推进进度",
+        "color": "rgb(243, 247, 255)",
+        "minRatio": 12.1,
+        "worstBg": [
+          43,
+          49,
+          64
+        ]
+      },
+      "light2": {
+        "label": "推进进度",
+        "text": "推进进度",
+        "color": "rgb(11, 17, 28)",
+        "minRatio": 6.72,
+        "worstBg": [
+          150,
+          154,
+          165
+        ]
+      }
+    }
+  ],
+  "renderContrast": [
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "aurora",
+      "worst": {
+        "text": "▾",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10px",
+        "fontWeight": "400",
+        "ratio": 5.12,
+        "worstBg": [
+          130,
+          135,
+          144
+        ],
+        "rect": [
+          842,
+          1356,
+          5,
+          14
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "forest",
+      "worst": {
+        "text": "苹果",
+        "color": "rgb(11, 17, 28)",
+        "fontSize": "12.5px",
+        "fontWeight": "500",
+        "ratio": 5.16,
+        "worstBg": [
+          131,
+          134,
+          137
+        ],
+        "rect": [
+          679,
+          1353,
+          26,
+          18
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "worst": {
+        "text": "›",
+        "color": "rgb(11, 17, 28)",
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "ratio": 5.55,
+        "worstBg": [
+          131,
+          140,
+          151
+        ],
+        "rect": [
+          1112,
+          2533,
+          5,
+          20
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "aurora",
+      "worst": {
+        "text": "已操作 0 次",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10.5px",
+        "fontWeight": "500",
+        "ratio": 5.47,
+        "worstBg": [
+          106,
+          146,
+          158
+        ],
+        "rect": [
+          444,
+          674,
+          54,
+          15
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "forest",
+      "worst": {
+        "text": "▾",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10px",
+        "fontWeight": "400",
+        "ratio": 5.08,
+        "worstBg": [
+          128,
+          136,
+          133
+        ],
+        "rect": [
+          842,
+          1356,
+          5,
+          14
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "worst": {
+        "text": "▾",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10px",
+        "fontWeight": "400",
+        "ratio": 4.98,
+        "worstBg": [
+          135,
+          129,
+          157
+        ],
+        "rect": [
+          842,
+          1356,
+          5,
+          14
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "aurora",
+      "worst": {
+        "text": "▾",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10px",
+        "fontWeight": "400",
+        "ratio": 5.28,
+        "worstBg": [
+          133,
+          137,
+          148
+        ],
+        "rect": [
+          842,
+          1356,
+          5,
+          14
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "forest",
+      "worst": {
+        "text": "苹果",
+        "color": "rgb(11, 17, 28)",
+        "fontSize": "12.5px",
+        "fontWeight": "500",
+        "ratio": 5.35,
+        "worstBg": [
+          133,
+          137,
+          139
+        ],
+        "rect": [
+          679,
+          1353,
+          26,
+          18
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "light",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "worst": {
+        "text": "›",
+        "color": "rgb(11, 17, 28)",
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "ratio": 5.77,
+        "worstBg": [
+          133,
+          143,
+          156
+        ],
+        "rect": [
+          1112,
+          2533,
+          5,
+          20
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "aurora",
+      "worst": {
+        "text": "GH",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.86,
+        "worstBg": [
+          114,
+          109,
+          82
+        ],
+        "rect": [
+          737,
+          2125,
+          17,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "forest",
+      "worst": {
+        "text": "LT",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.87,
+        "worstBg": [
+          101,
+          110,
+          112
+        ],
+        "rect": [
+          763,
+          2125,
+          13,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "snowpeak",
+      "worst": {
+        "text": "LT",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.93,
+        "worstBg": [
+          92,
+          109,
+          130
+        ],
+        "rect": [
+          763,
+          2125,
+          13,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "aurora",
+      "worst": {
+        "text": "GH",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.86,
+        "worstBg": [
+          116,
+          109,
+          73
+        ],
+        "rect": [
+          737,
+          2125,
+          17,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "forest",
+      "worst": {
+        "text": "LT",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.85,
+        "worstBg": [
+          103,
+          110,
+          111
+        ],
+        "rect": [
+          763,
+          2125,
+          13,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "liquid",
+      "background": "snowpeak",
+      "worst": {
+        "text": "GH",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.86,
+        "worstBg": [
+          93,
+          110,
+          131
+        ],
+        "rect": [
+          737,
+          2125,
+          17,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "aurora",
+      "worst": {
+        "text": "GH",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.88,
+        "worstBg": [
+          114,
+          109,
+          77
+        ],
+        "rect": [
+          737,
+          2125,
+          17,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "forest",
+      "worst": {
+        "text": "LT",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.87,
+        "worstBg": [
+          104,
+          109,
+          114
+        ],
+        "rect": [
+          763,
+          2125,
+          13,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "1280x900",
+      "height": 3597,
+      "appearance": "dark",
+      "surface": "frosted",
+      "background": "snowpeak",
+      "worst": {
+        "text": "LT",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.87,
+        "worstBg": [
+          91,
+          110,
+          133
+        ],
+        "rect": [
+          763,
+          2125,
+          13,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "390x844",
+      "height": 6193,
+      "appearance": "light",
+      "surface": "liquid",
+      "background": "aurora",
+      "worst": {
+        "text": "已操作 0 次",
+        "color": "rgb(12, 20, 32)",
+        "fontSize": "10.5px",
+        "fontWeight": "500",
+        "ratio": 4.61,
+        "worstBg": [
+          142,
+          123,
+          118
+        ],
+        "rect": [
+          42,
+          940,
+          54,
+          15
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    },
+    {
+      "viewport": "390x844",
+      "height": 6193,
+      "appearance": "dark",
+      "surface": "hybrid",
+      "background": "forest",
+      "worst": {
+        "text": "AL",
+        "color": "rgb(243, 247, 255)",
+        "fontSize": "11px",
+        "fontWeight": "600",
+        "ratio": 4.84,
+        "worstBg": [
+          109,
+          108,
+          115
+        ],
+        "rect": [
+          43,
+          3914,
+          15,
+          13
+        ]
+      },
+      "failureCount": 0,
+      "failures": []
+    }
+  ],
+  "backdropBar": [
+    {
+      "viewport": "1280x900",
+      "appearance": "light",
+      "collapsedOk": true,
+      "expandedOk": true,
+      "collapsed": {
+        "hasExpand": true,
+        "expandedAttr": "false",
+        "thumbs": 0,
+        "bar": {
+          "width": 123,
+          "height": 36,
+          "left": 579,
+          "right": 702
+        },
+        "text": "底图 · 极光渐变▴"
+      },
+      "expanded": {
+        "hasCollapse": true,
+        "expandedAttr": "true",
+        "thumbs": 9
+      }
+    },
+    {
+      "viewport": "1280x900",
+      "appearance": "dark",
+      "collapsedOk": true,
+      "expandedOk": true,
+      "collapsed": {
+        "hasExpand": true,
+        "expandedAttr": "false",
+        "thumbs": 0,
+        "bar": {
+          "width": 123,
+          "height": 36,
+          "left": 579,
+          "right": 702
+        },
+        "text": "底图 · 极光渐变▴"
+      },
+      "expanded": {
+        "hasCollapse": true,
+        "expandedAttr": "true",
+        "thumbs": 9
+      }
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "light",
+      "collapsedOk": true,
+      "expandedOk": true,
+      "collapsed": {
+        "hasExpand": true,
+        "expandedAttr": "false",
+        "thumbs": 0,
+        "bar": {
+          "width": 123,
+          "height": 36,
+          "left": 134,
+          "right": 257
+        },
+        "text": "底图 · 极光渐变▴"
+      },
+      "expanded": {
+        "hasCollapse": true,
+        "expandedAttr": "true",
+        "thumbs": 9
+      }
+    },
+    {
+      "viewport": "390x844",
+      "appearance": "dark",
+      "collapsedOk": true,
+      "expandedOk": true,
+      "collapsed": {
+        "hasExpand": true,
+        "expandedAttr": "false",
+        "thumbs": 0,
+        "bar": {
+          "width": 123,
+          "height": 36,
+          "left": 134,
+          "right": 257
+        },
+        "text": "底图 · 极光渐变▴"
+      },
+      "expanded": {
+        "hasCollapse": true,
+        "expandedAttr": "true",
+        "thumbs": 9
+      }
+    }
+  ],
+  "focusStops": {
+    "light": [
+      {
+        "id": 1,
+        "tag": "DIV",
+        "role": "button",
+        "label": "表面：通透",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 47,
+          "left": 1038,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 2,
+        "tag": "DIV",
+        "role": "button",
+        "label": "表面：磨砂",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 47,
+          "left": 1087,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 3,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：系统",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 176,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 4,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：浅色",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 225,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 5,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：深色",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 274,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 6,
+        "tag": "DIV",
+        "role": "button",
+        "label": "确认操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 281,
+          "left": 144,
+          "width": 176,
+          "height": 48
+        }
+      },
+      {
+        "id": 7,
+        "tag": "DIV",
+        "role": "button",
+        "label": "次要操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 281,
+          "left": 332,
+          "width": 148,
+          "height": 48
+        }
+      },
+      {
+        "id": 8,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：日",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 148,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 9,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：周",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 232,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 10,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 316,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 11,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "夜间模式 · 开",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 542,
+          "left": 144,
+          "width": 992,
+          "height": 44
+        }
+      },
+      {
+        "id": 12,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "隔空投送 · 关",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 584,
+          "left": 144,
+          "width": 992,
+          "height": 44
+        }
+      },
+      {
+        "id": 13,
+        "tag": "DIV",
+        "role": "button",
+        "label": "复制文本",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 148,
+          "width": 90,
+          "height": 40
+        }
+      },
+      {
+        "id": 14,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分享链接",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 238,
+          "width": 91,
+          "height": 40
+        }
+      },
+      {
+        "id": 15,
+        "tag": "DIV",
+        "role": "button",
+        "label": "删除草稿",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 329,
+          "width": 91,
+          "height": 40
+        }
+      },
+      {
+        "id": 16,
+        "tag": "DIV",
+        "role": "button",
+        "label": "主按钮",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 144,
+          "width": 68,
+          "height": 36
+        }
+      },
+      {
+        "id": 17,
+        "tag": "DIV",
+        "role": "button",
+        "label": "次按钮",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 220,
+          "width": 70,
+          "height": 36
+        }
+      },
+      {
+        "id": 18,
+        "tag": "DIV",
+        "role": "button",
+        "label": "幽灵",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 298,
+          "width": 55,
+          "height": 36
+        }
+      },
+      {
+        "id": 19,
+        "tag": "DIV",
+        "role": "button",
+        "label": "危险",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 361,
+          "width": 55,
+          "height": 36
+        }
+      },
+      {
+        "id": 20,
+        "tag": "DIV",
+        "role": "button",
+        "label": "＋",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 489,
+          "width": 36,
+          "height": 36
+        }
+      },
+      {
+        "id": 21,
+        "tag": "DIV",
+        "role": "button",
+        "label": "小号 Small",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 870,
+          "left": 144,
+          "width": 80,
+          "height": 30
+        }
+      },
+      {
+        "id": 22,
+        "tag": "DIV",
+        "role": "button",
+        "label": "中号 Regular",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 864,
+          "left": 232,
+          "width": 107,
+          "height": 36
+        }
+      },
+      {
+        "id": 23,
+        "tag": "DIV",
+        "role": "button",
+        "label": "大号 Large",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 856,
+          "left": 347,
+          "width": 107,
+          "height": 44
+        }
+      },
+      {
+        "id": 24,
+        "tag": "DIV",
+        "role": "button",
+        "label": "保存更改",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 144,
+          "width": 81,
+          "height": 36
+        }
+      },
+      {
+        "id": 25,
+        "tag": "DIV",
+        "role": "button",
+        "label": "bold",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 501,
+          "left": 144,
+          "width": 34,
+          "height": 32
+        }
+      },
+      {
+        "id": 26,
+        "tag": "DIV",
+        "role": "button",
+        "label": "↶",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 592,
+          "left": 149,
+          "width": 33,
+          "height": 30
+        }
+      },
+      {
+        "id": 27,
+        "tag": "A",
+        "role": "link",
+        "label": "NSH 官方文档 ↗",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 144,
+          "width": 97,
+          "height": 21
+        }
+      },
+      {
+        "id": 28,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "Wi-Fi",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 315,
+          "left": 668,
+          "width": 468,
+          "height": 24
+        }
+      },
+      {
+        "id": 29,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "蓝牙",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 349,
+          "left": 668,
+          "width": 468,
+          "height": 24
+        }
+      },
+      {
+        "id": 30,
+        "tag": "DIV",
+        "role": "checkbox",
+        "label": "通知",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 442,
+          "left": 668,
+          "width": 468,
+          "height": 20
+        }
+      },
+      {
+        "id": 31,
+        "tag": "DIV",
+        "role": "checkbox",
+        "label": "自动更新",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 470,
+          "left": 668,
+          "width": 468,
+          "height": 20
+        }
+      },
+      {
+        "id": 32,
+        "tag": "DIV",
+        "role": "radio",
+        "label": "专业版 · ¥68/月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 605,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 33,
+        "tag": "DIV",
+        "role": "button",
+        "label": "收藏",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 742,
+          "left": 668,
+          "width": 66,
+          "height": 32
+        }
+      },
+      {
+        "id": 34,
+        "tag": "DIV",
+        "role": "slider",
+        "label": "强度",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 736,
+          "left": 937,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 35,
+        "tag": "DIV",
+        "role": "combobox",
+        "label": "水果",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 815,
+          "left": 668,
+          "width": 190,
+          "height": 44
+        }
+      },
+      {
+        "id": 36,
+        "tag": "INPUT",
+        "role": null,
+        "label": "名字",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-26eda85c",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 157,
+          "width": 442,
+          "height": 44
+        }
+      },
+      {
+        "id": 37,
+        "tag": "INPUT",
+        "role": null,
+        "label": "票数",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-8461170d",
+        "passiveScroll": false,
+        "rect": {
+          "top": 528,
+          "left": 189,
+          "width": 100,
+          "height": 44
+        }
+      },
+      {
+        "id": 38,
+        "tag": "INPUT",
+        "role": null,
+        "label": "验证码",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-bf7a7249",
+        "passiveScroll": false,
+        "rect": {
+          "top": 606,
+          "left": 144,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 39,
+        "tag": "INPUT",
+        "role": null,
+        "label": "提醒时间",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-26eda85c",
+        "passiveScroll": false,
+        "rect": {
+          "top": 705,
+          "left": 145,
+          "width": 118,
+          "height": 44
+        }
+      },
+      {
+        "id": 40,
+        "tag": "DIV",
+        "role": "combobox",
+        "label": "截止时间",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 705,
+          "left": 272,
+          "width": 215,
+          "height": 44
+        }
+      },
+      {
+        "id": 41,
+        "tag": "DIV",
+        "role": "tab",
+        "label": "概览",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 433,
+          "left": 672,
+          "width": 49,
+          "height": 31
+        }
+      },
+      {
+        "id": 42,
+        "tag": "DIV",
+        "role": "button",
+        "label": "什么时候发货？▴",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 563,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 43,
+        "tag": "DIV",
+        "role": "button",
+        "label": "如何退换货？▾",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 635,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 44,
+        "tag": "DIV",
+        "role": "button",
+        "label": "保修多久？▾",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 680,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 45,
+        "tag": "DIV",
+        "role": "button",
+        "label": "展开存储空间",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 758,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 46,
+        "tag": "DIV",
+        "role": "button",
+        "label": "‹",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 668,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 47,
+        "tag": "DIV",
+        "role": "button",
+        "label": "1",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 712,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 48,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 756,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 49,
+        "tag": "DIV",
+        "role": "button",
+        "label": "3",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 800,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 50,
+        "tag": "DIV",
+        "role": "button",
+        "label": "4",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 844,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 51,
+        "tag": "DIV",
+        "role": "button",
+        "label": "24",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 932,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 52,
+        "tag": "DIV",
+        "role": "button",
+        "label": "›",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 976,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 53,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 Dialog",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 144,
+          "width": 98,
+          "height": 36
+        }
+      },
+      {
+        "id": 54,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 AlertDialog",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 250,
+          "width": 128,
+          "height": 36
+        }
+      },
+      {
+        "id": 55,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 Sheet",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 386,
+          "width": 96,
+          "height": 36
+        }
+      },
+      {
+        "id": 56,
+        "tag": "DIV",
+        "role": "button",
+        "label": "详情 Popover",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 545,
+          "left": 144,
+          "width": 97,
+          "height": 30
+        }
+      },
+      {
+        "id": 57,
+        "tag": "DIV",
+        "role": "button",
+        "label": "@ada",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 546,
+          "left": 249,
+          "width": 50,
+          "height": 28
+        }
+      },
+      {
+        "id": 58,
+        "tag": "DIV",
+        "role": "button",
+        "label": "悬停看 Tooltip",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 545,
+          "left": 307,
+          "width": 101,
+          "height": 30
+        }
+      },
+      {
+        "id": 59,
+        "tag": "DIV",
+        "role": "button",
+        "label": "更多操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 608,
+          "left": 144,
+          "width": 84,
+          "height": 32
+        }
+      },
+      {
+        "id": 60,
+        "tag": "DIV",
+        "role": "button",
+        "label": "显示 Toast",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 609,
+          "left": 236,
+          "width": 81,
+          "height": 30
+        }
+      },
+      {
+        "id": 61,
+        "tag": "DIV",
+        "role": "button",
+        "label": "推进进度",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 535,
+          "left": 668,
+          "width": 71,
+          "height": 30
+        }
+      },
+      {
+        "id": 62,
+        "tag": "DIV",
+        "role": "region",
+        "label": "精选图片",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 749,
+          "left": 668,
+          "width": 468,
+          "height": 136
+        }
+      },
+      {
+        "id": 64,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 1 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 836,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 65,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 2 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 880,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 66,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 3 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 924,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 67,
+        "tag": "DIV",
+        "role": "button",
+        "label": "下一张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 1092,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 68,
+        "tag": "DIV",
+        "role": "button",
+        "label": "上个月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 153,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 69,
+        "tag": "DIV",
+        "role": "button",
+        "label": "12",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 239,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 70,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2026",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 325,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 71,
+        "tag": "DIV",
+        "role": "button",
+        "label": "下个月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 411,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 72,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2026-12-28",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 698,
+          "left": 195,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 73,
+        "tag": "DIV",
+        "role": "tree",
+        "label": "示例工程文件",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 670,
+          "left": 144,
+          "width": 230,
+          "height": 230
+        }
+      },
+      {
+        "id": 74,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：极光渐变",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 393,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 75,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：霞光雪山",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 443,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 76,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：迷雾群山",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 493,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 77,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：海岸航拍",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 543,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 78,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：星夜雪峰",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 593,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 79,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：阳光森林",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 643,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 80,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：城市天际线",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 693,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 81,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：热带海滩",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 743,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 82,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：绿色丘陵",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 793,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 83,
+        "tag": "DIV",
+        "role": "button",
+        "label": "收起底图栏",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(11, 17, 28)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 854,
+          "left": 897,
+          "width": 20,
+          "height": 23
+        }
+      }
+    ],
+    "dark": [
+      {
+        "id": 1,
+        "tag": "DIV",
+        "role": "button",
+        "label": "表面：通透",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 47,
+          "left": 1038,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 2,
+        "tag": "DIV",
+        "role": "button",
+        "label": "表面：磨砂",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 47,
+          "left": 1087,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 3,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：系统",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 176,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 4,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：浅色",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 225,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 5,
+        "tag": "DIV",
+        "role": "button",
+        "label": "外观：深色",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 102,
+          "left": 274,
+          "width": 47,
+          "height": 29
+        }
+      },
+      {
+        "id": 6,
+        "tag": "DIV",
+        "role": "button",
+        "label": "确认操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 281,
+          "left": 144,
+          "width": 176,
+          "height": 48
+        }
+      },
+      {
+        "id": 7,
+        "tag": "DIV",
+        "role": "button",
+        "label": "次要操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 281,
+          "left": 332,
+          "width": 148,
+          "height": 48
+        }
+      },
+      {
+        "id": 8,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：日",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 148,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 9,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：周",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 232,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 10,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分段：月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 469,
+          "left": 316,
+          "width": 84,
+          "height": 40
+        }
+      },
+      {
+        "id": 11,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "夜间模式 · 开",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 542,
+          "left": 144,
+          "width": 992,
+          "height": 44
+        }
+      },
+      {
+        "id": 12,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "隔空投送 · 关",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 584,
+          "left": 144,
+          "width": 992,
+          "height": 44
+        }
+      },
+      {
+        "id": 13,
+        "tag": "DIV",
+        "role": "button",
+        "label": "复制文本",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 148,
+          "width": 90,
+          "height": 40
+        }
+      },
+      {
+        "id": 14,
+        "tag": "DIV",
+        "role": "button",
+        "label": "分享链接",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 238,
+          "width": 91,
+          "height": 40
+        }
+      },
+      {
+        "id": 15,
+        "tag": "DIV",
+        "role": "button",
+        "label": "删除草稿",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 329,
+          "width": 91,
+          "height": 40
+        }
+      },
+      {
+        "id": 16,
+        "tag": "DIV",
+        "role": "button",
+        "label": "主按钮",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 144,
+          "width": 68,
+          "height": 36
+        }
+      },
+      {
+        "id": 17,
+        "tag": "DIV",
+        "role": "button",
+        "label": "次按钮",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 220,
+          "width": 70,
+          "height": 36
+        }
+      },
+      {
+        "id": 18,
+        "tag": "DIV",
+        "role": "button",
+        "label": "幽灵",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 298,
+          "width": 55,
+          "height": 36
+        }
+      },
+      {
+        "id": 19,
+        "tag": "DIV",
+        "role": "button",
+        "label": "危险",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 361,
+          "width": 55,
+          "height": 36
+        }
+      },
+      {
+        "id": 20,
+        "tag": "DIV",
+        "role": "button",
+        "label": "＋",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 839,
+          "left": 489,
+          "width": 36,
+          "height": 36
+        }
+      },
+      {
+        "id": 21,
+        "tag": "DIV",
+        "role": "button",
+        "label": "小号 Small",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 870,
+          "left": 144,
+          "width": 80,
+          "height": 30
+        }
+      },
+      {
+        "id": 22,
+        "tag": "DIV",
+        "role": "button",
+        "label": "中号 Regular",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 864,
+          "left": 232,
+          "width": 107,
+          "height": 36
+        }
+      },
+      {
+        "id": 23,
+        "tag": "DIV",
+        "role": "button",
+        "label": "大号 Large",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 856,
+          "left": 347,
+          "width": 107,
+          "height": 44
+        }
+      },
+      {
+        "id": 24,
+        "tag": "DIV",
+        "role": "button",
+        "label": "保存更改",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 144,
+          "width": 81,
+          "height": 36
+        }
+      },
+      {
+        "id": 25,
+        "tag": "DIV",
+        "role": "button",
+        "label": "bold",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 501,
+          "left": 144,
+          "width": 34,
+          "height": 32
+        }
+      },
+      {
+        "id": 26,
+        "tag": "DIV",
+        "role": "button",
+        "label": "↶",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 592,
+          "left": 149,
+          "width": 33,
+          "height": 30
+        }
+      },
+      {
+        "id": 27,
+        "tag": "A",
+        "role": "link",
+        "label": "NSH 官方文档 ↗",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 661,
+          "left": 144,
+          "width": 97,
+          "height": 21
+        }
+      },
+      {
+        "id": 28,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "Wi-Fi",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 315,
+          "left": 668,
+          "width": 468,
+          "height": 24
+        }
+      },
+      {
+        "id": 29,
+        "tag": "DIV",
+        "role": "switch",
+        "label": "蓝牙",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 349,
+          "left": 668,
+          "width": 468,
+          "height": 24
+        }
+      },
+      {
+        "id": 30,
+        "tag": "DIV",
+        "role": "checkbox",
+        "label": "通知",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 442,
+          "left": 668,
+          "width": 468,
+          "height": 20
+        }
+      },
+      {
+        "id": 31,
+        "tag": "DIV",
+        "role": "checkbox",
+        "label": "自动更新",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 470,
+          "left": 668,
+          "width": 468,
+          "height": 20
+        }
+      },
+      {
+        "id": 32,
+        "tag": "DIV",
+        "role": "radio",
+        "label": "专业版 · ¥68/月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 605,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 33,
+        "tag": "DIV",
+        "role": "button",
+        "label": "收藏",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 742,
+          "left": 668,
+          "width": 66,
+          "height": 32
+        }
+      },
+      {
+        "id": 34,
+        "tag": "DIV",
+        "role": "slider",
+        "label": "强度",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 736,
+          "left": 937,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 35,
+        "tag": "DIV",
+        "role": "combobox",
+        "label": "水果",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 815,
+          "left": 668,
+          "width": 190,
+          "height": 44
+        }
+      },
+      {
+        "id": 36,
+        "tag": "INPUT",
+        "role": null,
+        "label": "名字",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-a93b719b",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 157,
+          "width": 442,
+          "height": 44
+        }
+      },
+      {
+        "id": 37,
+        "tag": "INPUT",
+        "role": null,
+        "label": "票数",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-94601416",
+        "passiveScroll": false,
+        "rect": {
+          "top": 528,
+          "left": 189,
+          "width": 100,
+          "height": 44
+        }
+      },
+      {
+        "id": 38,
+        "tag": "INPUT",
+        "role": null,
+        "label": "验证码",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-b8cea965",
+        "passiveScroll": false,
+        "rect": {
+          "top": 606,
+          "left": 144,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 39,
+        "tag": "INPUT",
+        "role": null,
+        "label": "提醒时间",
+        "outlineStyle": "none",
+        "outlineWidth": 3,
+        "outlineColor": "rgba(0, 0, 0, 0)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "ancestor:nsh-v nsh-a93b719b",
+        "passiveScroll": false,
+        "rect": {
+          "top": 705,
+          "left": 145,
+          "width": 118,
+          "height": 44
+        }
+      },
+      {
+        "id": 40,
+        "tag": "DIV",
+        "role": "combobox",
+        "label": "截止时间",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 705,
+          "left": 272,
+          "width": 215,
+          "height": 44
+        }
+      },
+      {
+        "id": 41,
+        "tag": "DIV",
+        "role": "tab",
+        "label": "概览",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 433,
+          "left": 672,
+          "width": 49,
+          "height": 31
+        }
+      },
+      {
+        "id": 42,
+        "tag": "DIV",
+        "role": "button",
+        "label": "什么时候发货？▴",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 563,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 43,
+        "tag": "DIV",
+        "role": "button",
+        "label": "如何退换货？▾",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 635,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 44,
+        "tag": "DIV",
+        "role": "button",
+        "label": "保修多久？▾",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 680,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 45,
+        "tag": "DIV",
+        "role": "button",
+        "label": "展开存储空间",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 758,
+          "left": 668,
+          "width": 468,
+          "height": 44
+        }
+      },
+      {
+        "id": 46,
+        "tag": "DIV",
+        "role": "button",
+        "label": "‹",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 668,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 47,
+        "tag": "DIV",
+        "role": "button",
+        "label": "1",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 712,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 48,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 756,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 49,
+        "tag": "DIV",
+        "role": "button",
+        "label": "3",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 800,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 50,
+        "tag": "DIV",
+        "role": "button",
+        "label": "4",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 844,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 51,
+        "tag": "DIV",
+        "role": "button",
+        "label": "24",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 932,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 52,
+        "tag": "DIV",
+        "role": "button",
+        "label": "›",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(243, 247, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 843,
+          "left": 976,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 53,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 Dialog",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 144,
+          "width": 98,
+          "height": 36
+        }
+      },
+      {
+        "id": 54,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 AlertDialog",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 250,
+          "width": 128,
+          "height": 36
+        }
+      },
+      {
+        "id": 55,
+        "tag": "DIV",
+        "role": "button",
+        "label": "打开 Sheet",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 432,
+          "left": 386,
+          "width": 96,
+          "height": 36
+        }
+      },
+      {
+        "id": 56,
+        "tag": "DIV",
+        "role": "button",
+        "label": "详情 Popover",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 545,
+          "left": 144,
+          "width": 97,
+          "height": 30
+        }
+      },
+      {
+        "id": 57,
+        "tag": "DIV",
+        "role": "button",
+        "label": "@ada",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 546,
+          "left": 249,
+          "width": 50,
+          "height": 28
+        }
+      },
+      {
+        "id": 58,
+        "tag": "DIV",
+        "role": "button",
+        "label": "悬停看 Tooltip",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 545,
+          "left": 307,
+          "width": 101,
+          "height": 30
+        }
+      },
+      {
+        "id": 59,
+        "tag": "DIV",
+        "role": "button",
+        "label": "更多操作",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 608,
+          "left": 144,
+          "width": 84,
+          "height": 32
+        }
+      },
+      {
+        "id": 60,
+        "tag": "DIV",
+        "role": "button",
+        "label": "显示 Toast",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 609,
+          "left": 236,
+          "width": 81,
+          "height": 30
+        }
+      },
+      {
+        "id": 61,
+        "tag": "DIV",
+        "role": "button",
+        "label": "推进进度",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 535,
+          "left": 668,
+          "width": 71,
+          "height": 30
+        }
+      },
+      {
+        "id": 62,
+        "tag": "DIV",
+        "role": "region",
+        "label": "精选图片",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 749,
+          "left": 668,
+          "width": 468,
+          "height": 136
+        }
+      },
+      {
+        "id": 64,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 1 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 836,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 65,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 2 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 880,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 66,
+        "tag": "DIV",
+        "role": "button",
+        "label": "第 3 张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 924,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 67,
+        "tag": "DIV",
+        "role": "button",
+        "label": "下一张",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 841,
+          "left": 1092,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 68,
+        "tag": "DIV",
+        "role": "button",
+        "label": "上个月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 153,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 69,
+        "tag": "DIV",
+        "role": "button",
+        "label": "12",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 239,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 70,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2026",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 325,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 71,
+        "tag": "DIV",
+        "role": "button",
+        "label": "下个月",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 428,
+          "left": 411,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 72,
+        "tag": "DIV",
+        "role": "button",
+        "label": "2026-12-28",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgba(255, 255, 255, 0.85)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 698,
+          "left": 195,
+          "width": 44,
+          "height": 44
+        }
+      },
+      {
+        "id": 73,
+        "tag": "DIV",
+        "role": "tree",
+        "label": "示例工程文件",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 670,
+          "left": 144,
+          "width": 230,
+          "height": 230
+        }
+      },
+      {
+        "id": 74,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：极光渐变",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 393,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 75,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：霞光雪山",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 443,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 76,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：迷雾群山",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 493,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 77,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：海岸航拍",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 543,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 78,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：星夜雪峰",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 593,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 79,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：阳光森林",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 643,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 80,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：城市天际线",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 693,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 81,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：热带海滩",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 743,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 82,
+        "tag": "DIV",
+        "role": "button",
+        "label": "切换底图：绿色丘陵",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 851,
+          "left": 793,
+          "width": 44,
+          "height": 28
+        }
+      },
+      {
+        "id": 83,
+        "tag": "DIV",
+        "role": "button",
+        "label": "收起底图栏",
+        "outlineStyle": "solid",
+        "outlineWidth": 2,
+        "outlineColor": "rgb(255, 255, 255)",
+        "boxShadow": "none",
+        "ringOk": true,
+        "ringSource": "self",
+        "passiveScroll": false,
+        "rect": {
+          "top": 854,
+          "left": 897,
+          "width": 20,
+          "height": 23
+        }
+      }
+    ]
+  },
+  "hitTargets": {
+    "total": 121,
+    "passed": 120,
+    "failed": 1,
+    "upstreamExceptions": [
+      {
+        "label": "调整侧栏宽度",
+        "tag": "DIV",
+        "role": "slider",
+        "rect": [
+          260,
+          3366,
+          9,
+          58
+        ],
+        "slop": "0px -10px 0px -10px",
+        "effective": [
+          29,
+          58
+        ],
+        "ok": false
+      }
+    ],
+    "remaining": [],
+    "failures": [
+      {
+        "label": "调整侧栏宽度",
+        "tag": "DIV",
+        "role": "slider",
+        "rect": [
+          260,
+          3366,
+          9,
+          58
+        ],
+        "slop": "0px -10px 0px -10px",
+        "effective": [
+          29,
+          58
+        ],
+        "ok": false
+      }
+    ]
+  },
+  "ok": true
+}

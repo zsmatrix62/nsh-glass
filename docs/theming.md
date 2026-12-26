@@ -56,8 +56,8 @@
 
 1. **一个 `glass-*` 必须同时有 `light` 与 `dark`**；`verify-tokens.py` 检查 `preview/theme.json` 与 `theme.tokens.json` 中是否单边缺失或值漂移。
 2. **取值原则**（规范见 `design-language.md §4`）：
-   - 暗色：冷黑半透明压底（tint 深色）、冷白文字、白/冷白细边；保持暗色观感。暗色下 shader 会在亮底图上施加表面亮度上限（`ceilL = 0.10`，在受光之后）以保证白字/标签 AA；暗底图下大多数像素低于上限，既有暗色材质方向不变。
-   - 亮色：冷调深墨文字、冷白半透明 tint、深墨细边与阴影（不用白描边/纯白环）；`liquid` 仍只吃 `tint.a * (1 - 0.72*liquid)` 权重，配合 shader 的**亮色表面亮度下限**（hybrid 0.32 / liquid 0.27 / frosted +0.04）确保暗底图上深墨文字仍可读，同时保留折射与色散，不退化成白卡。
+   - 暗色：冷黑半透明压底（tint 深色）、冷白文字、白/冷白细边；保持暗色观感。暗色下 shader 会在亮底图上施加表面亮度上限（`ceilL = 0.10`，在受光之后；阶段 3g 在边缘光学之后对 `depth > 8` 内容区再施加一次，保留最外 8px 亮核/棱线）以保证白字/标签 AA；暗底图下大多数像素低于上限，既有暗色材质方向不变。
+   - 亮色：冷调深墨文字、冷白半透明 tint、深墨细边与阴影（不用白描边/纯白环）；`liquid` 仍只吃 `tint.a * (1 - 0.72*liquid)` 权重，配合 shader 的**亮色表面亮度下限**（阶段 3g 实测后为 hybrid 0.44 / liquid 0.43 / frosted +0.04）确保暗底图上深墨文字仍可读，同时保留折射与色散，不退化成白卡。
    - 按钮对比：亮/暗 primary/ghost 在 hybrid/liquid/frosted × 极光/森林/雪峰底图上均 ≥4.5；暗色不以 `textShadow` 充数，由表面亮度上限 + 文字 token 共同保证。
 3. **类型**：`glass-*` token 都是具体颜色字符串（`#rgb`、`#rrggbb`、`#rrggbbaa` 或 `rgba(...)`），不要用 `var()` / `color-mix()`：它们会被 `token()` 直接读取并作为颜色 uniform / 字符串拼接传给 shader 或 `boxShadow`/`textShadow`。其它非 `glass-*` 的应用 token 可继续用 `var()`。
 4. **命名约定**：统一 `glass-` 前缀 + 语义（`glass-text-*`、`glass-hair-*`、`glass-fill-*`、`glass-tint-*`、`glass-switch-*`、`glass-shadow-*`）；语义位成对同义。
@@ -167,11 +167,11 @@ assertGlassTokens(true);    // 连 GLASS_EXAMPLE_TOKENS 一起查（58）
 
 ## 7. 对比度验证口径与修复结论
 
-`scripts/verify-contrast.py`（**138 对，阈值不放宽**：正文/标签/强调/危险 4.5，UI/焦点 3.0）包含两部分：
+`scripts/verify-contrast.py`（**138 对，阈值不放宽**：正文/标签/强调/危险 4.5，UI/焦点 3.0）是 token/公式级估算，包含两部分：
 
 1. token 级配对：以 `preview/theme.json` 的 `background` 为底，按 alpha 逐层合成 popup / sheet / toast / card tint / fallback / tabs / button / switch / chip 等；
 2. 合成表面配对：按 `src/surface.tsx` 的 `GLASS` 内部公式（`calm`/`held`/tint/饱和度/亮色亮度下限/暗色亮度上限 + 暗色最坏受光增量）在**亮底图与暗底图极值**上分别合成 `hybrid`/`liquid`/`frosted` 三表面与 primary/ghost 按钮，检查 `glass-text`、`-sub`、`-faint`、`accent`、`danger` 与按钮文字。
 
-结果：**138/138 通过，0 项未达 AA**（详见最新 `docs/verification/contrast-*.md`）。这仍是保守的 token/公式级估算，真实底图逐像素采样由 `verify-cdp.mjs` 截图与 RS-76 复测覆盖；请在改动 shader 光学或 token 时同步更新 `shader_surface_bg()` 并保持阈值诚实。
+结果：阶段 3g 修正 tint 0–255/0–1 混用 bug 并同步 floor 后 **138/138 通过，0 项未达 AA**（详见最新 `docs/verification/contrast-*.md`）。真实渲染对比由 `verify-cdp.mjs` 截图像素采样独立验证：页脚 38 组合最低 17.14、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮均 ≥4.5；覆盖边界见 `docs/verification.md`。请在改动 shader 光学或 token 时同步更新 `shader_surface_bg()` 并保持阈值诚实。
 
 已知限制（非本轮阻塞）：仍存在亮色 `liquid` 顶边高光偏亮的主观调优、亮色 GlassButton 偏乳白胶囊的观感增强、同屏 shader 层数/双阴影低端 GPU 性能观察、真机 GPU 帧率/触摸/其它浏览器验证，延后到 0.2（见 CHANGELOG Known limitations）。

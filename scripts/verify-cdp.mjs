@@ -16,6 +16,7 @@
  * 注意：无头 Chrome 的 WebGL 走 SwiftShader 软件渲染；用于视觉与交互验证，不用于评估真机帧率。
  */
 import { spawn } from 'node:child_process';
+import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -40,6 +41,113 @@ const viewports = opt.viewports.split(',').map((s) => {
   if (!w || !h) throw new Error('bad viewport ' + s);
   return { width: w, height: h };
 });
+
+
+// ── 截图 PNG 解码与 WCAG 对比度（用于实际渲染像素校验，不依赖第三方库）──
+function decodePng(buf) {
+  let pos = 8;
+  let width = 0, height = 0, bitDepth = 0, colorType = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString('ascii', pos + 4, pos + 8);
+    const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+    } else if (type === 'IDAT') {
+      idat.push(data);
+    } else if (type === 'IEND') break;
+    pos += 12 + len;
+  }
+  if (bitDepth !== 8 || ![0, 2, 4, 6].includes(colorType)) throw new Error(`unsupported PNG bitDepth=${bitDepth} colorType=${colorType}`);
+  const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 4 ? 2 : 1;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const out = Buffer.alloc(width * height * 4);
+  let prev = Buffer.alloc(stride);
+  let off = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[off++];
+    const row = raw.subarray(off, off + stride);
+    off += stride;
+    const cur = Buffer.alloc(stride);
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? cur[x - channels] : 0;
+      const b = prev[x];
+      const c = x >= channels ? prev[x - channels] : 0;
+      let v = row[x];
+      if (filter === 1) v = (v + a) & 255;
+      else if (filter === 2) v = (v + b) & 255;
+      else if (filter === 3) v = (v + ((a + b) >> 1)) & 255;
+      else if (filter === 4) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        const pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        v = (v + pr) & 255;
+      }
+      cur[x] = v;
+    }
+    for (let x = 0; x < width; x++) {
+      const si = x * channels;
+      const di = (y * width + x) * 4;
+      if (channels === 4) { out[di] = cur[si]; out[di + 1] = cur[si + 1]; out[di + 2] = cur[si + 2]; out[di + 3] = cur[si + 3]; }
+      else if (channels === 3) { out[di] = cur[si]; out[di + 1] = cur[si + 1]; out[di + 2] = cur[si + 2]; out[di + 3] = 255; }
+      else if (channels === 2) { out[di] = out[di + 1] = out[di + 2] = cur[si]; out[di + 3] = cur[si + 1]; }
+      else { out[di] = out[di + 1] = out[di + 2] = cur[si]; out[di + 3] = 255; }
+    }
+    prev = cur;
+  }
+  return { width, height, data: out };
+}
+function parseCssColor(value) {
+  const v = String(value).trim();
+  const m = v.match(/rgba?\(([^)]+)\)/);
+  if (m) {
+    const parts = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    if (parts.length >= 3) return [parts[0], parts[1], parts[2], parts.length >= 4 ? parts[3] : 1];
+  }
+  const h = v.match(/^#([0-9a-fA-F]{3,8})$/);
+  if (h) {
+    let x = h[1];
+    if (x.length === 3) x = x.split('').map((c) => c + c).join('');
+    const a = x.length === 8 ? parseInt(x.slice(6, 8), 16) / 255 : 1;
+    return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16), a];
+  }
+  throw new Error('cannot parse color: ' + v);
+}
+function compositeRgb(fg, bg) {
+  const a = fg[3] ?? 1;
+  return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a)];
+}
+function relativeLuminance(rgb) {
+  const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+function contrastRatio(fg, bg) {
+  const f = relativeLuminance(compositeRgb(fg, bg));
+  const b = relativeLuminance(bg);
+  const hi = Math.max(f, b), lo = Math.min(f, b);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function minContrastInRect(img, rect, fg) {
+  const x0 = Math.max(0, Math.floor(rect[0]));
+  const y0 = Math.max(0, Math.floor(rect[1]));
+  const x1 = Math.min(img.width, Math.ceil(rect[0] + rect[2]));
+  const y1 = Math.min(img.height, Math.ceil(rect[1] + rect[3]));
+  let min = Infinity, worstBg = null, worstAt = null;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * img.width + x) * 4;
+      const bg = [img.data[i], img.data[i + 1], img.data[i + 2]];
+      const r = contrastRatio(fg, bg);
+      if (r < min) { min = r; worstBg = bg; worstAt = [x, y]; }
+    }
+  }
+  return { ratio: min, bg: worstBg, at: worstAt };
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const chromeBin = fs.existsSync(opt.chrome) ? opt.chrome : 'google-chrome';
@@ -68,6 +176,12 @@ const report = {
   warnings: [],
   interactions: {},
   overflow: [],
+  footerContrast: [],
+  gbuttonTheme: [],
+  renderContrast: [],
+  backdropBar: [],
+  focusStops: { light: [], dark: [] },
+  hitTargets: [],
   ok: false,
 };
 
@@ -133,6 +247,52 @@ async function main() {
     const stat = fs.statSync(file);
     report.screenshots.push({ name, bytes: stat.size, viewport: currentViewport });
     return file;
+  };
+  const captureClipImage = async (clip) => {
+    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: Math.round(clip.x), y: Math.round(clip.y), width: Math.max(1, Math.round(clip.width)), height: Math.max(1, Math.round(clip.height)), scale: 1 } });
+    const buf = Buffer.from(r.data, 'base64');
+    return { buf, img: decodePng(buf) };
+  };
+  const captureViewportImage = async () => {
+    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    return decodePng(Buffer.from(r.data, 'base64'));
+  };
+  const ensureBarOpen = async () => {
+    if (await hasLabel('展开底图栏')) {
+      await pressLabel('展开底图栏', { scroll: false });
+      await sleep(320);
+    }
+  };
+  const measureLabelContrast = async (label) => {
+    const info = await labelInfo(label);
+    if (!info) throw new Error('measureLabelContrast missing: ' + label);
+    await sleep(120);
+    const meta = await evaluate(`(() => {
+      const root = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === ${JSON.stringify(label)});
+      if (!root) return null;
+      const spans = [...root.querySelectorAll('span')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent || '').trim()));
+      if (!spans.length) return null;
+      const span = spans[0];
+      const r = span.getBoundingClientRect();
+      const cs = getComputedStyle(span);
+      window.__measureHidden = spans.map((e) => [e, e.style.visibility]);
+      for (const e of spans) e.style.visibility = 'hidden';
+      return { color: cs.color, rect: { x: r.left, y: r.top, w: r.width, h: r.height }, text: (span.textContent || '').trim().slice(0, 32) };
+    })()`);
+    if (!meta) throw new Error('measureLabelContrast no span: ' + label);
+    const x = Math.max(0, Math.floor(meta.rect.x));
+    const y = Math.max(0, Math.floor(meta.rect.y));
+    const right = Math.min(currentViewport.width, Math.ceil(meta.rect.x + meta.rect.w));
+    const bottom = Math.min(currentViewport.height, Math.ceil(meta.rect.y + meta.rect.h));
+    if (right - x < 1 || bottom - y < 1) {
+      await evaluate(`(() => { for (const [e, v] of window.__measureHidden) e.style.visibility = v; return true; })()`);
+      throw new Error('measureLabelContrast offscreen: ' + label);
+    }
+    const { img } = await captureClipImage({ x, y, width: right - x, height: bottom - y });
+    await evaluate(`(() => { for (const [e, v] of window.__measureHidden) e.style.visibility = v; return true; })()`);
+    const fg = parseCssColor(meta.color);
+    const res = minContrastInRect(img, [0, 0, img.width, img.height], fg);
+    return { label, text: meta.text, color: meta.color, minRatio: Number(res.ratio.toFixed(2)), worstBg: res.bg };
   };
   let currentViewport = viewports[0];
 
@@ -376,7 +536,406 @@ async function main() {
     return !!found;
   };
 
-  for (const vp of viewports) {
+  const backdropBarChecks = async () => {
+    const results = [];
+    for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+      currentViewport = vp;
+      await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+      await sleep(220);
+      await send('Page.navigate', { url: opt.url });
+      const ready = await waitReady();
+      if (!ready) throw new Error('backdrop-bar: page not ready');
+      for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+        await resetScrollTop();
+        await ensureBarOpen();
+        await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+        await pressLabel('表面：混合', { scroll: false });
+        await sleep(260);
+        await pressLabel('收起底图栏', { scroll: false });
+        await sleep(380);
+        const collapsed = await evaluate(`(() => {
+          const bar = document.querySelector('[data-testid="backdrop-bar"]');
+          const expand = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === '展开底图栏');
+          const thumbs = [...document.querySelectorAll('[aria-label]')].filter((e) => (e.getAttribute('aria-label') || '').startsWith('切换底图：')).length;
+          const r = bar ? bar.getBoundingClientRect() : null;
+          return { hasExpand: !!expand, expandedAttr: expand ? expand.getAttribute('aria-expanded') : null, thumbs, bar: r ? { width: r.width, height: r.height, left: r.left, right: r.right } : null, text: bar ? bar.textContent : '' };
+        })()`);
+        const collapsedOk = collapsed.hasExpand && collapsed.expandedAttr === 'false' && collapsed.thumbs === 0 && collapsed.bar && collapsed.bar.width < 260 && collapsed.bar.height < 80 && collapsed.text.includes('底图 · 极光渐变');
+        await pressLabel('展开底图栏', { scroll: false });
+        await sleep(380);
+        const expanded = await evaluate(`(() => {
+          const collapse = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === '收起底图栏');
+          const thumbs = [...document.querySelectorAll('[aria-label]')].filter((e) => (e.getAttribute('aria-label') || '').startsWith('切换底图：')).length;
+          return { hasCollapse: !!collapse, expandedAttr: collapse ? collapse.getAttribute('aria-expanded') : null, thumbs };
+        })()`);
+        const expandedOk = expanded.hasCollapse && expanded.expandedAttr === 'true' && expanded.thumbs === 9;
+        const entry = { viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey, collapsedOk: !!collapsedOk, expandedOk, collapsed, expanded };
+        results.push(entry);
+        report.backdropBar.push(entry);
+        check(`[底图栏 ${vp.width}x${vp.height}/${appearanceKey}] 点击收起为小胶囊、aria-expanded 同步、再点可展开`, !!collapsedOk && expandedOk, JSON.stringify(entry));
+      }
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(200);
+    await send('Page.navigate', { url: opt.url });
+    await waitReady();
+    return results.every((r) => r.collapsedOk && r.expandedOk);
+  };
+
+  const focusScanChecks = async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(220);
+    await send('Page.navigate', { url: opt.url });
+    await waitReady();
+    let allOk = true;
+    for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+      await resetScrollTop();
+      await ensureBarOpen();
+      await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+      await pressLabel('表面：混合', { scroll: false });
+      await resetScrollTop();
+      await evaluate(`(() => { window.__focusIds = new WeakMap(); window.__focusNextId = 1; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return true; })()`);
+      const stops = [];
+      const seen = new Set();
+      let passiveScrollStops = 0;
+      for (let i = 0; i < 220; i++) {
+        await sendKey('Tab', 'Tab', 9);
+        await sleep(55);
+        const info = await evaluate(`(() => {
+          const a = document.activeElement;
+          if (!a || a === document.body || a === document.documentElement) return null;
+          if (!window.__focusIds.has(a)) window.__focusIds.set(a, window.__focusNextId++);
+          const id = window.__focusIds.get(a);
+          const s = getComputedStyle(a);
+          const r = a.getBoundingClientRect();
+          const cl = typeof a.className === 'string' ? a.className : '';
+          const passiveScroll = a.tagName === 'DIV' && /\\bnsh-scroll\\b/.test(cl) && !a.getAttribute('role') && !a.getAttribute('aria-label') && !a.hasAttribute('tabindex');
+          let ringOk = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth || '0') >= 2;
+          let ringSource = ringOk ? 'self' : null;
+          if (!ringOk) {
+            let p = a.parentElement;
+            for (let up = 0; up < 4 && p && p !== document.body; up++, p = p.parentElement) {
+              const ps = getComputedStyle(p);
+              if (ps.outlineStyle !== 'none' && parseFloat(ps.outlineWidth || '0') >= 2) { ringOk = true; ringSource = 'ancestor:' + (p.getAttribute('aria-label') || p.className); break; }
+            }
+          }
+          return {
+            id, tag: a.tagName, role: a.getAttribute('role'),
+            label: a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 40),
+            outlineStyle: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth || '0'), outlineColor: s.outlineColor,
+            boxShadow: s.boxShadow, ringOk, ringSource, passiveScroll,
+            rect: { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) },
+          };
+        })()`);
+        if (!info) break;
+        if (info.passiveScroll) { passiveScrollStops++; continue; }
+        if (seen.has(info.id)) { if (stops.length >= 24 && info.id === 1) break; continue; }
+        seen.add(info.id);
+        stops.push(info);
+        if (stops.length >= 140) break;
+      }
+      report.focusStops[appearanceKey] = stops;
+      const bad = stops.filter((x) => !x.ringOk);
+      const hasRequired = (name) => stops.some((x) => x.label === name);
+      const required = ['第 1 张', '下一张', '示例工程文件'];
+      const missing = required.filter((n) => !hasRequired(n));
+      const requiredRingOk = required.every((n) => stops.some((x) => x.label === n && x.ringOk));
+      const ok = stops.length >= 20 && bad.length === 0 && missing.length === 0 && requiredRingOk;
+      allOk = allOk && ok;
+      check(`[全页 Tab 焦点扫描 ${appearanceKey}] 每个可交互焦点停靠都有 ≥2px 可见焦点环（含 Carousel 分页/翻页与 Tree）`, ok, `stops=${stops.length} ignoredPassiveScroll=${passiveScrollStops} bad=${bad.length} missing=${JSON.stringify(missing)} badSamples=${JSON.stringify(bad.slice(0, 4))}`);
+    }
+    return allOk;
+  };
+
+  const hitTargetChecks = async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(220);
+    await send('Page.navigate', { url: opt.url });
+    await waitReady();
+    await resetScrollTop();
+    await ensureBarOpen();
+    const items = await evaluate(`(() => {
+      const sel = 'input,button,a[href],[role="button"],[role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="link"],[role="tree"],[role="treeitem"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="separator"],[tabindex="0"]';
+      const els = [...new Set([...document.querySelectorAll(sel)])];
+      const out = [];
+      for (const el of els) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) continue;
+        let op = 1, p = el, disabled = false;
+        while (p && p !== document.documentElement) {
+          const s = getComputedStyle(p);
+          op *= parseFloat(s.opacity || '1');
+          if (p.getAttribute && (p.getAttribute('aria-disabled') === 'true' || p.hasAttribute('disabled'))) disabled = true;
+          p = p.parentElement;
+        }
+        if (disabled || op < 0.8) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 0.5 || r.height < 0.5) continue;
+        const slopRaw = cs.getPropertyValue('--nsh-slop') || el.style.getPropertyValue('--nsh-slop') || '';
+        const nums = (slopRaw.match(/-?[\\d.]+/g) || []).map((v) => Math.abs(parseFloat(v)));
+        let t = 0, rr = 0, b = 0, l = 0;
+        if (nums.length === 1) t = rr = b = l = nums[0];
+        else if (nums.length === 2) { t = b = nums[0]; rr = l = nums[1]; }
+        else if (nums.length === 3) { t = nums[0]; rr = l = nums[1]; b = nums[2]; }
+        else if (nums.length >= 4) { t = nums[0]; rr = nums[1]; b = nums[2]; l = nums[3]; }
+        const effW = r.width + l + rr;
+        const effH = r.height + t + b;
+        out.push({
+          label: el.getAttribute('aria-label') || (el.textContent || '').trim().slice(0, 30) || el.tagName,
+          tag: el.tagName, role: el.getAttribute('role'), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10],
+          slop: slopRaw.trim(), effective: [Math.round(effW * 10) / 10, Math.round(effH * 10) / 10],
+          ok: effW >= 44 && effH >= 44,
+        });
+      }
+      return out;
+    })()`);
+    const failures = items.filter((x) => !x.ok);
+    const upstreamExceptions = failures.filter((x) => x.label === '调整侧栏宽度');
+    const remaining = failures.filter((x) => x.label !== '调整侧栏宽度');
+    report.hitTargets = { total: items.length, passed: items.length - failures.length, failed: failures.length, upstreamExceptions, remaining, failures };
+    check('[命中区] 除已声明 nsh/base 上游例外外，非禁用交互节点有效尺寸 ≥44×44（含 hitSlop）', remaining.length === 0, `total=${items.length} passed=${items.length - failures.length} upstreamExceptions=${upstreamExceptions.length} remaining=${remaining.length} failures=${JSON.stringify(remaining.slice(0, 12))}`);
+    return remaining.length === 0;
+  };
+
+  const gbuttonThemeChecks = async () => {
+    currentViewport = { width: 1280, height: 900 };
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    const labels = ['主按钮', '次按钮', '幽灵', '危险', '打开 AlertDialog', '显示 Toast', '推进进度'];
+    const sample = async (mode) => {
+      await resetScrollTop();
+      await pressLabel(mode === 'light' ? '外观：浅色' : '外观：深色', { scroll: false });
+      await sleep(350);
+      const out = {};
+      for (const label of labels) {
+        const r = await measureLabelContrast(label);
+        out[label] = r;
+      }
+      return out;
+    };
+    const light = await sample('light');
+    const dark = await sample('dark');
+    const light2 = await sample('light');
+    const rows = [];
+    for (const label of labels) {
+      const l = light[label], d = dark[label], l2 = light2[label];
+      rows.push({ label, light: l, dark: d, light2: l2 });
+    }
+    report.gbuttonTheme = rows;
+    for (const row of rows) {
+      const changed = row.light.color !== row.dark.color;
+      const restored = row.light2.color === row.light.color;
+      const ok = changed && restored && row.light.minRatio >= 4.5 && row.dark.minRatio >= 4.5 && row.light2.minRatio >= 4.5;
+      check(`[GButton 主题切换] ${row.label} 浅→深→浅颜色响应且实际合成对比 ≥4.5`, ok, `light=${row.light.color} ${row.light.minRatio} dark=${row.dark.color} ${row.dark.minRatio} light2=${row.light2.color} ${row.light2.minRatio}`);
+    }
+    const allOk = rows.every((r) => r.light.color !== r.dark.color && r.light2.color === r.light.color && r.light.minRatio >= 4.5 && r.dark.minRatio >= 4.5);
+    report.interactions.gbuttonTheme = allOk;
+    await resetScrollTop();
+    await pressLabel('外观：浅色', { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await ensureBarOpen();
+    await resetScrollTop();
+    return allOk;
+  };
+
+  const footerContrastChecks = async (vp) => {
+    currentViewport = vp;
+    await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+    await sleep(250);
+    await send('Page.navigate', { url: opt.url });
+    const ready = await waitReady();
+    if (!ready) throw new Error('footer-contrast: page not ready at ' + vp.width + 'x' + vp.height);
+    await ensureBarOpen();
+    const combos = [];
+    for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+      for (const [surfaceKey, surfaceLabel] of [['hybrid', '混合'], ['liquid', '通透'], ['frosted', '磨砂']]) {
+        await resetScrollTop();
+        await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+        await pressLabel(`表面：${surfaceLabel}`, { scroll: false });
+        await sleep(250);
+        for (const [bgKey, bgLabel] of [['aurora', '极光渐变'], ['forest', '阳光森林'], ['snowpeak', '星夜雪峰']]) {
+          await ensureBarOpen();
+          await pressLabel(`切换底图：${bgLabel}`, { scroll: false });
+          await sleep(300);
+          await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); if (sc) sc.scrollTop = sc.scrollHeight; return true; })()`);
+          await sleep(450);
+          const meta = await evaluate(`(() => {
+            const el = document.querySelector('[data-testid="page-footer"]');
+            const bar = document.querySelector('[data-testid="backdrop-bar"]');
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            const br = bar ? bar.getBoundingClientRect() : null;
+            const cs = getComputedStyle(el);
+            window.__footerPrev = el.style.visibility;
+            el.style.visibility = 'hidden';
+            return { color: cs.color, rect: { x: r.left, y: r.top, w: r.width, h: r.height }, visible: r.top >= 0 && r.bottom <= innerHeight, aboveBar: !br || r.bottom <= br.top + 1, bar: br ? { top: br.top } : null };
+          })()`);
+          if (!meta) {
+            await evaluate(`(() => { const el = document.querySelector('[data-testid="page-footer"]'); if (el) el.style.visibility = ''; return true; })()`);
+            check(`[footer ${appearanceKey}/${surfaceKey}/${bgKey}/${vp.width}x${vp.height}] 页脚实际渲染对比 ≥4.5`, false, 'missing footer');
+            continue;
+          }
+          const x = Math.max(0, Math.floor(meta.rect.x));
+          const y = Math.max(0, Math.floor(meta.rect.y));
+          const right = Math.min(vp.width, Math.ceil(meta.rect.x + meta.rect.w));
+          const bottom = Math.min(vp.height, Math.ceil(meta.rect.y + meta.rect.h));
+          const { buf, img } = await captureClipImage({ x, y, width: Math.max(1, right - x), height: Math.max(1, bottom - y) });
+          fs.writeFileSync(path.join(outDir, `footer-${appearanceKey}-${surfaceKey}-${bgKey}-${vp.width}x${vp.height}.png`), buf);
+          await evaluate(`(() => { const el = document.querySelector('[data-testid="page-footer"]'); if (el) el.style.visibility = window.__footerPrev || ''; return true; })()`);
+          const fg = parseCssColor(meta.color);
+          const res = minContrastInRect(img, [0, 0, img.width, img.height], fg);
+          const ratio = Number(res.ratio.toFixed(2));
+          const entry = { viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey, surface: surfaceKey, background: bgKey, color: meta.color, minRatio: ratio, worstBg: res.bg, visible: meta.visible, aboveBar: meta.aboveBar };
+          report.footerContrast.push(entry);
+          combos.push(entry);
+          check(`[footer ${appearanceKey}/${surfaceKey}/${bgKey}/${vp.width}x${vp.height}] 页脚 10.5px 文字按实际合成背景 ≥4.5`, ratio >= 4.5 && meta.visible && meta.aboveBar, `min=${ratio} bg=${JSON.stringify(res.bg)} visible=${meta.visible} aboveBar=${meta.aboveBar}`);
+        }
+      }
+    }
+    await resetScrollTop();
+    await pressLabel('外观：浅色', { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await ensureBarOpen();
+    await pressLabel('切换底图：极光渐变', { scroll: false });
+    await resetScrollTop();
+    return combos.every((c) => c.minRatio >= 4.5 && c.visible && c.aboveBar);
+  };
+
+  const renderedContrastChecks = async () => {
+    const comboFilter = process.env.VERIFY_CDP_COMBO ? process.env.VERIFY_CDP_COMBO.split(',') : null;
+    let combos = [];
+    for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+      for (const [surfaceKey, surfaceLabel] of [['hybrid', '混合'], ['liquid', '通透'], ['frosted', '磨砂']]) {
+        for (const [bgKey, bgLabel] of [['aurora', '极光渐变'], ['forest', '阳光森林'], ['snowpeak', '星夜雪峰']]) {
+          combos.push({ viewport: { width: 1280, height: 900 }, appearanceKey, appearanceLabel, surfaceKey, surfaceLabel, bgKey, bgLabel });
+        }
+      }
+    }
+    for (const combo of [
+      { viewport: { width: 390, height: 844 }, appearanceKey: 'light', appearanceLabel: '浅色', surfaceKey: 'liquid', surfaceLabel: '通透', bgKey: 'aurora', bgLabel: '极光渐变' },
+      { viewport: { width: 390, height: 844 }, appearanceKey: 'dark', appearanceLabel: '深色', surfaceKey: 'hybrid', surfaceLabel: '混合', bgKey: 'forest', bgLabel: '阳光森林' },
+    ]) combos.push(combo);
+    if (comboFilter) combos = combos.filter((c) => comboFilter.includes(`${c.appearanceKey}/${c.surfaceKey}/${c.bgKey}/${c.viewport.width}`) || comboFilter.includes(`${c.appearanceKey}/${c.surfaceKey}/${c.bgKey}`));
+
+    const collectAllText = () => evaluate(`(() => {
+      const vw = innerWidth, vh = innerHeight;
+      const bar = document.querySelector('[data-testid="backdrop-bar"]');
+      const br = bar ? bar.getBoundingClientRect() : null;
+      const out = [];
+      for (const el of document.querySelectorAll('span.nsh-run')) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent || '').trim())) continue;
+        const txt = (el.textContent || '').trim();
+        if (!txt) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity || '1') === 0) continue;
+        let op = 1, p = el, disabled = false;
+        while (p && p !== document.documentElement) {
+          const s = getComputedStyle(p);
+          op *= parseFloat(s.opacity || '1');
+          if (p.getAttribute && (p.getAttribute('aria-disabled') === 'true' || p.hasAttribute('disabled'))) disabled = true;
+          p = p.parentElement;
+        }
+        if (disabled || op < 0.8) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        // 裁掉被 overflow hidden/scroll 祖先（如横向 Carousel 轨道）裁出可见区的文字
+        let clipL = 0, clipT = 0, clipR = vw, clipB = vh;
+        for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          const ox = ps.overflowX, oy = ps.overflowY;
+          const hx = ox === 'hidden' || ox === 'auto' || ox === 'scroll' || ox === 'clip';
+          const hy = oy === 'hidden' || oy === 'auto' || oy === 'scroll' || oy === 'clip';
+          if (!hx && !hy) continue;
+          const pr = p.getBoundingClientRect();
+          if (hx) { clipL = Math.max(clipL, pr.left); clipR = Math.min(clipR, pr.right); }
+          if (hy) { clipT = Math.max(clipT, pr.top); clipB = Math.min(clipB, pr.bottom); }
+        }
+        const left = Math.max(0, Math.floor(Math.max(r.left, clipL)));
+        const top = Math.max(0, Math.floor(Math.max(r.top, clipT)));
+        const right = Math.min(vw, Math.ceil(Math.min(r.right, clipR)));
+        const bottom = Math.min(vh, Math.ceil(Math.min(r.bottom, clipB)));
+        if (right - left < 1 || bottom - top < 1) continue;
+        if (br && right > br.left - 2 && left < br.right + 2 && bottom > br.top - 2 && top < br.bottom + 2) continue;
+        out.push({ text: txt.slice(0, 48), color: cs.color, fontSize: cs.fontSize, fontWeight: cs.fontWeight, rect: [left, top, right - left, bottom - top] });
+      }
+      return out;
+    })()`);
+
+    let activeVpKey = '';
+    for (const combo of combos) {
+      const vp = combo.viewport;
+      const label = `[render-contrast ${combo.appearanceKey}/${combo.surfaceKey}/${combo.bgKey}/${vp.width}x${vp.height}]`;
+      currentViewport = vp;
+      const vpKey = `${vp.width}x${vp.height}`;
+      if (vpKey !== activeVpKey) {
+        activeVpKey = vpKey;
+        await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+        await sleep(250);
+        await send('Page.navigate', { url: opt.url });
+        const ready = await waitReady();
+        if (!ready) throw new Error('render-contrast: page not ready at ' + vpKey);
+      }
+      await sleep(220);
+      await resetScrollTop();
+      await ensureBarOpen();
+      await pressLabel(`外观：${combo.appearanceLabel}`, { scroll: false });
+      await pressLabel(`表面：${combo.surfaceLabel}`, { scroll: false });
+      await ensureBarOpen();
+      await pressLabel(`切换底图：${combo.bgLabel}`, { scroll: false });
+      await sleep(300);
+      // 将视口一次性拉高到整页内容高度：一次截帧覆盖所有文字，避免逐段滚动重复渲染
+      const contentH = await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); return Math.ceil(sc ? sc.scrollHeight : document.documentElement.scrollHeight); })()`);
+      const tallH = Math.max(vp.height, contentH);
+      await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: tallH, deviceScaleFactor: 1, mobile: false });
+      await sleep(450);
+      await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); return true; })()`);
+      await sleep(200);
+      const items = await collectAllText();
+      let failures = [], worst = null;
+      if (items.length) {
+        await evaluate(`(() => {
+          const els = window.__renderAuditEls = [];
+          for (const el of document.querySelectorAll('span.nsh-run')) {
+            if (![...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent || '').trim())) continue;
+            els.push([el, el.style.visibility]);
+            el.style.visibility = 'hidden';
+          }
+          return true;
+        })()`);
+        const img = await captureViewportImage();
+        await evaluate(`(() => { for (const [e, v] of window.__renderAuditEls) e.style.visibility = v; return true; })()`);
+        for (const item of items) {
+          let fg;
+          try { fg = parseCssColor(item.color); } catch { continue; }
+          const res = minContrastInRect(img, item.rect, fg);
+          const ratio = Number(res.ratio.toFixed(2));
+          const rec = { text: item.text, color: item.color, fontSize: item.fontSize, fontWeight: item.fontWeight, ratio, worstBg: res.bg, rect: item.rect };
+          if (!worst || ratio < worst.ratio) worst = rec;
+          if (ratio < 4.5) failures.push(rec);
+        }
+      }
+      const summary = {
+        viewport: `${vp.width}x${vp.height}`, height: tallH,
+        appearance: combo.appearanceKey, surface: combo.surfaceKey, background: combo.bgKey,
+        worst, failureCount: failures.length, failures: failures.slice(0, 20),
+      };
+      report.renderContrast.push(summary);
+      const detail = worst ? `min=${worst.ratio} text="${worst.text}" color=${worst.color} bg=${JSON.stringify(worst.worstBg)} failures=${failures.length}` : 'no visible text';
+      check(`${label} 全部非禁用文字实际渲染对比 ≥4.5`, failures.length === 0 && !!worst && worst.ratio >= 4.5, detail);
+      await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+      await sleep(200);
+      await resetScrollTop();
+    }
+    await pressLabel('外观：浅色', { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await ensureBarOpen();
+    await pressLabel('切换底图：极光渐变', { scroll: false });
+    await resetScrollTop();
+    return report.renderContrast.every((r) => r.failureCount === 0);
+  };
+
+  const onlyNew = process.env.VERIFY_CDP_ONLY_NEW === '1';
+  if (!onlyNew) for (const vp of viewports) {
     currentViewport = vp;
     phase = `viewport-${vp.width}x${vp.height}`;
     await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
@@ -583,6 +1142,41 @@ async function main() {
       report.interactions.mobileTab = tabOk;
     }
   }
+
+  if (onlyNew) {
+    currentViewport = { width: 1280, height: 900 };
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: opt.url });
+    const ready = await waitReady();
+    if (!ready) throw new Error('onlyNew: page not ready');
+  }
+
+  // P1-1 底图栏收起/展开（桌面/移动 × 亮/暗）
+  phase = 'backdrop-bar';
+  if (process.env.VERIFY_CDP_SKIP_BAR !== '1') await backdropBarChecks();
+
+  // P1-3 全页 Tab 焦点扫描（亮/暗）
+  phase = 'focus-scan';
+  if (process.env.VERIFY_CDP_SKIP_FOCUS !== '1') await focusScanChecks();
+
+  // P1-4 命中区审计（全部非禁用交互节点，含 hitSlop）
+  phase = 'hit-targets';
+  if (process.env.VERIFY_CDP_SKIP_HIT !== '1') await hitTargetChecks();
+
+  // P0-1 GButton 运行期主题响应（浅→深→浅）
+  phase = 'gbutton-theme';
+  if (process.env.VERIFY_CDP_SKIP_GBUTTON !== '1') await gbuttonThemeChecks();
+
+  // P0-2 页脚对比（亮/暗 × 三表面 × 三底图 × 桌面/移动）
+  phase = 'footer-contrast';
+  if (process.env.VERIFY_CDP_SKIP_FOOTER !== '1') {
+    await footerContrastChecks({ width: 1280, height: 900 });
+    await footerContrastChecks({ width: 390, height: 844 });
+  }
+
+  // P1-2 全页非禁用文字实际渲染对比（亮/暗 × 三表面 × 三底图 + 移动端抽检）
+  phase = 'render-contrast';
+  await renderedContrastChecks();
 
   // 无 shader 降级路径：屏蔽 WebGL，亮 -> 暗 -> 亮 切换后玻璃表面底色必须跟随主题
   phase = 'fallback';

@@ -146,7 +146,7 @@ fn shade(uv: vec2f) -> vec4f {
   // 亮色表面亮度保底：按 hybrid / liquid / frosted 分档托住最低亮度，
   // 避免通透档在暗底图上被压成深色导致深墨文字不可读；只抬到下限，不铺成白卡。
   if (lightMode > 0.001) {
-    let floorL = mix(0.32, 0.27, liquid) + 0.04 * frosted;
+    let floorL = mix(0.44, 0.43, liquid) + 0.04 * frosted;
     let curL = luminance(c);
     if (curL < floorL) {
       let k = clamp(1.0 - sqrt(max(curL, 0.0001) / max(floorL, 0.0001)), 0.0, 1.0);
@@ -220,6 +220,17 @@ fn shade(uv: vec2f) -> vec4f {
   c *= 1.0 - 0.22 * back * rimHair * (1.0 - 0.35 * face);
   // 4) 外沿极细的菲涅尔冷反光：暗底也有轮廓，不再是整圈白线
   c += vec3f(0.58, 0.72, 0.96) * rimCore * (0.04 + 0.13 * face) * sideFall * (0.45 + 0.55 * envLit);
+  }
+
+  // 暗色：棱边柔光在内容区（depth>8）也不得把背景抬过亮度上限，
+  // 只保留最外 8px 的亮核/色散棱线；否则卡片内边距/面板里的白字会落到亮灰上不可读。
+  if (lightMode < 0.001 && uniforms.bright < 0.001 && depth > 8.0) {
+    let ceilL2 = 0.10;
+    let curL3 = luminance(c);
+    if (curL3 > ceilL2) {
+      let k3 = clamp(1.0 - sqrt(ceilL2 / max(curL3, 0.0001)), 0.0, 1.0);
+      c = mix(c, vec3f(0.03, 0.05, 0.09), k3);
+    }
   }
 
   let body = clamp(c, vec3f(0.0), vec3f(1.0));

@@ -112,8 +112,8 @@ const fallbackFor = (name: string): string => {
   if (name === "glass-text-shadow") return light ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)";
   if (name === "glass-text-shadow-strong") return light ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.85)";
   if (name.startsWith("glass-text") || name.startsWith("glass-button-text")) {
-    if (name === "glass-text-faint") return light ? "rgba(14,20,31,0.82)" : "rgba(214,226,255,0.90)";
-    if (name === "glass-text-sub" || name === "glass-button-text-ghost") return light ? "rgba(14,20,31,0.88)" : "rgba(214,226,255,0.88)";
+    if (name === "glass-text-faint") return light ? "rgb(14,22,36)" : "rgb(230,239,255)";
+    if (name === "glass-text-sub" || name === "glass-button-text-ghost") return light ? "rgb(12,20,32)" : "rgb(237,243,255)";
     return light ? "rgba(14,20,31,1)" : "rgba(243,247,255,1)";
   }
   if (name === "glass-switch-on") return light ? "rgba(29,95,214,1)" : "rgba(50,145,255,1)";
@@ -125,8 +125,8 @@ const fallbackFor = (name: string): string => {
   if (name.startsWith("glass-hair") || name.startsWith("glass-fill") || name.startsWith("glass-track")) {
     return light ? "rgba(20,26,36,0.14)" : "rgba(255,255,255,0.16)";
   }
-  if (name === "glass-danger") return light ? "rgba(107,8,26,1)" : "rgba(255,195,204,1)";
-  if (name === "glass-accent") return light ? "rgba(10,40,104,1)" : "rgba(220,235,255,1)";
+  if (name === "glass-danger") return light ? "rgb(56,3,13)" : "rgb(255,214,220)";
+  if (name === "glass-accent") return light ? "rgb(4,18,53)" : "rgb(220,235,255)";
   if (name === "glass-accent-ink") return light ? "rgba(246,249,255,1)" : "rgba(8,17,32,1)";
   if (name.startsWith("glass-scrim")) return light ? "rgba(20,26,36,0.32)" : "rgba(3,7,16,0.58)";
   if (name.startsWith("glass-tint") || name.startsWith("glass-popup") || name.startsWith("glass-sheet") || name.startsWith("glass-toast")) {

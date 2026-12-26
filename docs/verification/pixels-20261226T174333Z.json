@@ -1,0 +1,642 @@
+{
+  "timestamp": "2026-12-26T17:44:07.606998+00:00",
+  "command": "python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T173432Z",
+  "run_dir": "docs/verification/cdp-20261226T173432Z",
+  "thresholds": {
+    "determinism_max_diff": 2,
+    "determinism_gt8_pct_max": 0.05,
+    "appearance_mean_min": 2.0,
+    "appearance_gt8_pct_min": 5.0,
+    "surface_mean_min": 0.15,
+    "surface_gt8_pct_min": 1.0,
+    "press_mean_min": 0.5,
+    "press_gt8_pct_min": 3.0,
+    "press_release_mean_min": 0.3,
+    "press_release_gt8_pct_min": 1.0,
+    "baseline_mean_max": 1.0,
+    "baseline_gt8_pct_max": 0.5
+  },
+  "baseline_actions": [
+    {
+      "action": "compared",
+      "file": "light-hybrid-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "dark-hybrid-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "light-liquid-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "dark-liquid-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "light-frosted-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "dark-frosted-1280x900.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "light-hybrid-390x844.png",
+      "mean_abs": 0.0
+    },
+    {
+      "action": "compared",
+      "file": "dark-hybrid-390x844.png",
+      "mean_abs": 0.0
+    }
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "determinism-1280x900",
+      "pass": true,
+      "detail": "(阈值 max<=2, gt8%<=0.05)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "determinism-390x844",
+      "pass": true,
+      "detail": "(阈值 max<=2, gt8%<=0.05)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-hybrid-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 85.2155,
+        "max_diff": 247,
+        "pct_gt2": 81.776,
+        "pct_gt8": 78.438
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-liquid-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 80.3172,
+        "max_diff": 247,
+        "pct_gt2": 81.811,
+        "pct_gt8": 78.493
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-frosted-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 84.8769,
+        "max_diff": 247,
+        "pct_gt2": 81.78,
+        "pct_gt8": 78.442
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-hybrid-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 95.3436,
+        "max_diff": 247,
+        "pct_gt2": 95.912,
+        "pct_gt8": 92.769
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-liquid-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 79.3367,
+        "max_diff": 247,
+        "pct_gt2": 95.861,
+        "pct_gt8": 92.702
+      }
+    },
+    {
+      "name": "appearance-light-vs-dark-frosted-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=2.0, gt8%>=5.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 95.7667,
+        "max_diff": 247,
+        "pct_gt2": 95.886,
+        "pct_gt8": 92.73
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-liquid-light-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 11.6325,
+        "max_diff": 234,
+        "pct_gt2": 68.882,
+        "pct_gt8": 62.003
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-frosted-light-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 4.3191,
+        "max_diff": 234,
+        "pct_gt2": 69.143,
+        "pct_gt8": 17.312
+      }
+    },
+    {
+      "name": "surface-liquid-vs-frosted-light-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 12.0774,
+        "max_diff": 234,
+        "pct_gt2": 71.295,
+        "pct_gt8": 62.516
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-liquid-dark-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 5.834,
+        "max_diff": 229,
+        "pct_gt2": 54.564,
+        "pct_gt8": 37.416
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-frosted-dark-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 4.2579,
+        "max_diff": 229,
+        "pct_gt2": 59.624,
+        "pct_gt8": 27.214
+      }
+    },
+    {
+      "name": "surface-liquid-vs-frosted-dark-1280x900",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 6.9238,
+        "max_diff": 229,
+        "pct_gt2": 63.409,
+        "pct_gt8": 42.27
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-liquid-light-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 14.8859,
+        "max_diff": 234,
+        "pct_gt2": 78.904,
+        "pct_gt8": 68.16
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-frosted-light-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 8.3435,
+        "max_diff": 234,
+        "pct_gt2": 78.152,
+        "pct_gt8": 42.2
+      }
+    },
+    {
+      "name": "surface-liquid-vs-frosted-light-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 15.2325,
+        "max_diff": 234,
+        "pct_gt2": 80.859,
+        "pct_gt8": 68.496
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-liquid-dark-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 12.4899,
+        "max_diff": 229,
+        "pct_gt2": 75.982,
+        "pct_gt8": 58.083
+      }
+    },
+    {
+      "name": "surface-hybrid-vs-frosted-dark-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 6.5872,
+        "max_diff": 229,
+        "pct_gt2": 74.019,
+        "pct_gt8": 33.204
+      }
+    },
+    {
+      "name": "surface-liquid-vs-frosted-dark-390x844",
+      "pass": true,
+      "detail": "(阈值 mean>=0.15, gt8%>=1.0)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 10.6526,
+        "max_diff": 229,
+        "pct_gt2": 70.665,
+        "pct_gt8": 50.944
+      }
+    },
+    {
+      "name": "press-press-down-1-vs-hover",
+      "pass": true,
+      "detail": "(早期过程帧；阈值 max>=10 且 gt2%>=1.0)",
+      "stats": {
+        "pixels": 29760,
+        "crop": [
+          108,
+          245,
+          356,
+          365
+        ],
+        "mean_abs": 0.4427,
+        "max_diff": 54,
+        "pct_gt2": 6.314,
+        "pct_gt8": 1.223
+      }
+    },
+    {
+      "name": "press-press-down-2-vs-hover",
+      "pass": true,
+      "detail": "(裁切按钮区域；阈值 mean>=0.5, gt8%>=3.0)",
+      "stats": {
+        "pixels": 29760,
+        "crop": [
+          108,
+          245,
+          356,
+          365
+        ],
+        "mean_abs": 0.7238,
+        "max_diff": 58,
+        "pct_gt2": 7.611,
+        "pct_gt8": 3.81
+      }
+    },
+    {
+      "name": "press-press-release-1-vs-hover",
+      "pass": true,
+      "detail": "(松开后仍在回弹；阈值 mean>=0.3, gt8%>=1.0)",
+      "stats": {
+        "pixels": 29760,
+        "crop": [
+          108,
+          245,
+          356,
+          365
+        ],
+        "mean_abs": 0.7233,
+        "max_diff": 58,
+        "pct_gt2": 7.601,
+        "pct_gt8": 3.81
+      }
+    },
+    {
+      "name": "press-press-release-2-settled-back",
+      "pass": true,
+      "detail": "(松开后 ≥385ms 应基本回弹到悬停态；阈值 mean<=2.0 且 gt8%<=0.5)",
+      "stats": {
+        "pixels": 29760,
+        "crop": [
+          108,
+          245,
+          356,
+          365
+        ],
+        "mean_abs": 0.0516,
+        "max_diff": 9,
+        "pct_gt2": 0.538,
+        "pct_gt8": 0.007
+      }
+    },
+    {
+      "name": "baseline-light-hybrid-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-dark-hybrid-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-light-liquid-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-dark-liquid-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-light-frosted-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-dark-frosted-1280x900.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 1152000,
+        "crop": [
+          0,
+          0,
+          1280,
+          900
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-light-hybrid-390x844.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    },
+    {
+      "name": "baseline-dark-hybrid-390x844.png",
+      "pass": true,
+      "detail": "(阈值 mean<=1.0, gt8%<=0.5)",
+      "stats": {
+        "pixels": 329160,
+        "crop": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "mean_abs": 0.0,
+        "max_diff": 0,
+        "pct_gt2": 0.0,
+        "pct_gt8": 0.0
+      }
+    }
+  ],
+  "failed": 0,
+  "ok": true
+}

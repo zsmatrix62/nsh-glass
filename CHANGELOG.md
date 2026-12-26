@@ -4,7 +4,7 @@
 
 ## [0.1.0] - 2026-12-26
 
-首个独立第三方 TSX nshm 组件库版本（阶段 2 实现 + 阶段 3a 文档/技能/工程化验证管线 + 阶段 3d 修复阶段 3 评审阻塞项）。
+首个独立第三方 TSX nshm 组件库版本（阶段 2 实现 + 阶段 3a 文档/技能/工程化验证管线 + 阶段 3d 修复阶段 3 评审阻塞项 + 阶段 3g 修复视觉复测阻塞项）。
 
 ### Added
 
@@ -24,7 +24,7 @@
 - 工程化脚本（仓库根运行、失败非零退出、结果写入 `docs/verification/`）：
   - `scripts/build-preview.sh`（web 打包 + favicon 注入 + 产物非空校验）
   - `scripts/deploy-preview.sh`（默认 dry-run，`--confirm` 才 rsync 到 `/home/kyle/prototypes/nsh-glass/` 并 `curl -sI` 校验）
-  - `scripts/verify-cdp.mjs`（无头 Chrome/CDP 真帧截图、错误/404、溢出；真实点击 Switch 旋钮/中心/标签/左右轨道 + Space/Enter、Tooltip/HoverCard 悬停、Toast/页脚不被底栏遮挡、Sheet/AlertDialog 玻璃材质、键盘焦点环、无 WebGL 降级、按住过程帧）
+  - `scripts/verify-cdp.mjs`（无头 Chrome/CDP 真帧截图、错误/404、溢出；真实点击 Switch 旋钮/中心/标签/左右轨道 + Space/Enter、Tooltip/HoverCard 悬停、Toast/页脚不被底栏遮挡、Sheet/AlertDialog 玻璃材质、键盘焦点环、无 WebGL 降级、按住过程帧；阶段 3g 新增底图栏收起/展开、GButton 浅→深→浅主题响应、页脚 38 组合实际像素对比、全页 20 组合可见文字实际渲染对比、焦点扫描与命中区审计）
   - `scripts/verify-pixels.py`（纯 Python PNG 解码：确定性、亮暗差异、三表面差异、按压过程帧、基线回归；基线可通过 `--update-baseline` 显式更新）
   - `scripts/verify-contrast.py`（WCAG 2.1；138 对 token + 按 `GLASS` 公式在亮/暗底图极值上合成三表面与按钮，阈值保持 4.5/3.0）
   - `scripts/verify-perf.mjs`（产物体积、`nsh test preview --trace` 操作数、CDP 加载与粗略 rAF，带软件渲染限制声明）
@@ -35,9 +35,10 @@
 - 从「单应用预览」重构为「仓库根是库、`preview/` 是示例应用」：预览通过 `nsh add --path ..` 依赖根库（`preview/nsh.json` 与 `preview/nsh.lock` 提交）。
 - `preview/nsh.json` 设置 `"appearance": "system"`，支持运行时 `setColorScheme` 切换并与 `colorScheme()` 同步。
 - **Token 契约（0.1.0 未发布前调整，已在文档与 CHANGELOG 记录）**：61 token → 58 token（core 22 + example 36）；删除 3 个死 token：`glass-danger-hair`、`glass-fill-disabled-strong`、`glass-fill-stronger`；`GLASS_REQUIRED_TOKENS` 语义收窄为 `GLASS_CORE_TOKENS` 别名。token 改名/删除/语义变更属破坏性变更，后续按版本化规则处理。
-- 对比度 token 取值调整（保持成对）：
-  - light：`glass-text` `#0e141f`、`glass-text-sub` alpha 0.88、`glass-text-faint` alpha 0.82、`glass-accent` `#0a2868`、`glass-danger` `#6b081a`、`glass-switch-on` `#1d5fd6`、`glass-switch-off` `rgba(20,26,36,0.62)`、`glass-switch-off-hair` `rgba(20,26,36,0.55)`、`glass-knob` 保持白、`glass-tint-*` 提高保底并配合 shader 亮度下限、`glass-fallback-bg` `rgba(246,249,255,0.78)`（由 0.88 降低透明度避免近白卡）；
-  - dark：`glass-text-sub` alpha 0.88、`glass-text-faint` alpha 0.90、`glass-danger` `#ffc3cc`、`glass-switch-off` `rgba(176,192,224,0.46)`、`glass-switch-off-hair` `rgba(196,208,232,0.52)`；`glass-tint-*` 暗色保持冷黑压底。
+- 对比度 token 取值调整（保持成对；阶段 3g 再次按渲染实测收紧/提亮，以下为当前值）：
+  - light：`glass-text` `#0b111c`、`glass-text-sub` `#0c1420`（不透明）、`glass-text-faint` `#0e1624`（不透明）、`glass-accent` `#041235`、`glass-danger` `#38030d`、`glass-button-text` `#08101a`、`glass-button-text-ghost` `#0b111c`、`glass-focus-ring` `#0b111c`；`glass-switch-on` `#1d5fd6`、`glass-switch-off` `rgba(20,26,36,0.62)`、`glass-switch-off-hair` `rgba(20,26,36,0.55)`、`glass-knob` 白、`glass-tint-*` 配合 shader 亮度下限、`glass-fallback-bg` `rgba(246,249,255,0.78)`；
+  - dark：`glass-text` `#f3f7ff`、`glass-text-sub` `#edf3ff`（不透明）、`glass-text-faint` `#e6efff`（不透明）、`glass-danger` `#ffd6dc`、`glass-danger-tint` `rgba(255,86,105,0.12)`、`glass-button-text` `#ffffff`、`glass-button-text-ghost` `#edf3ff`、`glass-focus-ring` `#ffffff`；`glass-switch-off` `rgba(176,192,224,0.46)`、`glass-switch-off-hair` `rgba(196,208,232,0.52)`；`glass-tint-*` 暗色保持冷黑压底。
+- 阶段 3g shader 对比度：亮色表面亮度下限提高为 `mix(0.44, 0.43, liquid) + 0.04 * frosted`（hybrid 0.44 / liquid 0.43 / frosted 0.48）；暗色在边缘光学之后对 `depth > 8` 的内容区再次施加 `ceilL = 0.10`（保留最外 8px 的亮核与色散棱线，避免卡片内边距/面板里的白字落到亮灰上）。`scripts/verify-contrast.py` 修正 `shader_surface_bg()` 中 tint 未按 0–255→0–1 归一化的估算 bug，并同步新的 floor。
 - `GlassButton` 宽度由固定 176/148 改为 `minWidth 176/148` + 内边距自适应，长标签不裁切；`half`/半径/指针中心由 `onLayout` 实测尺寸驱动；`testID` 只保留在最外层节点；`disabledStyle` 降透明度并抑制 hover/press 动效。
 - `GlassTabs.value` / `GlassSwitch.on` 改为**完全受控**（props 唯一状态源；外部重置同步镜片/旋钮与无障碍态；`onChange` 只上报；父级不回写时视觉不虚假变化）；`GlassTabs` / `GlassSwitch` 新增 `disabled?: boolean`，`GlassButtonGroupItem` 新增 `disabled?: boolean`。
 - `GlassSwitch` 命中修复：旋钮/镜片/轨道/标签层 `pointerEvents: "none"`，整行由 `role=switch` 容器承接点击；`hitSlop={8}` + 上下 padding/margin 使可点高度 ≥44pt（视觉尺寸/位置/布局不变）；保留 Space/Enter 键盘切换；140ms timer 用 `cleanup` 清理，`reduceMotion` 时清除挂起 timer。
@@ -53,7 +54,7 @@
 - 修复预览 Toast 被底部「底图」栏遮挡、页脚被底栏遮挡。
 - 修复 Tooltip 不触发、HoverCard 仅点击可开（受控 hover + openDelay/closeDelay，保留点击/键盘）。
 - 修复无 shader 降级亮→暗后卡片背景停留旧主题（白底白字）：`GlassSurface` 与 `GlassButton` 降级样式响应式读取 token。
-- 修复对比度不达标：亮色三表面在暗底图上正文/次级/弱化/强调/危险色 ≥4.5；暗色 FAINT/SUB 提升到 ≥4.5；亮/暗 `glass-switch-off`/`glass-knob` ≥3.0；primary/ghost 按钮在 hybrid/liquid/frosted × 亮/暗底图上文字 ≥4.5；`verify-contrast.py` 138/138 通过（阈值未放宽）。
+- 修复对比度不达标（阶段 3d）：亮色三表面在暗底图上正文/次级/弱化/强调/危险色 ≥4.5；暗色 FAINT/SUB 提升到 ≥4.5；亮/暗 `glass-switch-off`/`glass-knob` ≥3.0；primary/ghost 按钮在 hybrid/liquid/frosted × 亮/暗底图上文字 ≥4.5。阶段 3g 纠正声明口径：`verify-contrast.py` 修正 tint 归一化估算 bug 后 token/公式级 **138/138** 通过；真实渲染对比改由 `verify-cdp.mjs` 截图像素采样验证——页脚 38 组合最低 **17.14**、全页 20 组合非禁用可见文字最低 **4.61**（亮/暗 × 三表面 × 极光/森林/雪峰 + 移动抽检）、GButton 7 个按钮亮→暗→亮最低 **4.5+**；阈值仍为 4.5/3.0 未放宽。
 - 修复 Sheet/AlertDialog 平涂 92% 不透明纯色：改用共享玻璃 popup（含 tint/环境色棱线/可读文本），亮/暗截图与 shader canvas 检查通过。
 - 修复 `GlassTabs`/`GlassSwitch` 非受控（挂载时读 props 内部镜像 signal）导致外部重置无效；改为 props 唯一状态源并由 effect 驱动动画。
 - 修复键盘焦点环被 `overflow: hidden` 裁剪或缺失：GlassButton 外层不裁剪 + 全控件/预览常用控件统一 `glassFocusRing()`；Tab 遍历截图验证亮/暗可见。
@@ -65,8 +66,21 @@
 - 修复库内 3 个死 token 与缺失诊断：拆分 core/example，删除死 token，`read()` 缺 token warn 一次 + 安全回退，导出 `assertGlassTokens()`。
 - 修复第三方接入文档缺口：相对路径依赖、宿主 `theme.json` 合并、`appearance: "system"`、公共 API 范围、`reduceMotion` 来源、`glassMode` vs `GlassVariant`、主题子路径导入、缺 token 三种失败模式。
 
+### 阶段 3g（RS-86）修复与回归
+
+- **P0-1 GButton 主题冻结**：`preview/App.tsx` 的 `GButton` 不再在组件体缓存 `bg`/`fg`，背景/文字/圆角分支全部在 JSX 内响应式读取 token；`preview/App.test.tsx` 增加亮→暗→亮三态背景/字色断言，`verify-cdp.mjs` 增加 7 个按钮的实际渲染对比与颜色响应断言。
+- **P0-2 页脚对比**：页脚改为 `GlassSurface variant="popup"` + `glassPopup()` 半透明底板 + `TXT()` 文字（不再用 `FAINT()` 直接叠壁纸）；`verify-cdp.mjs` 对亮/暗 × 三表面 × 极光/森林/雪峰 × 桌面/移动共 38 组合做隐藏文字后的截图像素实际对比，最低 17.14（≥4.5）。
+- **P1-1 底图栏收起**：`BackdropBar` 改为 JSX 内 `<If when={barOpen()} else={…}>` 响应式分支；`verify-cdp.mjs` 验证桌面/移动 × 亮/暗点击「收起底图栏」变 123×36 小胶囊、9 个缩略图消失、`aria-expanded` 同步，再点可展开恢复 9 个缩略图；`App.test.tsx` 增加收起/展开回归断言。
+- **P1-2 残余对比**：Avatar 首字母改用自定义 fallback（`AvatarInitials`，`TXT()` 颜色，修复暗色黑字 2.1–2.5）；暗色 Tabs 选中片、Toolbar/ToggleGroup/收藏按下态改用 `ACCENT()`/`ACCENT_INK()`；Tree 选中底色改用 `glassFill()` token；轮播示例改用深色底（保留浅色文字 ≥4.5）；`verify-cdp.mjs` 新增全页可见文字实际渲染采样（20 组合）并处理 overflow 裁剪的屏外文字；`verify-contrast.py` 修复估算 bug；CHANGELOG/验证文档按“token/公式级 + 实际渲染采样”双口径如实声明。
+- **P1-3 焦点环**：Carousel 分页点/上一张/下一张、Carousel 根节点、Tree 根节点补 `focusVisibleStyle`；`verify-cdp.mjs` 全页 Tab 扫描亮/暗各 82 个交互停靠（含「第 1 张」「下一张」「示例工程文件」）全部 ≥2px 可见焦点环；Chrome 自动纳入 Tab 序的 Carousel 内部横向滚动容器作为被动滚动区（非交互控件）记入 `ignoredPassiveScroll=1`。
+- **P1-4 命中区**：通过 44pt 外层/内层视觉保持与 `hitSlop`/`minHeight` 补齐关键项：Carousel 分页/翻页（视觉圆点仍 7px、按钮视觉圆仍 28px）、Calendar 日期/翻月 44×44（容器宽 320）、Pagination 44、Form Input/NumberInput/TimeField/DatePicker/Select/OtpInput 40–46 高与 44 宽按钮、Accordion 行 44、Toggle B/I 28×26 + hitSlop 9 → 46×44、系统 Switch 行 24 + hitSlop 10 → 44、Checkbox/Radio/Link/Menu/Select 选项等；`verify-cdp.mjs` DOM 审计 121 个非禁用交互节点中 120 个 ≥44×44，唯一上游例外为 `nsh/base` `ResizablePanelGroup` 分隔条「调整侧栏宽度」（`handleStyle` 仅 6pt、无 `hitSlop`，DOM 9×58 + 水平负 slop 有效 29×58），列入下方 Known limitations。
+- **验证记录**：`docs/verification/cdp-20261226T173432Z`（线上 130/130 PASS、36 张截图、0 错误）、`pixels-20261226T174259Z`/`pixels-20261226T174333Z`（连续两次 32/32 PASS，基线由 `cdp-20261226T173432Z` 显式更新）、`contrast-20261226T173418Z`（138/138）、`tokens-20261226T173417Z`、`perf-20261226T174417Z`。
+
 ### Known limitations（延后到 0.2，不在 0.1.0 本轮做）
 
+- **nsh/base 上游命中例外**：`preview/App.tsx` 的 `ResizablePanelGroup` 分隔条「调整侧栏宽度」由 `nsh/base` 渲染，当前只暴露 `handleStyle`、无 `hitSlop`；`.nsh` 预览审计有效宽 29pt（DOM 9×58 + 水平负 slop），低于 44pt。不改官方组件前提下列为 v0.1.0 唯一命中例外；其余 120/121 个非禁用交互节点有效尺寸 ≥44×44。
+- **Carousel 内部滚动容器自动焦点**：Chrome 会把横向滚动容器自动纳入 Tab 序；该容器不是应用交互控件，已从焦点扫描的“交互停靠”中排除（`ignoredPassiveScroll=1`）。Carousel 根节点、分页、上一张/下一张与 Tree 根节点均有 2px 焦点环。
+- **对比度验证边界**：`verify-contrast.py` 为 token/公式级（138 对）；运行期实际渲染采样覆盖静态页面各滚动分段（亮/暗 × 三表面 × 极光/森林/雪峰 + 移动抽检）、页脚 38 组合与 GButton 主题切换；hover/pressed 瞬态、动画中间帧与第三方宿主自定义底图不在逐帧采样范围内，需由宿主按同一 token/shader 机制自行复测。
 - 亮色 `liquid` 顶边高光偏亮的主观调优待 0.2 进行（当前已保证可读对比与通透感）。
 - 亮色 `GlassButton` 偏乳白胶囊的观感增强（当前已按对比度/玻璃感平衡 token 与亮度下限）。
 - 同屏 shader 层数/双阴影在低端 GPU 上的性能观察：本轮仅有无头 SwiftShader 与共享机数据，不能替代真机。

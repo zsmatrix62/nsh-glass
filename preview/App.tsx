@@ -91,6 +91,11 @@ const focusRing = (offset = 3) => ({
   outlineOffset: offset,
 });
 
+const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+function AvatarInitials(props: { name: string }) {
+  return <Text style={{ fontSize: 11, fontWeight: "600", color: TXT() }}>{initialsOf(props.name)}</Text>;
+}
+
 function HintChip(props: { label: string }) {
   return (
     <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
@@ -111,8 +116,6 @@ function GButton(props: {
   const px = props.size === "sm" ? 10 : props.size === "lg" ? 18 : 14;
   const fs = props.size === "sm" ? 12 : props.size === "lg" ? 14 : 13;
   const tone = props.tone ?? "secondary";
-  const bg = tone === "primary" ? ACCENT() : tone === "danger" ? glassDangerTint() : tone === "ghost" ? "transparent" : glassFillStrong();
-  const fg = tone === "primary" ? ACCENT_INK() : tone === "danger" ? glassDanger() : TXT();
   return (
     <Button
       disabled={props.disabled === true}
@@ -125,7 +128,7 @@ function GButton(props: {
         paddingHorizontal: props.round ? 0 : px,
         width: props.round ? h : undefined,
         borderRadius: props.round ? h / 2 : props.size === "lg" ? 14 : 10,
-        backgroundColor: bg,
+        backgroundColor: tone === "primary" ? ACCENT() : tone === "danger" ? glassDangerTint() : tone === "ghost" ? "transparent" : glassFillStrong(),
         borderWidth: tone === "secondary" ? 1 : 0,
         borderColor: HAIR(),
         alignItems: "center",
@@ -136,7 +139,7 @@ function GButton(props: {
       activeStyle={{ opacity: 0.75, transform: [{ scale: 0.97 }] }}
       disabledStyle={{ opacity: 0.38 }}
     >
-      <Text style={tx(fs, "600", fg)}>{props.label}</Text>
+      <Text style={tx(fs, "600", tone === "primary" ? ACCENT_INK() : tone === "danger" ? glassDanger() : TXT())}>{props.label}</Text>
     </Button>
   );
 }
@@ -206,7 +209,7 @@ function ActionsCard(props: { w: number }) {
             <Toggle
               pressed={marks().includes(k)}
               accessibilityLabel={k}
-              hitSlop={8}
+              hitSlop={9}
               focusVisibleStyle={{ ...focusRing(2), borderRadius: 9 }}
               onChange={({ pressed }) => (pressed ? marks.set([...marks().filter((m) => m !== k), k]) : marks.set(marks().filter((m) => m !== k)))}
               style={{
@@ -216,11 +219,11 @@ function ActionsCard(props: { w: number }) {
                 justifyContent: "center",
                 borderRadius: 9,
                 borderWidth: 1,
-                borderColor: marks().includes(k) ? glassHairActive() : HAIR(),
-                backgroundColor: marks().includes(k) ? glassFillActive() : FILL(),
+                borderColor: marks().includes(k) ? ACCENT() : HAIR(),
+                backgroundColor: marks().includes(k) ? ACCENT() : FILL(),
               }}
             >
-              <Text style={tx(12.5, "700", marks().includes(k) ? TXT() : SUB())}>{k === "bold" ? "B" : k === "italic" ? "I" : "U"}</Text>
+              <Text style={tx(12.5, "700", marks().includes(k) ? ACCENT_INK() : SUB())}>{k === "bold" ? "B" : k === "italic" ? "I" : "U"}</Text>
             </Toggle>
           ))}
         </ToggleGroup>
@@ -238,29 +241,29 @@ function ActionsCard(props: { w: number }) {
           <Toggle
             pressed={mark("bold").on}
             accessibilityLabel="加粗"
-            hitSlop={8}
+            hitSlop={9}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 7 }}
             onChange={({ pressed }) => mark("bold").toggle()}
-            style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("bold").on ? glassFillActive() : "transparent" }}
+            style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("bold").on ? ACCENT() : "transparent" }}
           >
-            <Text style={tx(12.5, "700", mark("bold").on ? TXT() : SUB())}>B</Text>
+            <Text style={tx(12.5, "700", mark("bold").on ? ACCENT_INK() : SUB())}>B</Text>
           </Toggle>
           <Toggle
             pressed={mark("italic").on}
             accessibilityLabel="斜体"
-            hitSlop={8}
+            hitSlop={9}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 7 }}
             onChange={({ pressed }) => mark("italic").toggle()}
-            style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("italic").on ? glassFillActive() : "transparent" }}
+            style={{ width: 28, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: mark("italic").on ? ACCENT() : "transparent" }}
           >
-            <Text style={tx(12.5, "600", mark("italic").on ? TXT() : SUB())}>I</Text>
+            <Text style={tx(12.5, "600", mark("italic").on ? ACCENT_INK() : SUB())}>I</Text>
           </Toggle>
         </Toolbar>
         <Text style={tx(11.5, "400", SUB())}>行内文本：<Text style={tx(11.5, "600", TXT())}>NSH Gallery</Text> 支持 Toggle 与状态样式</Text>
       </View>
 
       <Row>
-        <Link href="https://nsh.dev" hitSlop={6} focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
+        <Link href="https://nsh.dev" hitSlop={12} focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
           <Text style={tx(12, "600", ACCENT(), { textDecorationLine: "underline" })}>NSH 官方文档 ↗</Text>
         </Link>
         <Text style={tx(11, "400", FAINT())}>Link · 外部链接在新窗口打开</Text>
@@ -287,7 +290,7 @@ function ChoiceCard(props: { w: number }) {
             checked={wifi()}
             onChange={({ checked }) => wifi.set(checked)}
             accessibilityLabel="Wi-Fi"
-            hitSlop={8}
+            hitSlop={10}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: wifi() ? ACCENT() : glassTrackStrong(), justifyContent: "center" }}
@@ -299,7 +302,7 @@ function ChoiceCard(props: { w: number }) {
             checked={bt()}
             onChange={({ checked }) => bt.set(checked)}
             accessibilityLabel="蓝牙"
-            hitSlop={8}
+            hitSlop={10}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: bt() ? ACCENT() : glassTrackStrong(), justifyContent: "center" }}
@@ -311,7 +314,7 @@ function ChoiceCard(props: { w: number }) {
             checked
             disabled
             accessibilityLabel="飞行模式（禁用）"
-            hitSlop={8}
+            hitSlop={10}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             trackStyle={{ width: 42, height: 24, borderRadius: 12, padding: 3, backgroundColor: glassFillActive(), justifyContent: "center" }}
@@ -329,7 +332,7 @@ function ChoiceCard(props: { w: number }) {
             checked={notify()}
             onChange={({ checked }) => notify.set(checked)}
             accessibilityLabel="通知"
-            hitSlop={6}
+            hitSlop={12}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: notify() ? ACCENT() : glassHairStronger(), backgroundColor: notify() ? ACCENT() : "transparent" }}
@@ -341,7 +344,7 @@ function ChoiceCard(props: { w: number }) {
             checked={auto()}
             onChange={({ checked }) => auto.set(checked)}
             accessibilityLabel="自动更新"
-            hitSlop={6}
+            hitSlop={12}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: auto() ? ACCENT() : glassHairStronger(), backgroundColor: auto() ? ACCENT() : "transparent" }}
@@ -353,7 +356,7 @@ function ChoiceCard(props: { w: number }) {
             checked
             disabled
             accessibilityLabel="禁用选项"
-            hitSlop={6}
+            hitSlop={12}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 6 }}
             style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             indicatorStyle={{ width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 6, borderWidth: 1.5, borderColor: glassHairStrong(), backgroundColor: glassFillDisabled() }}
@@ -372,7 +375,7 @@ function ChoiceCard(props: { w: number }) {
             { id: "pro", label: "专业版 · ¥68/月" },
             { id: "team", label: "团队版 · 按席位" },
           ].map((o) => (
-            <Radio checked={plan() === o.id} onChange={() => plan.set(o.id)} accessibilityLabel={o.label} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Radio checked={plan() === o.id} onChange={() => plan.set(o.id)} accessibilityLabel={o.label} hitSlop={8} focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }} style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 }}>
               <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: plan() === o.id ? ACCENT() : glassHairStronger(), alignItems: "center", justifyContent: "center" }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: plan() === o.id ? ACCENT() : "transparent" }} />
               </View>
@@ -389,11 +392,11 @@ function ChoiceCard(props: { w: number }) {
             pressed={fav()}
             onChange={({ pressed }) => fav.set(pressed)}
             accessibilityLabel="收藏"
-            hitSlop={8}
+            hitSlop={9}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }}
-            style={{ height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: fav() ? glassHairActive() : HAIR(), backgroundColor: fav() ? glassFillActive() : FILL() }}
+            style={{ height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, borderWidth: 1, borderColor: fav() ? ACCENT() : HAIR(), backgroundColor: fav() ? ACCENT() : FILL() }}
           >
-            <Text style={tx(12, "600", fav() ? TXT() : SUB())}>{fav() ? "★ 已收藏" : "☆ 收藏"}</Text>
+            <Text style={tx(12, "600", fav() ? ACCENT_INK() : SUB())}>{fav() ? "★ 已收藏" : "☆ 收藏"}</Text>
           </Toggle>
           <View style={{ flex: 1, minWidth: 180, flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Slider
@@ -403,10 +406,14 @@ function ChoiceCard(props: { w: number }) {
               max={100}
               step={1}
               accessibilityLabel="强度"
-              style={{ flex: 1, height: 24, flexDirection: "row", alignItems: "center" }}
+              style={{ flex: 1, height: 44, flexDirection: "row", alignItems: "center" }}
               trackStyle={{ height: 6, flex: 1, borderRadius: 3, backgroundColor: glassTrackStrong() }}
               rangeStyle={{ height: 6, borderRadius: 3, backgroundColor: ACCENT() }}
-              thumbStyle={{ width: 18, height: 18, borderRadius: 9, backgroundColor: glassKnob(), boxShadow: "0 1px 4px " + glassShadowButton() }}
+              thumbClass="focus-visible:outline-2"
+              thumbStyle={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" }}
+              renderThumb={() => (
+                <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: glassKnob(), boxShadow: "0 1px 4px " + glassShadowButton() }} />
+              )}
             />
             <Text style={tx(11.5, "600", TXT(), { minWidth: 34, textAlign: "right", fontVariant: ["tabular-nums"] })}>{strength()}%</Text>
           </View>
@@ -428,13 +435,13 @@ function ChoiceCard(props: { w: number }) {
           accessibilityLabel="水果"
           offset={4}
           trigger={
-            <View style={{ height: 34, width: 190, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}>
+            <View focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }} style={{ height: 44, width: 190, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}>
               <Text style={tx(12.5, "500", fruit() ? TXT() : SUB())}>{fruit() ? FRUITS.find((f) => f.value === fruit())?.title : "选择一种水果…"}</Text>
               <Text style={tx(10, "400", SUB())}>▾</Text>
             </View>
           }
           popupStyle={{ padding: 4, borderRadius: 14, backgroundColor: glassPopupSoft(), borderWidth: 1, borderColor: HAIR() }}
-          itemStyle={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9, fontSize: 12.5, color: TXT() }}
+          itemStyle={{ paddingHorizontal: 10, paddingVertical: 13, lineHeight: 18, borderRadius: 9, fontSize: 12.5, color: TXT() }}
         />
       </View>
     </Card>
@@ -466,7 +473,8 @@ function InputCard(props: { w: number }) {
           onChange={({ value }) => name.set(value)}
           placeholder="输入你的名字…"
           accessibilityLabel="名字"
-          style={{ height: 38, paddingHorizontal: 12, fontSize: 13, color: TXT(), borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}
+          focusWithinStyle={{ ...focusRing(2), borderRadius: 10 }}
+          style={{ height: 46, paddingHorizontal: 12, fontSize: 13, color: TXT(), borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}
         />
         <Text style={tx(11, "400", SUB())}>{name() ? "你好，" + name() + "！输入会实时同步到列表筛选。" : "受控输入：试试输入中文或全大写英文。"}</Text>
       </View>
@@ -480,10 +488,11 @@ function InputCard(props: { w: number }) {
             min={1}
             max={10}
             accessibilityLabel="票数"
-            style={{ height: 36, width: 150, flexDirection: "row", overflow: "hidden", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}
+            focusWithinStyle={{ ...focusRing(2), borderRadius: 10 }}
+            style={{ height: 46, width: 190, flexDirection: "row", overflow: "hidden", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}
             inputStyle={{ flex: 1, textAlign: "center", color: TXT(), fontSize: 13 }}
-            decrementButtonStyle={{ width: 32, alignItems: "center", justifyContent: "center" }}
-            incrementButtonStyle={{ width: 32, alignItems: "center", justifyContent: "center" }}
+            decrementButtonStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            incrementButtonStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             decrementButton={<Text style={tx(16, "500", TXT())}>−</Text>}
             incrementButton={<Text style={tx(16, "500", TXT())}>＋</Text>}
           />
@@ -500,9 +509,10 @@ function InputCard(props: { w: number }) {
           onChange={({ value }) => code.set(value)}
           onComplete={({ value }) => code.set(value)}
           accessibilityLabel="验证码"
-          style={{ flexDirection: "row", gap: 10 }}
+          focusWithinStyle={{ ...focusRing(2), borderRadius: 10 }}
+          style={{ flexDirection: "row", gap: 10, borderRadius: 10 }}
           groupStyle={{ flexDirection: "row", gap: 5 }}
-          cellStyle={{ width: 32, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 9, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL(), color: TXT(), fontSize: 15 }}
+          cellStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 9, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL(), color: TXT(), fontSize: 15 }}
           caretStyle={{ width: 2, height: 20, backgroundColor: ACCENT() }}
         />
         <Text style={tx(11, "400", SUB())}>{code().length > 0 ? "已输入 " + code().length + " / 6 位" : "验证码用于展示焦点与填充态"}</Text>
@@ -516,7 +526,8 @@ function InputCard(props: { w: number }) {
             onChange={({ value }) => at.set(value)}
             hourCycle="h23"
             accessibilityLabel="提醒时间"
-            style={{ height: 36, width: 108, flexDirection: "row", alignItems: "center", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), paddingHorizontal: 8, backgroundColor: FILL() }}
+            focusWithinStyle={{ ...focusRing(2), borderRadius: 10 }}
+            style={{ height: 46, width: 120, flexDirection: "row", alignItems: "center", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), paddingHorizontal: 8, backgroundColor: FILL() }}
             segmentStyle={{ fontSize: 13, paddingHorizontal: 2, color: TXT(), fontVariant: ["tabular-nums"] }}
             separatorStyle={{ fontSize: 13, color: SUB() }}
           />
@@ -531,17 +542,17 @@ function InputCard(props: { w: number }) {
             accessibilityLabel="截止时间"
             offset={4}
             trigger={
-              <View style={{ height: 36, width: 215, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}>
+              <View focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }} style={{ height: 44, width: 215, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 10, borderWidth: 1, borderColor: HAIR(), backgroundColor: FILL() }}>
                 <Text style={tx(12.5, "500", due() ? TXT() : SUB())}>{typeof due() === "string" ? (due() as string).replace("T", " ") : "选择日期与时间…"}</Text>
                 <Text style={tx(10, "400", SUB())}>▾</Text>
               </View>
             }
             popupStyle={{ padding: 10, borderRadius: 16, backgroundColor: glassPopup(), borderWidth: 1, borderColor: HAIR() }}
             contentStyle={{ flexDirection: "row", gap: 12 }}
-            presetStyle={{ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, fontSize: 12, color: TXT() }}
+            presetStyle={{ paddingHorizontal: 8, paddingVertical: 13, lineHeight: 18, borderRadius: 8, fontSize: 12, color: TXT() }}
             headerStyle={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
             rowStyle={{ flexDirection: "row", justifyContent: "space-between" }}
-            itemStyle={{ height: 28, minWidth: 28, textAlign: "center", fontSize: 12, color: TXT() }}
+            itemStyle={{ height: 44, minWidth: 44, textAlign: "center", fontSize: 12, color: TXT() }}
           />
         </Row>
       </View>
@@ -567,7 +578,7 @@ function NavCard(props: { w: number }) {
         <Tabs
           focusVisibleStyle={{ ...focusRing(2), borderRadius: 12 }}
           style={{ flexDirection: "row", alignSelf: "flex-start", gap: 2, padding: 3, borderRadius: 12, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}
-          indicatorStyle={{ top: 3, bottom: 3, borderRadius: 9, backgroundColor: glassTrackStrong(), borderWidth: 1, borderColor: glassHairSelected() }}
+          indicatorStyle={{ top: 3, bottom: 3, borderRadius: 9, backgroundColor: glassFillSoft(), borderWidth: 1, borderColor: glassHairSelected() }}
         >
           {tab("overview", "概览")}
           {tab("activity", "动态")}
@@ -596,7 +607,7 @@ function NavCard(props: { w: number }) {
           ].map((item) => (
             <AccordionItem value={item.id} style={{ borderBottomWidth: 1, borderBottomColor: glassFillStrong() }}>
               <AccordionHeader>
-                <AccordionTrigger style={{ paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <AccordionTrigger focusVisibleStyle={{ ...focusRing(2), borderRadius: 10 }} style={{ paddingVertical: 10, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <Text style={tx(12.5, "600", TXT())}>{item.q}</Text>
                   <Text style={tx(12, "500", SUB())}>{open().includes(item.id) ? "▴" : "▾"}</Text>
                 </AccordionTrigger>
@@ -624,7 +635,7 @@ function NavCard(props: { w: number }) {
             onPress={() => more.set(!more())}
             hitSlop={8}
             focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
-            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 6 }}
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 6, minHeight: 44 }}
           >
             <Text style={tx(12.5, "600", TXT())}>存储空间</Text>
             <Text style={tx(12, "500", SUB())}>{more() ? "收起 ▴" : "展开 ▾"}</Text>
@@ -634,12 +645,12 @@ function NavCard(props: { w: number }) {
 
       <View style={{ gap: 6 }}>
         <Text style={tx(11, "500", FAINT())}>Pagination</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <Pagination
             page={page()}
             totalPages={24}
             accessibilityLabel="搜索结果分页"
-            itemClass="min-w-[30px] h-[30px] px-2 items-center justify-center rounded-lg hover:bg-white/10 selected:bg-white/20 disabled:opacity-35"
+            itemClass="min-w-[44px] h-[44px] px-1 items-center justify-center rounded-lg hover:bg-white/10 focus-visible:outline-2 selected:bg-white/10 disabled:opacity-35"
             itemStyle={{ fontSize: 12, color: TXT() }}
             onChange={({ page: next }) => page.set(next)}
           />
@@ -792,7 +803,7 @@ function OverlayCard(props: { w: number }) {
             <View onMouseEnter={keepHover} onMouseLeave={() => hideHoverSoon()} style={{ borderRadius: 16 }}>
               <GlassSurface variant="popup" radius={16} style={{ width: 250, padding: 14, gap: 5 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <Avatar name="Ada Lovelace" style={{ width: 30, height: 30 }} imageStyle={{ borderRadius: 15 }} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
+                  <Avatar name="Ada Lovelace" style={{ width: 30, height: 30 }} imageStyle={{ borderRadius: 15 }} fallback={<AvatarInitials name="Ada Lovelace" />} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
                   <View>
                     <Text style={tx(12.5, "700", TXT())}>Ada Lovelace</Text>
                     <Text style={tx(10.5, "400", SUB())}>计算科学先驱</Text>
@@ -839,14 +850,14 @@ function OverlayCard(props: { w: number }) {
             popupStyle={{ padding: 0, backgroundColor: "transparent" }}
           >
             <GlassSurface variant="popup" radius={16} style={{ width: 200, padding: 5, gap: 2 }}>
-              <MenuItem onSelect={() => menuAnswer.set("菜单：新建文件")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem onSelect={() => menuAnswer.set("菜单：新建文件")} style={{ paddingHorizontal: 10, paddingVertical: 12, minHeight: 44, justifyContent: "center", borderRadius: 9 }}>
                 <Text style={tx(12, "500", TXT())}>新建文件</Text>
               </MenuItem>
-              <MenuItem onSelect={() => menuAnswer.set("菜单：重命名")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem onSelect={() => menuAnswer.set("菜单：重命名")} style={{ paddingHorizontal: 10, paddingVertical: 12, minHeight: 44, justifyContent: "center", borderRadius: 9 }}>
                 <Text style={tx(12, "500", TXT())}>重命名…</Text>
               </MenuItem>
               <MenuSeparator style={{ height: 1, backgroundColor: HAIR(), marginVertical: 3 }} />
-              <MenuItem destructive onSelect={() => menuAnswer.set("菜单：删除")} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 }}>
+              <MenuItem destructive onSelect={() => menuAnswer.set("菜单：删除")} style={{ paddingHorizontal: 10, paddingVertical: 12, minHeight: 44, justifyContent: "center", borderRadius: 9 }}>
                 <Text style={tx(12, "500", glassDanger())}>删除</Text>
               </MenuItem>
             </GlassSurface>
@@ -959,19 +970,19 @@ function DisplayCard(props: { w: number }) {
   const progress = signal(64);
   const slide = signal(0);
   const SLIDES = [
-    { name: "Harbor 晨雾", color: "#2c5c8a" },
-    { name: "Dunes 流沙", color: "#a86a3a" },
-    { name: "Glacier 冰原", color: "#3a7a78" },
+    { name: "Harbor 晨雾", color: "#102a46" },
+    { name: "Dunes 流沙", color: "#4a2a12" },
+    { name: "Glacier 冰原", color: "#123b38" },
   ];
   return (
     <Card w={props.w} title="展示与数据" note="Avatar / AvatarGroup / Progress / Table / Carousel">
       <View style={{ gap: 6 }}>
         <Text style={tx(11, "500", FAINT())}>Avatar / AvatarGroup</Text>
         <Row>
-          <Avatar name="Ada Lovelace" style={{ width: 36, height: 36 }} imageStyle={{ borderRadius: 18 }} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: glassFillFloat() }} />
-          <AvatarGroup limit={3} total={5} style={{ flexDirection: "row", alignItems: "center" }} overflowStyle={{ width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassHairPanel() }}>
+          <Avatar name="Ada Lovelace" style={{ width: 36, height: 36 }} imageStyle={{ borderRadius: 18 }} fallback={<AvatarInitials name="Ada Lovelace" />} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: glassFillFloat() }} />
+          <AvatarGroup limit={3} total={5} style={{ flexDirection: "row", alignItems: "center" }} overflow={<Text style={tx(11, "600", TXT())}>+2</Text>} overflowStyle={{ width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassHairPanel() }}>
             {["Alan Turing", "Grace Hopper", "Linus Torvalds", "Margaret Hamilton", "Ken Thompson"].map((name) => (
-              <Avatar name={name} style={{ width: 30, height: 30, marginLeft: -6 }} imageStyle={{ borderRadius: 15 }} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
+              <Avatar name={name} style={{ width: 30, height: 30, marginLeft: -6 }} imageStyle={{ borderRadius: 15 }} fallback={<AvatarInitials name={name} />} fallbackStyle={{ alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: glassFillFloat() }} />
             ))}
           </AvatarGroup>
           <Text style={tx(11.5, "400", SUB())}>头像组共 5 人，展示前 3 个</Text>
@@ -1023,27 +1034,35 @@ function DisplayCard(props: { w: number }) {
 
       <View style={{ gap: 6 }}>
         <Text style={tx(11, "500", FAINT())}>Carousel</Text>
-        <Carousel index={slide()} onChange={({ index: next }) => slide.set(next)} accessibilityLabel="精选图片" style={{ gap: 8 }}>
-          <CarouselContent style={{ height: 84, width: "100%", gap: 8 }}>
-            {SLIDES.map((s, i) => (
-              <CarouselItem accessibilityLabel={s.name + "，" + (i + 1) + " / " + SLIDES.length} style={{ width: "100%", height: 84, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: s.color }}>
-                <Text style={tx(13, "600", glassTextInverse())}>{s.name}</Text>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <Row>
-            <CarouselPrevious accessibilityLabel="上一张" style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
-              <Text style={tx(14, "600", TXT())}>‹</Text>
-            </CarouselPrevious>
-            <CarouselPagination style={{ flexDirection: "row", gap: 5, flex: 1, justifyContent: "center" }}>
+        <Carousel index={slide()} onChange={({ index: next }) => slide.set(next)} accessibilityLabel="精选图片" focusVisibleStyle={{ ...focusRing(2), borderRadius: 16 }} focusWithinStyle={{ ...focusRing(2), borderRadius: 16 }} style={{ gap: 8 }}>
+            <CarouselContent focusable={false} style={{ height: 84, width: "100%", gap: 8 }}>
               {SLIDES.map((s, i) => (
-                <CarouselPaginationItem index={i} accessibilityLabel={"第 " + (i + 1) + " 张"} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: slide() === i ? ACCENT() : glassHairStrong() }} />
+                <CarouselItem accessibilityLabel={s.name + "，" + (i + 1) + " / " + SLIDES.length} style={{ width: "100%", height: 84, borderRadius: 16, backgroundColor: s.color }}>
+                  <View style={{ width: "100%", height: 84, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: s.color }}>
+                    <Text style={tx(13, "600", glassTextInverse())}>{s.name}</Text>
+                  </View>
+                </CarouselItem>
               ))}
-            </CarouselPagination>
-            <CarouselNext accessibilityLabel="下一张" style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
-              <Text style={tx(14, "600", TXT())}>›</Text>
-            </CarouselNext>
-          </Row>
+            </CarouselContent>
+            <Row>
+              <CarouselPrevious accessibilityLabel="上一张" focusVisibleStyle={{ ...focusRing(2), borderRadius: 22 }} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" }}>
+                <View style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
+                  <Text style={tx(14, "600", TXT())}>‹</Text>
+                </View>
+              </CarouselPrevious>
+              <CarouselPagination style={{ flexDirection: "row", gap: 0, flex: 1, justifyContent: "center" }}>
+                {SLIDES.map((s, i) => (
+                  <CarouselPaginationItem index={i} accessibilityLabel={"第 " + (i + 1) + " 张"} focusVisibleStyle={{ ...focusRing(2), borderRadius: 22 }} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" }}>
+                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: slide() === i ? ACCENT() : glassHairStrong() }} />
+                  </CarouselPaginationItem>
+                ))}
+              </CarouselPagination>
+              <CarouselNext accessibilityLabel="下一张" focusVisibleStyle={{ ...focusRing(2), borderRadius: 22 }} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" }}>
+                <View style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: FILL(), borderWidth: 1, borderColor: HAIR() }}>
+                  <Text style={tx(14, "600", TXT())}>›</Text>
+                </View>
+              </CarouselNext>
+            </Row>
         </Carousel>
       </View>
     </Card>
@@ -1081,10 +1100,10 @@ function DataCard(props: { w: number }) {
           disabledMatcher={[0, 6]}
           previousAccessibilityLabel="上个月"
           nextAccessibilityLabel="下个月"
-          style={{ width: 280, gap: 6, padding: 10, borderRadius: 14, backgroundColor: glassFillSoft(), borderWidth: 1, borderColor: glassHairSoft() }}
-          headerStyle={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 }}
+          style={{ width: 320, gap: 6, padding: 6, borderRadius: 14, backgroundColor: glassFillSoft(), borderWidth: 1, borderColor: glassHairSoft() }}
+          headerStyle={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 2 }}
           rowStyle={{ flexDirection: "row", justifyContent: "space-between" }}
-          itemClass="h-8 min-w-8 items-center justify-center rounded-lg text-[12px] text-white/85 hover:bg-white/10 focus-visible:outline-2 selected:bg-white/20 selected:text-white disabled:opacity-25"
+          itemClass="h-11 min-w-11 items-center justify-center rounded-lg text-[12px] text-white/85 hover:bg-white/10 focus-visible:outline-2 selected:bg-white/10 selected:text-white disabled:opacity-25"
           renderItem={(item: CalendarEntry) => (
             <Text style={tx(item.today ? 12 : 12, item.today ? "700" : "400", TXT())}>
               {item.kind === "weekday"
@@ -1111,10 +1130,11 @@ function DataCard(props: { w: number }) {
           onExpandedChange={({ expanded: next }) => expanded.set(next)}
           onSelectedChange={({ selected: next }) => selected.set(next)}
           accessibilityLabel="示例工程文件"
+          focusVisibleStyle={{ ...focusRing(2), borderRadius: 14 }}
           style={{ width: 230, padding: 4, borderRadius: 14, backgroundColor: glassFillSoft(), borderWidth: 1, borderColor: glassHairSoft() }}
-          itemClass="h-7 rounded-md hover:bg-white/10 selected:bg-white/20 focus-visible:outline-2"
+          itemClass="h-11 rounded-md hover:bg-white/10 focus-visible:outline-2"
           renderItem={(entry) => (
-            <View style={{ height: 28, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 8 + entry.depth * 16 }}>
+            <View style={{ height: 44, width: "100%", flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 8 + entry.depth * 16, borderRadius: 8, backgroundColor: selected() === entry.id ? FILL() : "transparent" }}>
               <Text style={tx(10, "500", FAINT())}>{entry.folder ? (expanded().includes(entry.id) ? "▾" : "▸") : "·"}</Text>
               <Text style={tx(12, selected() === entry.id ? "600" : "400", selected() === entry.id ? TXT() : SUB())}>{entry.label}</Text>
             </View>
@@ -1351,67 +1371,70 @@ function Wallpaper() {
 function BackdropBar() {
   const barOpen = signal(true);
   const toggleLabel = () => (barOpen() ? "收起底图栏" : "展开底图栏");
-  if (!barOpen()) {
-    return (
+  return (
+    <If
+      when={barOpen()}
+      else={
+        <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
+          <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
+            <View
+              role="button"
+              accessibilityLabel="展开底图栏"
+              accessibilityState={{ expanded: false }}
+              focusable
+              hitSlop={12}
+              focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
+              onPress={() => barOpen.set(true)}
+              style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6, paddingVertical: 4 }}
+            >
+              <Text style={tx(11.5, "600", TXT())}>底图 · {bgNow().label}</Text>
+              <Text style={tx(11, "600", SUB())}>▴</Text>
+            </View>
+          </GlassSurface>
+        </Overlay>
+      }
+    >
       <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
-        <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
-          <View
-            role="button"
-            accessibilityLabel="展开底图栏"
-            focusable
-            hitSlop={8}
-            focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
-            onPress={() => barOpen.set(true)}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6, paddingVertical: 4 }}
-          >
-            <Text style={tx(11.5, "600", TXT())}>底图 · {bgNow().label}</Text>
-            <Text style={tx(11, "600", SUB())}>▴</Text>
+        <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 7, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6 }}>
+            <Text style={tx(11, "600", SUB(), { marginRight: 2 })}>底图</Text>
+            <Each of={BACKGROUNDS} key={(b) => b.key}>
+              {(b) => (
+                <View
+                  role="button"
+                  accessibilityLabel={"切换底图：" + b().label}
+                  accessibilityState={{ selected: backdrop() === b().key }}
+                  onPress={() => chooseBg(b().key)}
+                  hitSlop={8}
+                  focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
+                  style={{ width: 44, height: 28, borderRadius: 8, overflow: "hidden", borderWidth: backdrop() === b().key ? 2 : 1, borderColor: backdrop() === b().key ? ACCENT() : glassHairThumb(), backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" }}
+                  activeStyle={{ opacity: 0.7, transform: [{ scale: 0.94 }] }}
+                >
+                  {b().src ? (
+                    <Image src={b().src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  ) : (
+                    <View style={{ width: "100%", height: "100%", backgroundImage: "linear-gradient(135deg,#ff7a2f 0%,#1b6cff 48%,#b02a8f 78%,#1fd6a0 100%)" }} />
+                  )}
+                </View>
+              )}
+            </Each>
+            <Text style={tx(11.5, "600", TXT(), { marginLeft: 2 })}>{bgNow().label}</Text>
+            <View
+              role="button"
+              accessibilityLabel={toggleLabel()}
+              accessibilityState={{ expanded: true }}
+              focusable
+              hitSlop={12}
+              focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
+              onPress={() => barOpen.set(false)}
+              style={{ paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL() }}
+            >
+              <Text style={tx(11, "600", SUB())}>▾</Text>
+            </View>
           </View>
         </GlassSurface>
       </Overlay>
-    );
-  }
-  return (
-    <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
-      <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 7, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6 }}>
-          <Text style={tx(11, "600", SUB(), { marginRight: 2 })}>底图</Text>
-          <Each of={BACKGROUNDS} key={(b) => b.key}>
-            {(b) => (
-              <View
-                role="button"
-                accessibilityLabel={"切换底图：" + b().label}
-                accessibilityState={{ selected: backdrop() === b().key }}
-                onPress={() => chooseBg(b().key)}
-                hitSlop={8}
-                focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
-                style={{ width: 44, height: 28, borderRadius: 8, overflow: "hidden", borderWidth: backdrop() === b().key ? 2 : 1, borderColor: backdrop() === b().key ? ACCENT() : glassHairThumb(), backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" }}
-                activeStyle={{ opacity: 0.7, transform: [{ scale: 0.94 }] }}
-              >
-                {b().src ? (
-                  <Image src={b().src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                ) : (
-                  <View style={{ width: "100%", height: "100%", backgroundImage: "linear-gradient(135deg,#ff7a2f 0%,#1b6cff 48%,#b02a8f 78%,#1fd6a0 100%)" }} />
-                )}
-              </View>
-            )}
-          </Each>
-          <Text style={tx(11.5, "600", TXT(), { marginLeft: 2 })}>{bgNow().label}</Text>
-          <View
-            role="button"
-            accessibilityLabel={toggleLabel()}
-            accessibilityState={{ expanded: barOpen() }}
-            focusable
-            hitSlop={8}
-            focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
-            onPress={() => barOpen.set(false)}
-            style={{ paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL() }}
-          >
-            <Text style={tx(11, "600", SUB())}>▾</Text>
-          </View>
-        </View>
-      </GlassSurface>
-    </Overlay>
+    </If>
   );
 }
 
@@ -1439,9 +1462,13 @@ function App() {
             <DataCard w={cardW} />
             <CoverageCard w={cardW} />
           </View>
-          <Text testID="page-footer" style={tx(10.5, "400", FAINT(), { textAlign: "center", paddingHorizontal: 20, textShadow: "0 1px 10px " + glassTextShadowStrong() })}>
-            NSH 0.11 · 全部示例使用 nsh/base 官方组件 · 统一液态玻璃材质（自研共享 WGSL Shader）· 未在本页的重型组件：DataTable / DiffView / Editor / RichEditor / Terminal / TextView / DockArea / SplitView / NavStack / Command / Combobox / EmojiPicker / ColorPicker / Plot
-          </Text>
+          <GlassSurface variant="popup" radius={16} style={{ maxWidth: Math.max(contentW - 24, 200), padding: 4 }}>
+            <View style={{ backgroundColor: glassPopup(), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
+              <Text testID="page-footer" style={tx(10.5, "500", TXT(), { textAlign: "center" })}>
+                NSH 0.11 · 全部示例使用 nsh/base 官方组件 · 统一液态玻璃材质（自研共享 WGSL Shader）· 未在本页的重型组件：DataTable / DiffView / Editor / RichEditor / Terminal / TextView / DockArea / SplitView / NavStack / Command / Combobox / EmojiPicker / ColorPicker / Plot
+              </Text>
+            </View>
+          </GlassSurface>
         </View>
       </Scroll>
       <BackdropBar />

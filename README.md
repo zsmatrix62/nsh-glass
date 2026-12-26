@@ -197,14 +197,14 @@ bash scripts/build-preview.sh           # 打包 web 产物 + 注入 favicon + �
 python3 scripts/verify-tokens.py        # 22 core + 36 example = 58 与 preview/theme.json、theme.tokens.json 一致；src/ 零 raw hex
 node scripts/verify-cdp.mjs             # 无头 Chrome/CDP：亮暗×三表面×两视口截图、错误/404/溢出、Switch 六点命中+键盘、Tooltip/HoverCard、Toast/页脚、Sheet/AlertDialog、焦点环、无 WebGL 降级、按住过程帧
 python3 scripts/verify-pixels.py        # 确定性 / 亮暗差异 / 三表面差异 / 按压过程帧 / 基线回归
-python3 scripts/verify-contrast.py      # WCAG 对比度配对 138 项（token + 三表面极端底图合成；正文 4.5 / UI 3.0）
+python3 scripts/verify-contrast.py      # WCAG 对比度配对 138 项（token + 三表面极端底图合成；正文 4.5 / UI 3.0；运行期真实渲染另由 verify-cdp 采样）
 node scripts/verify-perf.mjs            # 产物体积、--trace 操作数、CDP 加载与粗略 rAF（限定条件）
 bash scripts/deploy-preview.sh          # 默认 dry-run；仅 --confirm 才写部署目录
 ```
 
 脚本细节、阈值、退出码与本次实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`scripts/README.md`](scripts/README.md)。最近一次真实记录在 [`docs/verification/`](docs/verification/)（带 UTC 时间戳）。
 
-> 阶段 3d 修复后的验证矩阵与实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`docs/verification/`](docs/verification/)；对比度、Switch 命中、浮层等旧问题已修复并以新记录为准，基线已按有意视觉变更显式更新。
+> 阶段 3g 视觉复测修复后的验证矩阵与实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`docs/verification/`](docs/verification/)；GButton 响应式主题、页脚对比、底栏收起、焦点环、命中区与对比度声明均已修复/更新，基线已按有意视觉变更显式更新。
 
 ## 文档与技能索引
 

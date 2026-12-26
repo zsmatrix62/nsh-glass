@@ -108,14 +108,15 @@ def shader_surface_bg(t, mode, surface, backdrop, tint_key, allow_bright=False):
     c = _mix(c, held, factor)
     gw = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
     c = _mix((gw, gw, gw), c, 1.16)
-    tint = parse_color(t[tint_key])
-    c = _mix(c, _rgb(tint), tint[3] * (1.0 - 0.72 * liquid))
+    tint_raw = parse_color(t[tint_key])
+    tint = ((tint_raw[0] / 255.0, tint_raw[1] / 255.0, tint_raw[2] / 255.0), tint_raw[3])
+    c = _mix(c, tint[0], tint[1] * (1.0 - 0.72 * liquid))
     if light_mode > 0.001:
-        floor_l = (0.32 * (1.0 - liquid) + 0.27 * liquid) + 0.04 * frosted
+        floor_l = (0.44 * (1.0 - liquid) + 0.43 * liquid) + 0.04 * frosted
         cur_l = _shader_luminance(c)
         if cur_l < floor_l:
             k = max(0.0, min(1.0, 1.0 - (cur_l / max(floor_l, 0.0001)) ** 0.5))
-            lift = _mix(_rgb(tint), (0.94, 0.97, 1.0), 0.5)
+            lift = _mix(tint[0], (0.94, 0.97, 1.0), 0.5)
             c = _mix(c, lift, k)
     elif not allow_bright:
         # 暗色最大受光增量（顶部 + 左上 + 斜向带），作为最坏可读性估计；随后再套亮度上限
