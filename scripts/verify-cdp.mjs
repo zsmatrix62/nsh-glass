@@ -135,6 +135,23 @@ async function main() {
   await send('Log.enable');
   await send('Network.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
+  // 仅在 URL 带 nowebgl=1 时屏蔽 WebGL，用于验证无 shader 降级路径
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (String(type).startsWith('webgl') && location.search.includes('nowebgl')) return null;
+        return orig.call(this, type, ...args);
+      };
+      if (typeof OffscreenCanvas !== 'undefined') {
+        const origOff = OffscreenCanvas.prototype.getContext;
+        OffscreenCanvas.prototype.getContext = function (type, ...args) {
+          if (String(type).startsWith('webgl') && location.search.includes('nowebgl')) return null;
+          return origOff.call(this, type, ...args);
+        };
+      }
+    })();`,
+  });
 
   const waitReady = async () => {
     for (let i = 0; i < 200; i++) {
@@ -182,6 +199,175 @@ async function main() {
   const resetScrollTop = async () => {
     await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); return true; })()`);
     await sleep(300);
+  };
+
+  const clickAt = async (x, y, wait = 320) => {
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await sleep(40);
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await sleep(70);
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+    await sleep(wait);
+  };
+  const sendKey = async (key, code, vk) => {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    await sleep(40);
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+  };
+  const switchRect = async (prefix) => evaluate(`(() => {
+    const el = [...document.querySelectorAll('[role="switch"]')].find((e) => (e.getAttribute('aria-label') || '').startsWith(${JSON.stringify(prefix)}));
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  const switchState = async (prefix) => {
+    if (await hasLabel(`${prefix} · 开`)) return 'on';
+    if (await hasLabel(`${prefix} · 关`)) return 'off';
+    return '?';
+  };
+  const bodyHas = (text) => evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);
+  const canvasCount = () => evaluate(`document.querySelectorAll('canvas.nsh-shader').length`);
+  const overlayChecks = async (appearanceKey, appearanceLabel, vp) => {
+    await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await resetScrollTop();
+    await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); if (sc) sc.scrollTop = sc.scrollHeight; return true; })()`);
+    await sleep(450);
+    const footer = await evaluate(`(() => {
+      const f = document.querySelector('[data-testid="page-footer"]');
+      const bar = document.querySelector('[data-testid="backdrop-bar"]');
+      if (!f || !bar) return { missing: true };
+      const fr = f.getBoundingClientRect();
+      const br = bar.getBoundingClientRect();
+      const cx = Math.min(innerWidth - 4, Math.max(4, fr.left + fr.width / 2));
+      const cy = Math.min(innerHeight - 4, Math.max(4, fr.top + fr.height / 2));
+      const hit = document.elementFromPoint(cx, cy);
+      return {
+        fr: { top: fr.top, bottom: fr.bottom, left: fr.left, right: fr.right },
+        br: { top: br.top, bottom: br.bottom },
+        visible: fr.top >= 0 && fr.bottom <= innerHeight,
+        aboveBar: fr.bottom <= br.top + 1,
+        hitFooter: !!hit && (f === hit || f.contains(hit) || hit.contains(f)),
+      };
+    })()`);
+    check(`[${vp.width}x${vp.height}/${appearanceKey}] 页脚最大滚动处完整可见且不被底栏遮挡`, !!(footer.visible && footer.aboveBar && footer.hitFooter), JSON.stringify(footer));
+    await pressLabel('显示 Toast');
+    await sleep(450);
+    const toast = await evaluate(`(() => {
+      const el = document.querySelector('[data-testid="toast-item"]');
+      const bar = document.querySelector('[data-testid="backdrop-bar"]');
+      if (!el) return { missing: true };
+      const r = el.getBoundingClientRect();
+      const br = bar ? bar.getBoundingClientRect() : null;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const hitText = hit ? (hit.textContent || '') : '';
+      return {
+        rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+        barTop: br ? br.top : null,
+        visible: r.top >= 0 && r.bottom <= innerHeight && r.width > 40,
+        aboveBar: br ? r.bottom <= br.top - 2 : true,
+        hitInside: !!hit && (el === hit || el.contains(hit)),
+        hitNotBar: br ? !(hit && (bar === hit || bar.contains(hit))) : true,
+        hitText,
+        text: el.textContent || '',
+      };
+    })()`);
+    const toastOk = !toast.missing && toast.visible && toast.aboveBar && toast.hitInside && toast.hitNotBar && String(toast.hitText).includes('已保存到本地草稿');
+    check(`[${vp.width}x${vp.height}/${appearanceKey}] Toast 可见、可读、在底栏上方且 elementFromPoint 命中文本`, toastOk, JSON.stringify(toast));
+    await screenshot(`toast-${appearanceKey}-${vp.width}x${vp.height}.png`);
+    await sendKey('Escape', 'Escape', 27);
+    await sleep(400);
+    return toastOk;
+  };
+  const popoverChecks = async (appearanceKey, appearanceLabel) => {
+    await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await resetScrollTop();
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 6, y: 6 });
+    await sleep(80);
+    const tipInfo = await labelInfo('悬停看 Tooltip');
+    await sleep(260);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tipInfo.x - 2, y: tipInfo.y });
+    await sleep(60);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tipInfo.x, y: tipInfo.y });
+    await sleep(500);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tipInfo.x + 1, y: tipInfo.y });
+    await sleep(900);
+    const tipVisible = await bodyHas('保存到本地草稿（⌘S）');
+    check(`[${appearanceKey}] Tooltip 悬停出现文案`, tipVisible);
+    await screenshot(`tooltip-${appearanceKey}-1280x900.png`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 6, y: 6 });
+    await sleep(300);
+    const adaInfo = await labelInfo('@ada');
+    await sleep(260);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: adaInfo.x - 2, y: adaInfo.y });
+    await sleep(40);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: adaInfo.x, y: adaInfo.y });
+    await sleep(420);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: adaInfo.x + 1, y: adaInfo.y });
+    await sleep(600);
+    const adaVisible = (await bodyHas('Ada Lovelace')) && (await bodyHas('计算科学先驱'));
+    check(`[${appearanceKey}] HoverCard 悬停出现 Ada Lovelace 面板`, adaVisible);
+    await screenshot(`hovercard-${appearanceKey}-1280x900.png`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 6, y: 6 });
+    await sleep(400);
+    return tipVisible && adaVisible;
+  };
+  const modalChecks = async (appearanceKey, appearanceLabel) => {
+    await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await resetScrollTop();
+    const before = await canvasCount();
+    await pressLabel('打开 Sheet');
+    await sleep(550);
+    const sheetOpen = await hasLabel('筛选条件');
+    const sheetShader = (await canvasCount()) > before;
+    check(`[${appearanceKey}] Sheet 使用玻璃 popup 材质（shader canvas）`, sheetOpen && sheetShader, `open=${sheetOpen} canvas ${before} -> ${await canvasCount()}`);
+    await screenshot(`sheet-${appearanceKey}-1280x900.png`);
+    await sendKey('Escape', 'Escape', 27);
+    await sleep(500);
+    const sheetClosed = !(await hasLabel('筛选条件'));
+    check(`[${appearanceKey}] Sheet Esc 关闭`, sheetClosed);
+    await resetScrollTop();
+    const beforeAlert = await canvasCount();
+    await pressLabel('打开 AlertDialog');
+    await sleep(550);
+    const alertOpen = (await hasLabel('删除这个项目？')) && (await evaluate(`!!document.querySelector('[role="alertdialog"]')`));
+    const alertShader = (await canvasCount()) > beforeAlert;
+    check(`[${appearanceKey}] AlertDialog 使用玻璃 popup 材质（shader canvas）`, alertOpen && alertShader, `open=${alertOpen} canvas ${beforeAlert} -> ${await canvasCount()}`);
+    await screenshot(`alert-${appearanceKey}-1280x900.png`);
+    await sendKey('Escape', 'Escape', 27);
+    await sleep(500);
+    const alertClosed = !(await hasLabel('删除这个项目？'));
+    check(`[${appearanceKey}] AlertDialog Esc 关闭`, alertClosed);
+    return sheetOpen && sheetShader && sheetClosed && alertOpen && alertShader && alertClosed;
+  };
+  const focusChecks = async (appearanceKey, appearanceLabel) => {
+    await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+    await resetScrollTop();
+    await evaluate(`(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return true; })()`);
+    let found = null;
+    for (let i = 0; i < 10; i++) {
+      await sendKey('Tab', 'Tab', 9);
+      await sleep(140);
+      const info = await evaluate(`(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body || a === document.documentElement) return null;
+        const s = getComputedStyle(a);
+        const ow = parseFloat(s.outlineWidth || '0');
+        return {
+          tag: a.tagName,
+          label: a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 24),
+          outlineStyle: s.outlineStyle,
+          outlineWidth: ow,
+          outlineColor: s.outlineColor,
+        };
+      })()`);
+      if (info && info.outlineStyle === 'solid' && info.outlineWidth >= 2) { found = info; break; }
+    }
+    check(`[${appearanceKey}] Tab 键盘焦点环可见（glassFocusRing）`, !!found, JSON.stringify(found));
+    await screenshot(`focus-ring-${appearanceKey}-1280x900.png`);
+    return !!found;
   };
 
   for (const vp of viewports) {
@@ -237,6 +423,14 @@ async function main() {
     await sleep(400);
     await screenshot(`determinism-${vp.width}x${vp.height}-b.png`);
 
+    // Toast 与页脚不被底栏遮挡（桌面/移动 × 亮/暗）
+    for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+      await overlayChecks(appearanceKey, appearanceLabel, vp);
+    }
+    await pressLabel('外观：浅色', { scroll: false });
+    await pressLabel('表面：混合', { scroll: false });
+    await resetScrollTop();
+
     // 交互（桌面视口做完整交互与过程帧；移动视口至少验证一次点击）
     if (vp.width >= 1000) {
       await pressLabel('分段：月');
@@ -244,31 +438,60 @@ async function main() {
       report.interactions.glassTabs = tabOk;
       check('GlassTabs 点击「月」', tabOk, JSON.stringify(await getLabels('GlassTabs')));
 
-      // GlassSwitch：真实鼠标点击轨道中心（落在 26x26 旋钮/镜片层上）与轨道空余侧分别验证
-      const clickAt = async (x, y, wait = 320) => {
-        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-        await sleep(40);
-        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-        await sleep(70);
-        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
-        await sleep(wait);
-      };
-      const nightInfo = await hoverLabel('夜间模式 · 开');
-      await clickAt(nightInfo.x, nightInfo.y);
-      const nightCenterOk = await hasLabel('夜间模式 · 关');
-      check('GlassSwitch 点击轨道中心（旋钮位置）切换「夜间模式」', nightCenterOk, nightCenterOk ? 'label 变为 关' : '无响应（仅轨道空余区可点）');
-      await clickAt(nightInfo.left + 6, nightInfo.y);
-      const nightEdgeOk = await hasLabel('夜间模式 · 关');
-      check('GlassSwitch 点击轨道空余区切换「夜间模式」', nightEdgeOk, nightEdgeOk ? 'label 变为 关' : '未变化');
+      // GlassSwitch：旋钮/中心/标签/左右两侧轨道全部真实点击切换
+      await labelInfo('夜间模式 · 开');
+      const swRect = await switchRect('夜间模式');
+      check('GlassSwitch role=switch 命中区 >= 44pt', !!swRect && swRect.height >= 44 && swRect.width >= 44, JSON.stringify(swRect));
+      if ((await switchState('夜间模式')) !== 'on') {
+        const fix = await switchRect('夜间模式');
+        await clickAt(fix.left + 28, fix.top + fix.height / 2);
+      }
+      let switchSequenceOk = true;
+      const positions = [
+        ['旋钮（开位置）', 40],
+        ['旋钮（关位置）', 16],
+        ['开关中心', 28],
+        ['文字标签', 86],
+        ['左侧轨道', 6],
+        ['右侧轨道', 50],
+      ];
+      for (const [name, dx] of positions) {
+        const r = await switchRect('夜间模式');
+        const before = await switchState('夜间模式');
+        await clickAt(r.left + dx, r.top + r.height / 2);
+        const after = await switchState('夜间模式');
+        const ok = before !== '?' && after !== '?' && after !== before;
+        check(`GlassSwitch ${name}点击切换「夜间模式」`, ok, `${before} -> ${after}`);
+        switchSequenceOk = switchSequenceOk && ok;
+      }
+      const airR = await switchRect('隔空投送');
+      const airBefore = await switchState('隔空投送');
+      await clickAt(airR.left + (airBefore === 'on' ? 40 : 16), airR.top + airR.height / 2);
+      const airAfter = await switchState('隔空投送');
+      const airKnobOk = airBefore !== '?' && airAfter !== '?' && airAfter !== airBefore;
+      check('GlassSwitch 点击旋钮切换「隔空投送」', airKnobOk, `${airBefore} -> ${airAfter}`);
 
-      const airInfo = await hoverLabel('隔空投送 · 关');
-      await clickAt(airInfo.x, airInfo.y);
-      const airCenterOk = await hasLabel('隔空投送 · 开');
-      check('GlassSwitch 点击轨道中心（旋钮位置）切换「隔空投送」', airCenterOk, airCenterOk ? 'label 变为 开' : '无响应（仅轨道空余区可点）');
-      await clickAt(airInfo.left + airInfo.width - 6, airInfo.y);
-      const airEdgeOk = await hasLabel('隔空投送 · 开');
-      check('GlassSwitch 点击轨道空余区切换「隔空投送」', airEdgeOk, airEdgeOk ? 'label 变为 开' : '未变化');
-      report.interactions.glassSwitch = { centerClickOk: nightCenterOk && airCenterOk, emptyTrackClickOk: nightEdgeOk && airEdgeOk };
+      const swFocus = await evaluate(`(() => {
+        const el = [...document.querySelectorAll('[role="switch"]')].find((e) => (e.getAttribute('aria-label') || '').startsWith('夜间模式'));
+        if (!el) return false;
+        el.focus();
+        return document.activeElement === el;
+      })()`);
+      let kbOk = false;
+      if (swFocus) {
+        const s0 = await switchState('夜间模式');
+        await sendKey(' ', 'Space', 32);
+        await sleep(350);
+        const s1 = await switchState('夜间模式');
+        await sendKey('Enter', 'Enter', 13);
+        await sleep(350);
+        const s2 = await switchState('夜间模式');
+        kbOk = s0 !== '?' && s1 !== '?' && s1 !== s0 && s2 !== '?' && s2 !== s1;
+        check('GlassSwitch Space/Enter 键盘切换', kbOk, `${s0} -> ${s1} -> ${s2}`);
+      } else {
+        check('GlassSwitch Space/Enter 键盘切换', false, 'role=switch 无法获得键盘焦点');
+      }
+      report.interactions.glassSwitch = { sequence: switchSequenceOk, knob: airKnobOk, keyboard: kbOk };
 
       await pressLabel('复制文本');
       const group1 = await hasLabel('已操作 1 次');
@@ -287,14 +510,27 @@ async function main() {
       await sleep(350);
       const dialogOpen = await hasLabelPrefix('同步完成');
       check('Dialog 打开后出现「同步完成」', dialogOpen);
-      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
-      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+      await sendKey('Escape', 'Escape', 27);
       await sleep(500);
       const dialogClosed = !(await hasLabelPrefix('同步完成'));
       check('Dialog 按 Esc 关闭', dialogClosed);
       report.interactions.dialog = dialogOpen && dialogClosed;
 
+      // Sheet / AlertDialog 玻璃材质与 Esc 关闭（亮/暗截图）
+      await modalChecks('light', '浅色');
+      await modalChecks('dark', '深色');
+
+      // Tooltip / HoverCard 悬停触发（亮/暗截图）
+      await popoverChecks('light', '浅色');
+      await popoverChecks('dark', '深色');
+
+      // 键盘焦点环（亮/暗 Tab 遍历截图）
+      await focusChecks('light', '浅色');
+      await focusChecks('dark', '深色');
+
       // 按住/松开过程帧（真实 Input 事件 + 定时截图）
+      await pressLabel('外观：浅色', { scroll: false });
+      await pressLabel('表面：混合', { scroll: false });
       await resetScrollTop();
       await sleep(300);
       const btn = await hoverLabel('确认操作');
@@ -324,6 +560,48 @@ async function main() {
       check(`[${vp.width}x${vp.height}] 移动端点击 GlassTabs`, tabOk);
       report.interactions.mobileTab = tabOk;
     }
+  }
+
+  // 无 shader 降级路径：屏蔽 WebGL，亮 -> 暗 -> 亮 切换后玻璃表面底色必须跟随主题
+  phase = 'fallback';
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  const fbUrl = opt.url + (opt.url.includes('?') ? '&' : '?') + 'nowebgl=1';
+  await send('Page.navigate', { url: 'about:blank' });
+  await sleep(350);
+  await send('Page.navigate', { url: fbUrl });
+  let fbReady = false;
+  for (let i = 0; i < 160; i++) {
+    await sleep(100);
+    try {
+      const ok = await evaluate(`!!document.querySelector('[data-testid="hero-surface"]') && document.querySelectorAll('canvas.nsh-shader').length === 0`);
+      if (ok) { fbReady = true; await sleep(500); break; }
+    } catch {}
+  }
+  check('无 WebGL 降级路径加载（无 shader canvas）', fbReady);
+  if (fbReady) {
+    const readFallback = () => evaluate(`(() => {
+      const s = document.querySelector('[data-testid="hero-surface"]');
+      const b = document.querySelector('[data-testid="hero-primary-btn"]');
+      return {
+        surfaceBg: getComputedStyle(s).backgroundColor,
+        buttonBg: getComputedStyle(b).backgroundColor,
+        textColor: getComputedStyle(document.querySelector('[data-testid="hero-surface"]') || document.body).color,
+      };
+    })()`);
+    await pressLabel('外观：浅色', { scroll: false });
+    await sleep(450);
+    const light = await readFallback();
+    await screenshot('fallback-light-1280x900.png');
+    await pressLabel('外观：深色', { scroll: false });
+    await sleep(500);
+    const dark = await readFallback();
+    await screenshot('fallback-dark-1280x900.png');
+    check('无 shader 降级：GlassSurface 背景随亮→暗变为暗色 token', light.surfaceBg !== dark.surfaceBg && /rgba?\(10,\s*16,\s*30/.test(dark.surfaceBg), `light=${light.surfaceBg} dark=${dark.surfaceBg}`);
+    check('无 shader 降级：GlassButton 背景随亮→暗切换', light.buttonBg !== dark.buttonBg && /rgba?\(10,\s*16,\s*30/.test(dark.buttonBg), `light=${light.buttonBg} dark=${dark.buttonBg}`);
+    await pressLabel('外观：浅色', { scroll: false });
+    await sleep(450);
+    const back = await readFallback();
+    check('无 shader 降级：暗→亮恢复亮色 token', back.surfaceBg === light.surfaceBg && back.buttonBg === light.buttonBg, `back=${back.surfaceBg}/${back.buttonBg}`);
   }
 
   report.ok = report.errors.length === 0 && report.checks.every((c) => c.pass);
