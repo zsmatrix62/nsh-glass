@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-26T12:27:55.788116+00:00",
+  "source_run": "docs/verification/cdp-20261226T122624Z",
+  "source_url": "https://proto.eeerr.cc/nsh-glass/",
+  "note": "无头 Chrome + SwiftShader 基线；仅作同环境回归对比，不代表真机 GPU 像素。",
+  "files": [
+    "light-hybrid-1280x900.png",
+    "dark-hybrid-1280x900.png",
+    "light-liquid-1280x900.png",
+    "dark-liquid-1280x900.png",
+    "light-frosted-1280x900.png",
+    "dark-frosted-1280x900.png",
+    "light-hybrid-390x844.png",
+    "dark-hybrid-390x844.png"
+  ]
+}

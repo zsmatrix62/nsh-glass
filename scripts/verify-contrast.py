@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""按 WCAG 2.1 计算 nsh-glass 关键文字/控件/焦点/危险色配对的对比度。
+
+输入：preview/theme.json 与 theme.tokens.json（两者必须一致，否则脚本报错）。
+说明：真实玻璃叠在底图上，最终像素由 WGSL 决定；这里做 token 级保守估算：
+用 preview/theme.json 的 background 作为页面基底，按 alpha 逐层合成
+tint/popup/fallback/button 等半透明底色，再计算前景文字对比度。
+任何一项低于阈值都在报告中标为 fail，并以退出码 1 结束。
+
+用法：python3 scripts/verify-contrast.py [--out-prefix docs/verification/contrast-<ts>]
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def parse_color(value: str):
+    v = value.strip()
+    m = re.fullmatch(r"#([0-9a-fA-F]{3,8})", v)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+        a = int(h[6:8], 16) / 255 if len(h) == 8 else 1.0
+        return (r, g, b, a)
+    m = re.fullmatch(r"rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)", v)
+    if m:
+        r, g, b = float(m.group(1)), float(m.group(2)), float(m.group(3))
+        a = float(m.group(4)) if m.group(4) is not None else 1.0
+        return (r, g, b, a)
+    raise ValueError(f"无法解析颜色：{value!r}")
+
+
+def blend(fg, bg):
+    r, g, b, a = fg
+    br, bgc, bb = bg[0], bg[1], bg[2]
+    return (r * a + br * (1 - a), g * a + bgc * (1 - a), b * a + bb * (1 - a), 1.0)
+
+
+def over(base_rgb, *layers):
+    cur = (base_rgb[0], base_rgb[1], base_rgb[2], 1.0)
+    for layer in layers:
+        cur = blend(layer, cur)
+    return (cur[0], cur[1], cur[2])
+
+
+def luminance(rgb):
+    def lin(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb[0], rgb[1], rgb[2]
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast(fg_rgba, bg_rgb):
+    """前景可为半透明：合成到背景上再算。背景必须不透明。"""
+    fg = blend(fg_rgba, (bg_rgb[0], bg_rgb[1], bg_rgb[2], 1.0)) if fg_rgba[3] < 1 else fg_rgba
+    l1, l2 = luminance(fg), luminance(bg_rgb)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out-prefix", default=None)
+    args = ap.parse_args()
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    prefix = pathlib.Path(args.out_prefix) if args.out_prefix else ROOT / "docs" / "verification" / f"contrast-{ts}"
+    if not prefix.is_absolute():
+        prefix = ROOT / prefix
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+
+    theme = json.loads((ROOT / "preview" / "theme.json").read_text())["cssVars"]
+    tokens = json.loads((ROOT / "theme.tokens.json").read_text())["cssVars"]
+    errors = []
+    for mode in ("light", "dark"):
+        for k, v in tokens[mode].items():
+            if theme[mode].get(k) != v:
+                errors.append(f"theme.tokens.json 与 preview/theme.json 的 {mode}.{k} 不一致")
+    if errors:
+        for e in errors:
+            print("ERROR:", e, file=sys.stderr)
+        return 1
+
+    # 每个 mode 下的配对：fg token, bg 复合链（从页面 background 起逐层叠加），阈值，类别
+    PAIRS = [
+        # 正文/标题
+        ("glass-text on popup", "glass-text", ["glass-popup"], 4.5, "正文（浮层）"),
+        ("glass-text on fallback", "glass-text", ["glass-fallback-bg"], 4.5, "正文（无 shader 降级）"),
+        ("glass-text on sheet", "glass-text", ["glass-sheet"], 4.5, "正文（Sheet）"),
+        ("glass-text on toast", "glass-text", ["glass-toast"], 4.5, "正文（Toast）"),
+        ("glass-text on card tint", "glass-text", ["glass-tint-card"], 4.5, "正文（玻璃卡片近似）"),
+        ("glass-text on tabs lens", "glass-text", ["glass-tint-tabs", "glass-tint-lens"], 4.5, "正文（分段选中片）"),
+        # 次级/弱化文字
+        ("glass-text-sub on popup", "glass-text-sub", ["glass-popup"], 4.5, "次级说明（浮层）"),
+        ("glass-text-sub on card tint", "glass-text-sub", ["glass-tint-card"], 4.5, "次级说明（卡片）"),
+        ("glass-text-sub on tabs lens", "glass-text-sub", ["glass-tint-tabs", "glass-tint-lens"], 4.5, "次级说明（分段未选中）"),
+        ("glass-text-faint on popup", "glass-text-faint", ["glass-popup"], 4.5, "弱化标签（浮层）"),
+        ("glass-text-faint on card tint", "glass-text-faint", ["glass-tint-card"], 4.5, "弱化标签（卡片）"),
+        ("glass-text-faint on fallback", "glass-text-faint", ["glass-fallback-bg"], 4.5, "弱化标签（降级）"),
+        # 玻璃按钮
+        ("glass-button-text on primary button", "glass-button-text", ["glass-tint-card", "glass-tint-button"], 4.5, "主按钮文字"),
+        ("glass-button-text-ghost on ghost button", "glass-button-text-ghost", ["glass-tint-card", "glass-tint-button-ghost"], 4.5, "次要按钮文字"),
+        # 强调
+        ("glass-accent-ink on glass-accent", "glass-accent-ink", ["glass-tint-card", "glass-accent"], 4.5, "强调填充上的文字"),
+        ("glass-accent on glass-tint-card", "glass-accent", ["glass-tint-card"], 3.0, "强调色图形/UI"),
+        # 危险色
+        ("glass-danger on popup", "glass-danger", ["glass-popup"], 4.5, "危险文字（浮层）"),
+        ("glass-danger on fallback", "glass-danger", ["glass-fallback-bg"], 4.5, "危险文字（降级）"),
+        ("glass-danger on card tint", "glass-danger", ["glass-tint-card"], 4.5, "危险文字（卡片）"),
+        # 焦点/控件 UI
+        ("glass-focus-ring on popup", "glass-focus-ring", ["glass-popup"], 3.0, "焦点环（浮层）"),
+        ("glass-focus-ring on card tint", "glass-focus-ring", ["glass-tint-card"], 3.0, "焦点环（卡片）"),
+        ("glass-focus-ring on fallback", "glass-focus-ring", ["glass-fallback-bg"], 3.0, "焦点环（降级）"),
+        ("glass-switch-on vs card tint", "glass-switch-on", ["glass-tint-card"], 3.0, "开关轨道（开）"),
+        ("glass-knob on glass-switch-on", "glass-knob", ["glass-tint-card", "glass-switch-on"], 3.0, "开关旋钮（开）"),
+        ("glass-switch-off vs card tint", "glass-switch-off", ["glass-tint-card"], 3.0, "开关轨道（关）"),
+        ("glass-knob on glass-switch-off", "glass-knob", ["glass-tint-card", "glass-switch-off"], 3.0, "开关旋钮（关）"),
+        # 芯片/完成态
+        ("glass-text on chip done", "glass-text", ["glass-tint-card", "glass-chip-done"], 4.5, "完成态芯片文字"),
+    ]
+
+    results = []
+    failures = []
+    for mode in ("light", "dark"):
+        t = theme[mode]
+        base = parse_color(t["background"])[:3]
+        for name, fg_key, chain, threshold, category in PAIRS:
+            try:
+                bg = over(base, *[parse_color(t[k]) for k in chain])
+                fg = parse_color(t[fg_key])
+            except KeyError as e:
+                failures.append({"mode": mode, "pair": name, "error": f"缺少 token {e}"})
+                continue
+            ratio = contrast(fg, bg)
+            ok = ratio >= threshold
+            item = {
+                "mode": mode,
+                "pair": name,
+                "category": category,
+                "foreground": f"{fg_key} = {t[fg_key]}",
+                "background_chain": ["background=" + t["background"]] + [f"{k}={t[k]}" for k in chain],
+                "composited_bg": "#%02x%02x%02x" % tuple(int(round(c)) for c in bg),
+                "ratio": round(ratio, 2),
+                "threshold": threshold,
+                "pass": ok,
+            }
+            results.append(item)
+            if not ok:
+                failures.append(item)
+
+    summary = {
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "command": "python3 scripts/verify-contrast.py",
+        "method": "WCAG 2.1 relative luminance; 前景/底色按 preview/theme.json 的 background + 半透明 token 逐层 alpha 合成；未包含真实底图与 WGSL calm 的像素级影响（近似估算）",
+        "thresholds": {"normal_text": 4.5, "large_text_or_ui": 3.0},
+        "total_pairs": len(results),
+        "passed": len(results) - len([f for f in failures if "ratio" in f]),
+        "failed": len([f for f in failures if "ratio" in f]),
+        "failures": failures,
+        "results": results,
+        "ok": len(failures) == 0,
+    }
+    (prefix.with_suffix(".json")).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+
+    lines = [
+        "# 对比度检查（WCAG 2.1 近似）",
+        "",
+        f"- 时间（UTC）：{summary['timestamp']}",
+        f"- 命令：`{summary['command']}`",
+        f"- 方法：{summary['method']}",
+        f"- 配对：{summary['total_pairs']}，通过 {summary['passed']}，未通过 {summary['failed']}",
+        "",
+        "## 未达 AA",
+        "",
+        "| 外观 | 配对 | 类别 | 对比度 | 阈值 | 前景 | 合成底色 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for f in failures:
+        if "ratio" not in f:
+            lines.append(f"| - | {f.get('pair')} | error | - | - | - | - |")
+            continue
+        lines.append(f"| {f['mode']} | {f['pair']} | {f['category']} | {f['ratio']:.2f} | {f['threshold']} | {f['foreground']} | {f['composited_bg']} |")
+    if not failures:
+        lines.append("| - | 全部通过 | - | - | - | - | - |")
+    lines += ["", "## 全部配对", "", "| 外观 | 配对 | 前景 | 合成底色 | 对比度 | 阈值 | 结果 |", "|---|---|---|---|---|---|---|"]
+    for r in results:
+        lines.append(f"| {r['mode']} | {r['pair']} | {r['foreground'].split(' = ')[0]} | {r['composited_bg']} | {r['ratio']:.2f} | {r['threshold']} | {'PASS' if r['pass'] else 'FAIL'} |")
+    (prefix.with_suffix(".md")).write_text("\n".join(lines) + "\n")
+
+    failed_n = summary["failed"] + len([f for f in failures if "ratio" not in f])
+    print(f"contrast pairs={summary['total_pairs']} passed={summary['passed']} failed={failed_n}")
+    for f in failures:
+        if "ratio" in f:
+            print(f"FAIL {f['mode']}: {f['pair']} ratio={f['ratio']} < {f['threshold']} ({f['foreground']} on {f['composited_bg']})")
+        else:
+            print(f"ERROR {f['mode']}: {f.get('pair')} {f.get('error')}")
+    print(f"report -> {prefix.with_suffix('.json').relative_to(ROOT)} / .md")
+    return 1 if failed_n else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
