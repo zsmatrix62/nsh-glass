@@ -18,7 +18,7 @@ Key facts:
 - [docs/design-language.md](docs/design-language.md): 设计语言规范 SSOT（材质哲学、三表面、玻璃的光、亮暗 token 原则、动效、控件、可访问性、性能与 checklist）。
 - [docs/material.md](docs/material.md): WGSL 材质实现、`appearance` uniform、三表面 uniform 映射、边缘光学/色散、静态降级与 `renderScale`。
 - [docs/api.md](docs/api.md): 五个组件的逐项 props 表（类型/默认值/行为/可访问性/受控语义）、`nsh-glass/theme` 全部导出与示例代码。
-- [docs/theming.md](docs/theming.md): 22 core + 36 example = 58 token 契约、亮暗成对规则、`theme.tokens.json` 合并、外观切换、失败模式（TS2345 / package warn / 运行时 fallback）、`assertGlassTokens`、版本化规则。
+- [docs/theming.md](docs/theming.md): 22 core + 36 example = 58 token 契约、亮暗成对规则、`theme.tokens.json` 合并、外观切换、失败模式（`nsh check`/`nsh package` 均不拦截、运行时 warn once + 亮/暗安全回退、`assertGlassTokens()` 硬失败）、`assertGlassTokens`、版本化规则。
 - [docs/motion-and-performance.md](docs/motion-and-performance.md): 弹簧参数与时长、`reduceMotion()`、`frameRate: 60`、指针死区、`<Each>`、trace/CDP 实测记录与真机测量局限。
 - [docs/verification.md](docs/verification.md): 验证矩阵、脚本输入输出与退出码、如何看记录、CI 化建议、无头环境不可验证项。
 - [AGENTS.md](AGENTS.md): 后续 coding agent 的仓库指南、红线、命令与常见坑。

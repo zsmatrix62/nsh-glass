@@ -78,9 +78,9 @@ node scripts/verify-perf.mjs
 
 - **PATH**：非登录 shell 找不到 `nsh` → 先 `export PATH="$HOME/.local/bin:$PATH"`。
 - **`appearance` 必须是 `"system"`**：若应用 `nsh.json` 锁定 `light`/`dark`，`setColorScheme()` 无效，Gallery 外观切换会失效。
-- **`token()` 要成对定义**：只在 `light` 或只在 `dark` 定义 `glass-*`，切换外观时该颜色会缺失/不对；`nsh check` 会按应用 `theme.json` 校验 token 名（缺失常报 TS2345 at `src/theme.ts`），先合并 `theme.tokens.json`（全量 58 或至少 core 22）。
+- **`token()` 要成对定义**：只在 `light` 或只在 `dark` 定义 `glass-*`，切换外观时该颜色会缺失/回退不对；`nsh check` **不校验** glass token 完整性（缺失时仍 exit 0 且无警告，`read()` 用 `token(name as never)` 有意绕过类型屏障），因此必须把 `theme.tokens.json`（全量 58 或至少 core 22）合并进宿主 `theme.json` 并用 `assertGlassTokens()`（或 jq/脚本对比 `theme.tokens.json`）确认。
 - **新 token 同步**：改 `preview/theme.json` 的 `glass-*` 后忘记更新 `theme.tokens.json`、`GLASS_CORE_TOKENS`/`GLASS_EXAMPLE_TOKENS` 或访问函数，`verify-tokens.py` 会失败；3 个死 token（`glass-danger-hair`、`glass-fill-disabled-strong`、`glass-fill-stronger`）已删除，不要再加回。
-- **缺 token 的诊断**：`nsh package` 可能只 warn 仍构建；运行时 `read()` 每个缺失 token 打印一次 `[nsh-glass] missing theme token ...` 并给安全回退；宿主可用 `assertGlassTokens()` 在启动/CI 硬失败。
+- **缺 token 的诊断**：`nsh check` 与 `nsh package --target web` 都不报错/静默成功；运行时 `read()` 每个缺失 token 打印一次 `[nsh-glass] missing theme token ...` 并按 `colorScheme()` 返回安全回退（非 undefined）；唯一硬失败是 `assertGlassTokens()`（默认 core 22，`true` 查全量 58）在启动/CI 抛错。详见 `docs/theming.md §6`。
 - **测试位置**：库根下放测试不会被 `nsh test preview` 发现；必须放 `preview/` 下。
 - **WGSL uniform 对齐**：`GLASS` 的 `Uniforms` 结构体字段（`press/bulge/touch/half/radius/tint/light/surface/appearance/bright`）与 `surface.tsx`、`controls.tsx` 两处 writer 必须一致；漏传 `appearance` 会让亮色退化为暗色叠加，漏传 `bright` 会把开关白色旋钮压暗。
 - **亮度保底/上限**：亮色 `floorL`（hybrid 0.32 / liquid 0.27 / frosted +0.04）与暗色 `ceilL = 0.10` 是对比度修复的一部分，改 shader 光学或 token 时同步 `scripts/verify-contrast.py` 的 `shader_surface_bg()`，保持阈值不放宽。

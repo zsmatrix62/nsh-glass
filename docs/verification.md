@@ -89,7 +89,7 @@ node scripts/verify-perf.mjs
 | 真机 GPU 连续动效手感与 60fps | 无头 Chrome 为 SwiftShader 软件渲染且共享机 loadavg 影响 rAF；p90 可达 216ms | 只记录 perf；标注限制；真机需 `NSH_FPS=1 nsh run preview/App.tsx --fps` 与人工体验 |
 | 无 shader 真机降级观感 | 已用模块替身与 `?nowebgl=1` 验证亮/暗响应式切换；但 Linux/GPUI 真实无 shader GPU 不绘制 `backdropFilter` 的 0.78 亮色底与整体观感未实测 | 文档注明「静态毛玻璃非液态玻璃」；真机需复核 |
 | 系统级 `prefers-reduced-motion` / OS 深色跟随 | 脚本只测显式 `setColorScheme`，未模拟系统设置；`reduceMotion()` 路径按代码审阅 | `GlassButton` 按压已直接 return，GlassSwitch/Toast 定时器有 cleanup；待真机系统设置复核 |
-| 第三方应用缺 token 的运行时表现 | 本轮通过单测模块与 `assertGlassTokens`/`read()` 代码审阅与 token 契约脚本覆盖，未在独立宿主应用逐条触发 | 文档写清三种失败模式（TS2345 / package warn / 运行时 warn+fallback）；见 `docs/theming.md §6` |
+| 第三方应用缺 token 的运行时表现 | 已由 RS-84 在独立宿主应用实测覆盖，不再是未验证项 | `/tmp/rs84-min`（`theme.json` 仅 background/foreground）：`nsh check` exit 0、`nsh test` 每个缺失 token warn 一次并返回安全回退、`assertGlassTokens()` 分别抛 22/58 项缺失；`/tmp/rs84-core`（仅 core 22）：`nsh check`/`nsh test` 通过且零警告；见 `docs/theming.md §6` |
 | 真实触摸设备 / Safari / Firefox / 高 DPI 字体差异 | 仅 Chrome headless Linux 1280×900、390×844 | 未覆盖，需真机与跨浏览器复核；延后到 0.2 |
 | 同屏 shader 层数/双阴影低端 GPU 性能 | Gallery 单页多玻璃层；无头数据不能代表低端 GPU | 记为 Known limitation（0.2）；本轮不删光学项 |
 | 动态源（视频/实时图表）上玻璃性能 | Gallery 为静态底图 | 未测；设计语言给降级策略（`renderScale`/层数/`sheen`） |
@@ -99,7 +99,7 @@ node scripts/verify-perf.mjs
 - **公共 API 范围（v0.1.0）**：`GlassSurface` + `GlassButton` / `GlassTabs` / `GlassSwitch` / `GlassButtonGroup` + token 辅助；Gallery 其余 42 个组件是 `nsh/base` 示例。接入方只应依赖这些；`reduceMotion()` / `colorScheme()` / `setColorScheme()` / `shadersAvailable()` 来自 `nsh` 全局。
 - **子路径与相对依赖**：`import { ... } from "nsh-glass/theme"` 与 `nsh add --path ../nsh-glass`（相对路径避免 lock 写入绝对路径）已在仓库内实测；`nsh add github:zsmatrix62/nsh-glass` 属阶段 4 发布后可用。
 - **宿主主题**：宿主必须自带 `theme.json`（`cssVars.light/dark`）并合并 `theme.tokens.json`（core 22 必需，建议全量 58）；`nsh.json` 锁 `light`/`dark` 时 `setColorScheme()` 无效，必须 `"appearance": "system"`。
-- **token 失败模式**：`nsh check` 缺 token 常报 TS2345 at `src/theme.ts`；`nsh package` 可能只 warn 仍构建；运行时 `read()` 每个缺失 token warn 一次 `[nsh-glass] missing theme token ...` 并安全回退；宿主可用 `assertGlassTokens()` 启动/CI 硬校验。
+- **token 失败模式**：`nsh check` 缺 token 时不报错（exit 0、无错误/无警告）；`nsh package --target web` 也静默成功（exit 0、无 token 相关警告）；运行时 `read()` 每个缺失 token warn 一次 `[nsh-glass] missing theme token ...` 并按 `colorScheme()` 返回亮/暗安全回退；唯一硬失败来自 `assertGlassTokens()`（默认查 core 22，`true` 查全量 58，缺失时打印名单并 throw）。详见 `docs/theming.md §6`。
 - **glassMode vs GlassVariant**：`glassMode` 默认 `hybrid` 且不持久化（全页表面参数）；`GlassVariant` 是 `card/popup/chip` 容器变体（默认 tint/renderScale）。
 
 ## 7. 文档/技能/链接检查（手动）

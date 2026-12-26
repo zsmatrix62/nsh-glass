@@ -10,7 +10,7 @@
   - **`GLASS_EXAMPLE_TOKENS`（36 项）**：Gallery 与自定义配方使用的示例 token；不导入 Gallery 的宿主可只合并 core 22 项，但建议全量合并 58 项获得一致观感；
   - `GLASS_ALL_TOKENS` = core + example（58）；兼容旧导出的 `GLASS_REQUIRED_TOKENS` 现在等于 `GLASS_CORE_TOKENS`（语义收窄为库核心必需）。
 - 已删除 3 个从未被使用的死 token（属 0.1.0 阶段 3d 的 token 契约变更，未发布前调整，已在 CHANGELOG 记录）：`glass-danger-hair`、`glass-fill-disabled-strong`、`glass-fill-stronger`。
-- 预览应用来源：`preview/theme.json`（亮/暗各 58 个 `glass-*` + 其它应用 token）。
+- 预览应用来源：`preview/theme.json`（亮/暗各 58 个 `glass-*` + 其它应用 token）。注意 `preview/theme.json` 另外还包含约 93 个非 `glass-*` 的 Gallery 宿主 token（其中约 30+ 个是平台遗留的行情/回测 token），它们不属于 58 token 契约；第三方只合并 `theme.tokens.json`（或只抽取 `glass-*`），不要照抄整份 `preview/theme.json`。
 - 第三方合并来源：仓库根 `theme.tokens.json`（`cssVars.light` / `cssVars.dark`，各 58 项）。
 - **宿主必须自带 `theme.json`**（`cssVars.light` / `cssVars.dark` 结构）并把 `theme.tokens.json` 的两套合并进去（至少 core 22 项；不要只合并一套）。
 - 一致性由 `python3 scripts/verify-tokens.py` 保证：core 22 + example 36 = 58 且无重复/无死 token、每个 token 有访问函数、每个 core token 确实被库组件源码使用、`preview/theme.json` 与 `theme.tokens.json` 的 light/dark 恰好 58 项且值逐项相等、`src/` 注释外零 raw hex。
@@ -135,11 +135,14 @@ jq '.cssVars.dark  | [keys[] | select(startswith("glass-"))] | length' theme.jso
 
 ## 6. 失败模式、诊断与缺 token 排查
 
-三种失败模式（按发现阶段）：
+缺 token 时的实际行为（RS-84 在独立宿主 `/tmp/rs84-min`（`theme.json` 仅 background/foreground）与 `/tmp/rs84-core`（仅 core 22）实测）：
 
-1. **`nsh check` / 类型检查**：宿主 `theme.json` 缺 core token 时，`src/theme.ts` 中 `token()` 的模板字面量类型约束会报 **TS2345**（错误位置指向 `src/theme.ts`）；先合并 `theme.tokens.json` 再处理其它错误。
-2. **`nsh package` / 构建**：即使检查未拦住，缺失 token 也只会在构建/运行时输出警告并继续打包，产物的颜色可能在运行时缺失，不要依赖构建成功判断 token 完整。
-3. **运行时**：`read()` 在 `token(name)` 返回空值时会**每个缺失 token 只打印一次** `console.warn('[nsh-glass] missing theme token "<name>"; using safe fallback <color>. ...')`，并返回按 `colorScheme()` 选择的**安全回退颜色**（文字/边/tint/开关/危险色等分别兜底），避免 undefined 拼进 shader uniform 或 `boxShadow` 导致整块玻璃消失/变黑；但回退色不等于设计值，生产环境仍应补齐 token。
+1. **`nsh check` 不拦截**：缺失 token 时仍 **exit 0、无错误、无警告**。`src/theme.ts` 的 `read()` 使用 `token(name as never)` 有意绕过类型屏障，因此 `nsh check` 只验证应用自身通过类型检查，**不校验 `glass-*` token 完整性**；不要用它判断 token 是否齐全。
+2. **`nsh package` 静默成功**：`nsh package --target web` 同样 **exit 0，且无任何 token 相关警告**；打包成功不代表主题完整。
+3. **运行时 warn once + 安全回退**：`read()` 对每个缺失 token 打印一次 `console.warn('[nsh-glass] missing theme token "<name>"; using safe fallback <color>. ...')`，并返回按 `colorScheme()` 选择的亮/暗**安全回退颜色**（文字/边/tint/开关/危险色等分别兜底；不会返回空值，也不会把空值拼进 shader uniform 或 `boxShadow` 导致整块玻璃消失/变黑）；但回退色不等于设计值，生产环境仍应补齐 token。
+4. **硬失败只来自 `assertGlassTokens()`**：缺失时打印缺失名单并 `throw`；默认检查 `GLASS_CORE_TOKENS`（22 项），`assertGlassTokens(true)` 检查全量 58 项（RS-84 实测 22/58 项名单正确）。这是唯一会硬失败的自检入口。
+
+仅合并 core 22 项的宿主可正常通过 `nsh check` / `nsh test` 且零警告（RS-84 `/tmp/rs84-core` 实测）。
 
 宿主/CI 自检：
 
@@ -158,7 +161,7 @@ assertGlassTokens(true);    // 连 GLASS_EXAMPLE_TOKENS 一起查（58）
    comm -13 /tmp/have.txt /tmp/need.txt
    ```
 2. 跑 `python3 scripts/verify-tokens.py`（仓库内）确认库侧没有漂移；
-3. `nsh check` 的报错行列会指出未定义的 token 名；补到 light/dark 后再跑；
+3. `nsh check` 不会指出缺失的 glass token；用上面的 `jq`/脚本对比 `theme.tokens.json`、在启动/CI 调用 `assertGlassTokens()`，并在浏览器 console 监听 `[nsh-glass] missing theme token` 警告；补到 light/dark 后再跑；
 4. 切换浅色与深色各看一遍（只测暗色是常见遗漏）；用 `scripts/verify-contrast.py` 核对新配色对比度；
 5. 在宿主启动时调用 `assertGlassTokens()` 或监听 console 的 `[nsh-glass] missing theme token` 警告。
 

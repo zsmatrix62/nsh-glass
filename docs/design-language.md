@@ -52,7 +52,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 
 - 全页默认通过 `glassMode` signal 统一切换；`GlassSurface.surface` 可覆盖单个实例（Gallery 的表面切换就是这样做的）。
 - 同一视图内不得混用多种表面制造“不同材质”的层级；层级靠 `variant`、`radius`、`tint`、阴影与大小表达。
-- `tint` 缺省取 `TINTS[variant]`：`card`/`popup` 为冷调深色半透明，`chip` 为亮色半透明；具体见第 4 节。
+- `tint` 缺省取 `TINTS[variant]`：`card`/`popup` 为冷调深色半透明，`chip` 为亮色半透明；具体见第 4 节。（本节为阶段 1 历史描述；历史值以 `docs/theming.md` / `theme.tokens.json` 为准。）
 
 ## 3. 玻璃的光
 
@@ -98,7 +98,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 - 容器外层投影：卡片 `0 12px 34px rgba(0,0,0,0.42)`；主按钮 `0 12px 26px rgba(0,0,0,0.36)`。
 - Shader 内合成外部柔影：主影 `0.34 * exp(-d'/14)`（向下偏移 12），贴边影 `0.16 * exp(-out0/2.2)`，`out0` 在 18–44 渐隐，总强度上限 `0.68`。
 - 内部像素直接返回 `inside`，避免重复 SDF 与 exp；不做外发光描边。
-- 亮色主题阴影改用暖黑（参考 `INK #14140a`）而非纯黑，暗色保持纯黑；同一 `variant` 用成对阴影 token（示意：`SHADOW.card.light/dark`）。
+- 亮色主题阴影改用暖黑（参考 `INK #14140a`）而非纯黑，暗色保持纯黑；同一 `variant` 用成对阴影 token（示意：`SHADOW.card.light/dark`）。（`INK #14140a` 为阶段 1 历史值，以 `docs/theming.md` / `theme.tokens.json` 为准。）
 
 ## 4. 亮 / 暗两套主题 token
 
@@ -117,6 +117,8 @@ frosted = clamp(surface - 1.5, 0, 1)
 | `ACCENT_INK` | `#081120` | 近白冷色（如 `#f6f9ff`） | 强调填充上的文字 |
 
 ### 4.2 TINTS 的 light / dark 取值倾向
+
+> 历史值，以 `docs/theming.md` / `theme.tokens.json` 为准。
 
 | variant | 暗色（现值） | 亮色倾向（目标） |
 |---|---|---|

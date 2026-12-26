@@ -24,6 +24,8 @@ NSH 平台专属的**液态玻璃（Liquid Glass）**材质与组件库：以共
 ## 第三方接入（三步）
 
 > 阶段 4 发布 tag `v0.1.0` 后可用 GitHub 源；本地开发 / 预览请用 `nsh add --path ../nsh-glass`。以下在你的**应用仓库根目录**执行。
+>
+> 说明：`nsh add github:` 会拉取仓库归档，其中包含 `docs/verification/` 下的验证截图等历史记录（验证记录约 29MB，仓库工作区约 50MB+ 量级）；只使用组件库时这是额外下载体积。
 
 1. 添加依赖：
 
@@ -59,7 +61,7 @@ json.dump(theme, open("theme.json", "w"), ensure_ascii=False, indent=2)
 { "appearance": "system", "theme": "theme.json" }
 ```
 
-完成后再运行 `nsh check` 确认 `token()` 名称与 `theme.json` 一致。`nsh-glass/theme` 子路径导入已实测可用（与 `nsh-glass` 共用同一份 `src/theme.ts`）。详细 token 契约、失败模式与缺 token 排查见 [`docs/theming.md`](docs/theming.md)。
+注意：`nsh check` **不校验 glass token 完整性**（缺 token 时仍 exit 0 且无警告），因此 `nsh check` 成功不能证明 token 已合并齐全；请在宿主启动/CI 调用 `assertGlassTokens()`（或 `assertGlassTokens(true)` 查全量 58 项），或用 `jq`/脚本把 `theme.json` 的 `glass-*` 与 `theme.tokens.json` 对比。`nsh-glass/theme` 子路径导入已实测可用（与 `nsh-glass` 共用同一份 `src/theme.ts`）。详细 token 契约、实际失败模式与缺 token 排查见 [`docs/theming.md`](docs/theming.md)。
 
 > **v0.1.0 公共 API 范围**：仅 `GlassSurface` + 4 个控件（`GlassButton` / `GlassTabs` / `GlassSwitch` / `GlassButtonGroup`）+ token 辅助（`glassMode` / `surfaceNum` / `glassTint` / `GLASS_CORE_TOKENS` / `GLASS_EXAMPLE_TOKENS` / `assertGlassTokens` / `glass*()`）。Gallery 中其余 42 个组件是官方 `nsh/base` 示例，不属于本库导出。`reduceMotion` 来自 `nsh` 全局，不由本库导出。
 
@@ -133,7 +135,7 @@ mount(App);
 - 应用 `nsh.json` 设 `"appearance": "system"`，运行时用 `setColorScheme("light" | "dark" | "system")`（从 `nsh` 导入）；`colorScheme()` 响应式读取当前外观。宿主 `nsh.json` 若锁死 `light`/`dark`，`setColorScheme()` 无效，必须改为 `"system"`。
 - Gallery 顶部提供「外观：系统 / 浅色 / 深色」切换与可见状态文案；shader 通过 `appearance` uniform 在亮色下减弱天光叠加、加深投影并保证表面亮度下限；暗色下在亮底图上施加亮度上限，保证白字/标签 AA。暗色默认首屏的材质观感保持原有暗色方向（对比度修正带来必要文字/按钮变化）。
 - **`glassMode` 默认 `hybrid` 且不持久化**；`GlassVariant` 是 `card`/`popup`/`chip` 的容器变体（默认 tint 与 renderScale），两者不要混淆。
-- token 分组、命名、合并、失败模式（`nsh check` TS2345 / `nsh package` 仅 warn / 运行时 undefined 与 uniform 警告）、版本化规则见 [`docs/theming.md`](docs/theming.md)。
+- token 分组、命名、合并、实际失败模式（`nsh check`/`nsh package` 均静默成功、运行时 warn once + 亮/暗安全回退、`assertGlassTokens()` 硬失败）、版本化规则见 [`docs/theming.md`](docs/theming.md)。
 
 ## 无 shader 降级
 

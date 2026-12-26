@@ -27,7 +27,7 @@ nsh test preview --trace    # 可选：观测 commit/mount 操作数（perf 行�
 ```
 
 - `nsh check` 0 错误证明库导入、token 名与预览应用一致；`nsh test preview` 覆盖 Gallery 渲染、三表面/亮暗切换、Dialog、GlassSwitch 旋钮/中心/标签/两侧轨道真实点击与 ≥44pt 命中、GlassButton 单一 testID/长标签自适应、GlassTabs/Switch 受控外部重置与 disabled、无 shader 降级亮→暗→亮响应式。
-- 在**第三方应用**中：先 `nsh add --path ../nsh-glass`（相对路径，避免绝对路径写进 lock；或发布后 `nsh add github:zsmatrix62/nsh-glass`）并合并 `theme.tokens.json` 到应用自带 `theme.json`（core 22 必需，建议 58 全量），设 `"appearance": "system"`，再在应用根运行 `nsh check` / `nsh test`。缺 `glass-*` token 时 `nsh check` 常以 TS2345 at `src/theme.ts` 暴露；`nsh package` 可能仅 warn 仍构建；运行时 `read()` 每缺失 token warn 一次并安全回退；可在启动/CI 调 `assertGlassTokens()` 硬校验。
+- 在**第三方应用**中：先 `nsh add --path ../nsh-glass`（相对路径，避免绝对路径写进 lock；或发布后 `nsh add github:zsmatrix62/nsh-glass`）并合并 `theme.tokens.json` 到应用自带 `theme.json`（core 22 必需，建议 58 全量），设 `"appearance": "system"`，再在应用根运行 `nsh check` / `nsh test`。`nsh check` 与 `nsh package --target web` 都不校验 `glass-*` token 完整性（缺失时均 exit 0、无警告）；运行时 `read()` 每缺失 token warn 一次 `[nsh-glass] missing theme token ...` 并按亮/暗安全回退；硬校验靠启动/CI 调 `assertGlassTokens()`（默认 core 22，`true` 全量 58）或 jq 对比 `theme.tokens.json`。
 
 ## 2. 打包与部署脚本
 

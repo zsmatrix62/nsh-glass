@@ -49,8 +49,8 @@
 来源记录：
 
 - `docs/verification/perf-20261226T151001Z.md`（`node scripts/verify-perf.mjs`，线上部署 URL）
-- `docs/verification/cdp-20261226T151646Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，60/60 PASS）
-- `docs/verification/pixels-20261226T151859Z.md`（`python3 scripts/verify-pixels.py`，32/32 PASS，基线已更新）
+- `docs/verification/cdp-20261226T153713Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，60/60 PASS，press-release 稳定版）
+- `docs/verification/pixels-20261226T153934Z.md`（`python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T153713Z`，32/32 PASS，输入为 `cdp-20261226T153713Z`）
 
 ### 4.1 打包体积（`.nsh/out/web/NSH Glass`）
 

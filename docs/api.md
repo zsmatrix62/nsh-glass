@@ -240,4 +240,4 @@ const example = GLASS_EXAMPLE_TOKENS;       // 36 项，可选合并
 assertGlassTokens();                        // 宿主启动/CI 自检 core；assertGlassTokens(true) 查全量
 ```
 
-> token 契约、缺 token 的三种失败模式（`nsh check` TS2345、`nsh package` warn 仍构建、运行时 undefined / uniform 警告）、版本化与 breaking 规则见 [`theming.md`](theming.md)。
+> token 契约、缺 token 的实际行为（`nsh check` 与 `nsh package` 均不报错/静默成功、运行时每个缺失 token warn 一次并按亮/暗安全回退、仅 `assertGlassTokens()` 硬失败）、版本化与 breaking 规则见 [`theming.md`](theming.md)。

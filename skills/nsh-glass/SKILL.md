@@ -31,7 +31,7 @@ description: 在 NSH 应用里接入和使用 nsh-glass 液态玻璃组件库—
    ```
    若目标 `theme.json` 没有 `cssVars.light/dark` 结构，先补成 `{ "cssVars": { "light": {}, "dark": {} } }` 再合并。合并后不要只保留一套。
 4. **设置外观**：目标应用 `nsh.json` 加 `"appearance": "system"`，`"theme": "theme.json"`。若锁定 `light`/`dark`，`setColorScheme` 无效；`nsh-glass/theme` 子路径导入已实测可用。
-5. **检查/自检**：`nsh check`（0 错误）与 `nsh test`（如已有测试）。缺 token 会在 check 阶段以 TS2345 at `src/theme.ts` 暴露；`nsh package` 可能仅 warn 仍构建；运行时 `read()` 每个缺失 token 只 warn 一次 `[nsh-glass] missing theme token ...` 并安全回退。宿主可在启动/CI 调 `assertGlassTokens()`（或 `assertGlassTokens(true)` 查全量）。
+5. **检查/自检**：`nsh check`（0 错误）与 `nsh test`（如已有测试）。注意 `nsh check` **不校验 glass token 完整性**（缺 token 仍 exit 0 且无警告），`nsh package --target web` 也静默成功（exit 0、无 token 警告）；运行时 `read()` 每个缺失 token 打印一次 `[nsh-glass] missing theme token ...` 并按 `colorScheme()` 安全回退。宿主必须在启动/CI 调 `assertGlassTokens()`（默认查 core 22，`assertGlassTokens(true)` 查全量 58）或用 jq 对比 `theme.tokens.json` 做硬校验。
 
 ## 最小用法
 
@@ -89,7 +89,7 @@ mount(App);
 
 ## 常见坑
 
-- **缺 token**：只合并 light 或忘记 dark → 切换外观时颜色缺失/异常；`nsh check` 会按应用 `theme.json` 校验 `token()` 名（常报 TS2345 at `src/theme.ts`），先合并 `theme.tokens.json`；`nsh package` 可能仅 warn 仍构建，运行时缺 token 会 warn 一次并安全回退，但请用 `assertGlassTokens()` 在 CI 硬校验。
+- **缺 token**：只合并 light 或忘记 dark → 切换外观时颜色回退/异常；`nsh check` 不校验 glass token 完整性（缺失仍 exit 0 且无警告），`nsh package` 也静默成功；运行时每个缺失 token warn 一次 `[nsh-glass] missing theme token ...` 并按亮/暗安全回退，但这不等于设计值。先合并 `theme.tokens.json`（至少 core 22），并用 `assertGlassTokens()`（默认 22、`true` 全量 58）或 jq 对比在 CI 硬校验。
 - **`appearance: system` 缺失**：`setColorScheme` 不生效，外观被锁死。
 - **测试位置**：若在 nsh-glass 仓库内加测试必须放 `preview/` 下根路径不行；第三方应用测试放应用自己的测试目录并由 `nsh test` 发现。
 - **别加白描边 / 别用 blur 冒充**：任何 1px 白边、外发光、整圈亮边都违背设计语言红线；静态 blur 只是无 shader 降级，且降级不是液态玻璃。
