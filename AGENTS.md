@@ -90,10 +90,10 @@ node scripts/verify-perf.mjs
 - **favicon 404**：Web 产物需 `scripts/build-preview.sh` 注入 `<link rel="icon" href="data:,">`；手写 `nsh package` 后直接部署会丢该注入。
 - **`<Each key>`**：列表用 `<Each>`/稳定 key；有状态控件不要放在动态分支或 `.map` 重建子树里。
 
-## 已修复问题（阶段 3d + 阶段 3g，供后续避免回归）
+## 已修复问题（阶段 3d + 阶段 3g + 阶段 3h，供后续避免回归）
 
 - `GlassSwitch`：点击旋钮/中心/标签/左右轨道全部通过（内部装饰层 `pointerEvents: none` + 外层 `role=switch` 行）；命中区 ≥44pt；Space/Enter 可切换；`on` 完全受控并清理 140ms timer。
-- 对比度（阶段 3d + 3g）：`verify-contrast.py` 修正 tint 归一化后 token/公式级 138/138 通过；`verify-cdp.mjs` 运行期真实渲染采样：页脚 36 组合最低 17.14、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮最低 **5.47**；阈值未放宽，基线已按阶段 3g 有意视觉变更更新。
-- 视觉复测（阶段 3g）：GButton 背景/字色 JSX 响应式读取 token；页脚置入玻璃 popup 底板；BackdropBar 用 `<If>` 响应式收起/展开；Avatar 首字母自定义 fallback 用 TXT；暗色 Tabs/Toggle 选中态改 ACCENT/ACCENT_INK、Tree 选中底色走 token；Carousel 分页/翻页与 Tree 焦点环补齐；关键交互目标补到 ≥44pt（唯一上游例外 `调整侧栏宽度`，见 CHANGELOG Known limitations）；`App.test.tsx` 8 tests 通过。
+- 对比度（阶段 3d + 3g + 3h）：`verify-contrast.py` 修正 tint 归一化后 token/公式级 138/138 通过；`verify-cdp.mjs` 运行期真实渲染采样：页脚 36 组合最低 17.13（逐条校验外观字色 `colorOk`）、全页 20 组合非禁用可见文字最低 4.61、GButton 7 按钮亮→暗→亮最低 **5.56**；阈值未放宽，基线已按阶段 3h 有意视觉变更更新。
+- 视觉复测（阶段 3g + 3h）：GButton 背景/字色 JSX 响应式读取 token；页脚置入玻璃 popup 底板；BackdropBar 用 `<If>` 响应式收起/展开，阶段 3h 把 9 个缩略图外层命中区做到 44×44（内层视觉 44×28）、收起外层 44×44（视觉 20×23）、展开外层 123×44（视觉胶囊 123×36），移动 Pagination 换行避免被卡片裁切；Avatar 首字母自定义 fallback 用 TXT；暗色 Tabs/Toggle 选中态改 ACCENT/ACCENT_INK、Tree 选中底色走 token；Carousel 分页/翻页与 Tree 焦点环补齐；关键交互目标补到 ≥44pt（唯一上游例外 `调整侧栏宽度`，见 CHANGELOG Known limitations）；`verify-cdp.mjs` 命中区审计按真实 overflow 裁剪覆盖 4 组合并加 24 个真实点击点，页脚记录逐条断言外观字色；`src/theme.ts` 安全回退 `glass-text`/`glass-button-text` 对齐亮/暗 token 新值；`App.test.tsx` 8 tests 通过。
 - 其它：Toast/页脚不被底栏遮挡；Tooltip/HoverCard 悬停可用；Sheet/AlertDialog 用玻璃 popup 材质；无 shader 降级响应式亮暗切换；焦点环与 disabled 全覆盖；`verify-cdp`/`verify-pixels`/`verify-contrast`/`verify-tokens`/`verify-perf` 全部 exit 0（记录见 `docs/verification/` 最新时间戳）。
 - 仍延后到 0.2 的项见 `CHANGELOG.md` Known limitations。

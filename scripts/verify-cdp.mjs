@@ -132,6 +132,13 @@ function contrastRatio(fg, bg) {
   const hi = Math.max(f, b), lo = Math.min(f, b);
   return (hi + 0.05) / (lo + 0.05);
 }
+const TOKEN_VARS = JSON.parse(fs.readFileSync(path.join(ROOT, 'theme.tokens.json'), 'utf8')).cssVars;
+const EXPECTED_FOOTER_COLOR = { light: TOKEN_VARS.light['glass-text'], dark: TOKEN_VARS.dark['glass-text'] };
+const colorKey = (value) => {
+  const c = parseCssColor(value);
+  return `${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])}`;
+};
+const sameColor = (a, b) => colorKey(a) === colorKey(b);
 function minContrastInRect(img, rect, fg) {
   const x0 = Math.max(0, Math.floor(rect[0]));
   const y0 = Math.max(0, Math.floor(rect[1]));
@@ -365,6 +372,31 @@ async function main() {
   const resetScrollTop = async () => {
     await evaluate(`(() => { const sc = document.querySelector('.nsh-scroll'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); return true; })()`);
     await sleep(300);
+  };
+  const appearanceSnapshot = () => evaluate(`(() => {
+    const sc = document.querySelector('.nsh-scroll');
+    const txt = sc ? sc.innerText : '';
+    const m = txt.match(/外观状态 · (浅色|深色) \\/ 选择 (系统|浅色|深色)/);
+    const el = document.querySelector('[data-testid="page-footer"]');
+    return { status: m ? m[0] : null, footerColor: el ? getComputedStyle(el).color : null };
+  })()`);
+  const ensureAppearance = async (appearanceKey, appearanceLabel) => {
+    const expected = EXPECTED_FOOTER_COLOR[appearanceKey];
+    let last = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await resetScrollTop();
+      if (attempt < 3) {
+        await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+      } else {
+        await evaluate(`(() => { const el = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === ${JSON.stringify('外观：' + appearanceLabel)}); if (el && el.click) el.click(); return true; })()`);
+      }
+      await sleep(320);
+      last = await appearanceSnapshot();
+      const statusOk = !!last.status && last.status.includes(`外观状态 · ${appearanceLabel} / 选择 ${appearanceLabel}`);
+      const colorOk = !!last.footerColor && sameColor(last.footerColor, expected);
+      if (statusOk && colorOk) return { ok: true, attempts: attempt + 1, expected, ...last };
+    }
+    return { ok: false, attempts: 4, expected, ...(last || {}) };
   };
 
   const clickAt = async (x, y, wait = 320) => {
@@ -647,12 +679,17 @@ async function main() {
     return allOk;
   };
 
-  const hitTargetChecks = async () => {
-    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  const auditHitTargetsAt = async (vp, appearanceKey, appearanceLabel) => {
+    currentViewport = vp;
+    await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
     await sleep(220);
     await send('Page.navigate', { url: opt.url });
-    await waitReady();
+    const ready = await waitReady();
+    if (!ready) throw new Error('hit-targets: page not ready at ' + vp.width + 'x' + vp.height);
     await resetScrollTop();
+    await ensureBarOpen();
+    const ensured = await ensureAppearance(appearanceKey, appearanceLabel);
+    check(`[命中区 ${vp.width}x${vp.height}/${appearanceKey}] 进入目标外观`, ensured.ok, `status=${ensured.status} color=${ensured.footerColor} expected=${ensured.expected}`);
     await ensureBarOpen();
     const items = await evaluate(`(() => {
       const sel = 'input,button,a[href],[role="button"],[role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="link"],[role="tree"],[role="treeitem"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="separator"],[tabindex="0"]';
@@ -679,12 +716,50 @@ async function main() {
         else if (nums.length === 2) { t = b = nums[0]; rr = l = nums[1]; }
         else if (nums.length === 3) { t = nums[0]; rr = l = nums[1]; b = nums[2]; }
         else if (nums.length >= 4) { t = nums[0]; rr = nums[1]; b = nums[2]; l = nums[3]; }
-        const effW = r.width + l + rr;
-        const effH = r.height + t + b;
+        let left = r.left - l, top = r.top - t, right = r.right + rr, bottom = r.bottom + b;
+        const clippedBy = new Set();
+        // 元素自身的 overflow hidden/clip 会裁掉 .nsh-slop::before 伸出元素矩形的部分
+        const selfHx = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+        const selfHy = cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+        if (selfHx) {
+          if (left < r.left || right > r.right) clippedBy.add('self-x');
+          left = Math.max(left, r.left); right = Math.min(right, r.right);
+        }
+        if (selfHy) {
+          if (top < r.top || bottom > r.bottom) clippedBy.add('self-y');
+          top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom);
+        }
+        // 祖先 overflow hidden/clip（如圆角玻璃容器）同样裁剪子元素命中区；
+        // overflow auto/scroll 容器是滚动区，不在此处缩放（元素可滚入视野）。
+        for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+          // 滚动容器与根容器只表示当前视口，不代表元素固有命中区，跳过（元素可滚入视野）
+          if (p.classList && (p.classList.contains('nsh-scroll') || p.classList.contains('nsh-root'))) break;
+          const ps = getComputedStyle(p);
+          const hx = ps.overflowX === 'hidden' || ps.overflowX === 'clip';
+          const hy = ps.overflowY === 'hidden' || ps.overflowY === 'clip';
+          if (!hx && !hy) continue;
+          const pr = p.getBoundingClientRect();
+          if (hx) {
+            const nl = Math.max(left, pr.left), nr = Math.min(right, pr.right);
+            if (nl !== left || nr !== right) clippedBy.add('ancestor-x');
+            left = nl; right = nr;
+          }
+          if (hy) {
+            const nt = Math.max(top, pr.top), nb = Math.min(bottom, pr.bottom);
+            if (nt !== top || nb !== bottom) clippedBy.add('ancestor-y');
+            top = nt; bottom = nb;
+          }
+        }
+        const effW = Math.max(0, right - left);
+        const effH = Math.max(0, bottom - top);
         out.push({
           label: el.getAttribute('aria-label') || (el.textContent || '').trim().slice(0, 30) || el.tagName,
-          tag: el.tagName, role: el.getAttribute('role'), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10],
-          slop: slopRaw.trim(), effective: [Math.round(effW * 10) / 10, Math.round(effH * 10) / 10],
+          tag: el.tagName, role: el.getAttribute('role'),
+          rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10],
+          slop: slopRaw.trim(),
+          rawEffective: [Math.round((r.width + l + rr) * 10) / 10, Math.round((r.height + t + b) * 10) / 10],
+          effective: [Math.round(effW * 10) / 10, Math.round(effH * 10) / 10],
+          clippedBy: [...clippedBy],
           ok: effW >= 44 && effH >= 44,
         });
       }
@@ -693,9 +768,143 @@ async function main() {
     const failures = items.filter((x) => !x.ok);
     const upstreamExceptions = failures.filter((x) => x.label === '调整侧栏宽度');
     const remaining = failures.filter((x) => x.label !== '调整侧栏宽度');
-    report.hitTargets = { total: items.length, passed: items.length - failures.length, failed: failures.length, upstreamExceptions, remaining, failures };
-    check('[命中区] 除已声明 nsh/base 上游例外外，非禁用交互节点有效尺寸 ≥44×44（含 hitSlop）', remaining.length === 0, `total=${items.length} passed=${items.length - failures.length} upstreamExceptions=${upstreamExceptions.length} remaining=${remaining.length} failures=${JSON.stringify(remaining.slice(0, 12))}`);
-    return remaining.length === 0;
+    const record = {
+      viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey,
+      total: items.length, passed: items.length - failures.length, failed: failures.length,
+      upstreamExceptions, remaining, failures,
+    };
+    check(`[命中区 ${vp.width}x${vp.height}/${appearanceKey}] 按 overflow 裁剪后真实有效命中区：除已声明 nsh/base 上游例外外 ≥44×44`, ensured.ok && remaining.length === 0, `total=${items.length} passed=${items.length - failures.length} upstreamExceptions=${upstreamExceptions.length} remaining=${remaining.length} failures=${JSON.stringify(remaining.slice(0, 12))}`);
+    return { ok: ensured.ok && remaining.length === 0, record };
+  };
+
+  const hitTargetChecks = async () => {
+    const results = [];
+    let allOk = true;
+    for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+      for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+        const res = await auditHitTargetsAt(vp, appearanceKey, appearanceLabel);
+        results.push(res.record);
+        allOk = allOk && res.ok;
+      }
+    }
+    report.hitTargets = results;
+    report.hitTargetsSummary = {
+      totalCombos: results.length,
+      allOk,
+      totalsByCombo: results.map((r) => ({ viewport: r.viewport, appearance: r.appearance, total: r.total, passed: r.passed, upstreamExceptions: r.upstreamExceptions.length, remaining: r.remaining.length })),
+    };
+    return allOk;
+  };
+
+  const hitClickChecks = async () => {
+    const results = [];
+    let allOk = true;
+    for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+      for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+        currentViewport = vp;
+        await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+        await sleep(220);
+        await send('Page.navigate', { url: opt.url });
+        const ready = await waitReady();
+        if (!ready) throw new Error('hit-clicks: page not ready at ' + vp.width + 'x' + vp.height);
+        await resetScrollTop();
+        await ensureBarOpen();
+        const ensured = await ensureAppearance(appearanceKey, appearanceLabel);
+        await ensureBarOpen();
+        const tag = `${vp.width}x${vp.height}/${appearanceKey}`;
+        const steps = [];
+        const record = (name, pass, detail) => {
+          steps.push({ name, pass, detail });
+          check(`[命中区真实点击 ${tag}] ${name}`, pass, detail);
+          allOk = allOk && pass;
+        };
+        const thumbInfo = (label) => evaluate(`(() => {
+          const el = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === ${JSON.stringify('切换底图：' + label)});
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          const vis = el.firstElementChild ? el.firstElementChild.getBoundingClientRect() : r;
+          return {
+            rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height },
+            visual: { left: vis.left, top: vis.top, right: vis.right, bottom: vis.bottom, width: vis.width, height: vis.height },
+            selected: el.getAttribute('aria-selected') === 'true',
+          };
+        })()`);
+        const selectedLabel = () => evaluate(`(() => {
+          const el = [...document.querySelectorAll('[aria-label]')].find((e) => (e.getAttribute('aria-label') || '').startsWith('切换底图：') && e.getAttribute('aria-selected') === 'true');
+          return el ? el.getAttribute('aria-label').replace('切换底图：', '') : null;
+        })()`);
+        const findUnselected = async (exclude) => {
+          for (const label of ['霞光雪山', '阳光森林', '星夜雪峰', '迷雾群山', '海岸航拍', '极光渐变']) {
+            if (label === exclude) continue;
+            const info = await thumbInfo(label);
+            if (info && !info.selected) return { label, info };
+          }
+          return null;
+        };
+        // 上外扩区：点击视觉缩略图上方 4px（在外层 44×44 按钮内）
+        const t1 = await findUnselected(null);
+        if (!t1) {
+          record('顶部外扩区点击切换底图', false, 'no unselected thumbnail');
+        } else {
+          const x = t1.info.visual.left + t1.info.visual.width / 2;
+          const y = t1.info.visual.top - 4;
+          const insideOuter = y >= t1.info.rect.top && y <= t1.info.rect.bottom;
+          await clickAt(x, y);
+          const after = await selectedLabel();
+          record('顶部外扩区点击切换底图', insideOuter && after === t1.label, `target=${t1.label} point=${x.toFixed(1)},${y.toFixed(1)} visualTop=${t1.info.visual.top.toFixed(1)} outerTop=${t1.info.rect.top.toFixed(1)} outerH=${t1.info.rect.height.toFixed(1)} -> ${after}`);
+        }
+        // 下外扩区：点击视觉缩略图下方 4px（在外层 44×44 按钮内）
+        const t2 = await findUnselected(t1 ? t1.label : null);
+        if (!t2) {
+          record('底部外扩区点击切换底图', false, 'no unselected thumbnail');
+        } else {
+          const x = t2.info.visual.left + t2.info.visual.width / 2;
+          const y = t2.info.visual.bottom + 4;
+          const insideOuter = y >= t2.info.rect.top && y <= t2.info.rect.bottom;
+          await clickAt(x, y);
+          const after = await selectedLabel();
+          record('底部外扩区点击切换底图', insideOuter && after === t2.label, `target=${t2.label} point=${x.toFixed(1)},${y.toFixed(1)} visualBottom=${t2.info.visual.bottom.toFixed(1)} outerBottom=${t2.info.rect.bottom.toFixed(1)} outerH=${t2.info.rect.height.toFixed(1)} -> ${after}`);
+        }
+        const rectOf = (label) => evaluate(`(() => {
+          const el = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label') === ${JSON.stringify(label)});
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        })()`);
+        const thumbCount = () => evaluate(`[...document.querySelectorAll('[aria-label]')].filter((e) => (e.getAttribute('aria-label') || '').startsWith('切换底图：')).length`);
+        // 收起：顶边 / 底边各一次真实点击；展开：底边 / 顶边各一次
+        for (const [cycle, cEdge, eEdge] of [[1, 'top', 'bottom'], [2, 'bottom', 'top']]) {
+          await ensureBarOpen();
+          const cr = await rectOf('收起底图栏');
+          if (!cr) {
+            record(`第 ${cycle} 轮收起按钮 ${cEdge} 边缘点击`, false, 'collapse button missing');
+            break;
+          }
+          const cx = cr.left + cr.width / 2;
+          const cy = cEdge === 'top' ? cr.top + 4 : cr.bottom - 4;
+          await clickAt(cx, cy);
+          const collapsedOk = (await hasLabel('展开底图栏')) && (await thumbCount()) === 0;
+          record(`收起按钮 ${cEdge} 边缘点击`, collapsedOk, `point=${cx.toFixed(1)},${cy.toFixed(1)} rect=${cr.width.toFixed(1)}x${cr.height.toFixed(1)} collapsed=${collapsedOk}`);
+          const er = await rectOf('展开底图栏');
+          if (!er) {
+            record(`第 ${cycle} 轮展开按钮 ${eEdge} 边缘点击`, false, 'expand button missing');
+            break;
+          }
+          const ex = er.left + er.width / 2;
+          const ey = eEdge === 'bottom' ? er.bottom - 4 : er.top + 4;
+          await clickAt(ex, ey);
+          const expandedOk = (await hasLabel('收起底图栏')) && (await thumbCount()) === 9;
+          record(`展开按钮 ${eEdge} 边缘点击`, expandedOk, `point=${ex.toFixed(1)},${ey.toFixed(1)} rect=${er.width.toFixed(1)}x${er.height.toFixed(1)} expanded=${expandedOk}`);
+        }
+        results.push({ viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey, ensured, steps });
+      }
+    }
+    report.hitClicks = results;
+    // 复位到桌面加载态，供后续阶段使用
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: opt.url });
+    await waitReady();
+    return allOk;
   };
 
   const gbuttonThemeChecks = async () => {
@@ -748,9 +957,14 @@ async function main() {
     await ensureBarOpen();
     const combos = [];
     for (const [appearanceKey, appearanceLabel] of [['light', '浅色'], ['dark', '深色']]) {
+      const ensured = await ensureAppearance(appearanceKey, appearanceLabel);
+      check(`[footer ${vp.width}x${vp.height}/${appearanceKey}] 进入目标外观（页脚字色=${ensured.footerColor}，期望 ${ensured.expected}）`, ensured.ok, `status=${ensured.status} color=${ensured.footerColor} expected=${ensured.expected} attempts=${ensured.attempts}`);
       for (const [surfaceKey, surfaceLabel] of [['hybrid', '混合'], ['liquid', '通透'], ['frosted', '磨砂']]) {
         await resetScrollTop();
-        await pressLabel(`外观：${appearanceLabel}`, { scroll: false });
+        const appNow = await ensureAppearance(appearanceKey, appearanceLabel);
+        if (!appNow.ok) {
+          check(`[footer ${appearanceKey}/${surfaceKey}/${vp.width}x${vp.height}] 页脚对比循环前外观为目标值`, false, JSON.stringify(appNow));
+        }
         await pressLabel(`表面：${surfaceLabel}`, { scroll: false });
         await sleep(250);
         for (const [bgKey, bgLabel] of [['aurora', '极光渐变'], ['forest', '阳光森林'], ['snowpeak', '星夜雪峰']]) {
@@ -785,20 +999,25 @@ async function main() {
           const fg = parseCssColor(meta.color);
           const res = minContrastInRect(img, [0, 0, img.width, img.height], fg);
           const ratio = Number(res.ratio.toFixed(2));
-          const entry = { viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey, surface: surfaceKey, background: bgKey, color: meta.color, minRatio: ratio, worstBg: res.bg, visible: meta.visible, aboveBar: meta.aboveBar };
+          const expectedColor = EXPECTED_FOOTER_COLOR[appearanceKey];
+          const colorOk = sameColor(meta.color, expectedColor);
+          const entry = { viewport: `${vp.width}x${vp.height}`, appearance: appearanceKey, surface: surfaceKey, background: bgKey, color: meta.color, expectedColor, colorOk, minRatio: ratio, worstBg: res.bg, visible: meta.visible, aboveBar: meta.aboveBar };
           report.footerContrast.push(entry);
           combos.push(entry);
-          check(`[footer ${appearanceKey}/${surfaceKey}/${bgKey}/${vp.width}x${vp.height}] 页脚 10.5px 文字按实际合成背景 ≥4.5`, ratio >= 4.5 && meta.visible && meta.aboveBar, `min=${ratio} bg=${JSON.stringify(res.bg)} visible=${meta.visible} aboveBar=${meta.aboveBar}`);
+          check(`[footer ${appearanceKey}/${surfaceKey}/${bgKey}/${vp.width}x${vp.height}] 页脚 10.5px 文字按实际合成背景 ≥4.5 且字色对应外观`, ratio >= 4.5 && meta.visible && meta.aboveBar && colorOk, `min=${ratio} color=${meta.color} expected=${expectedColor} colorOk=${colorOk} bg=${JSON.stringify(res.bg)} visible=${meta.visible} aboveBar=${meta.aboveBar}`);
         }
       }
     }
+    const expectedCount = 18;
+    const colorMismatches = combos.filter((c) => !c.colorOk);
+    check(`[footer ${vp.width}x${vp.height}] 18 条页脚记录外观与字色逐一对应`, combos.length === expectedCount && colorMismatches.length === 0, `count=${combos.length} expected=${expectedCount} mismatches=${JSON.stringify(colorMismatches.map((c) => ({ appearance: c.appearance, surface: c.surface, background: c.background, color: c.color, expectedColor: c.expectedColor })))}`);
     await resetScrollTop();
     await pressLabel('外观：浅色', { scroll: false });
     await pressLabel('表面：混合', { scroll: false });
     await ensureBarOpen();
     await pressLabel('切换底图：极光渐变', { scroll: false });
     await resetScrollTop();
-    return combos.every((c) => c.minRatio >= 4.5 && c.visible && c.aboveBar);
+    return combos.every((c) => c.minRatio >= 4.5 && c.visible && c.aboveBar && c.colorOk);
   };
 
   const renderedContrastChecks = async () => {
@@ -878,7 +1097,10 @@ async function main() {
       await sleep(220);
       await resetScrollTop();
       await ensureBarOpen();
-      await pressLabel(`外观：${combo.appearanceLabel}`, { scroll: false });
+      const comboAppearance = await ensureAppearance(combo.appearanceKey, combo.appearanceLabel);
+      if (!comboAppearance.ok) {
+        check(`${label} 进入目标外观`, false, JSON.stringify(comboAppearance));
+      }
       await pressLabel(`表面：${combo.surfaceLabel}`, { scroll: false });
       await ensureBarOpen();
       await pressLabel(`切换底图：${combo.bgLabel}`, { scroll: false });
@@ -1159,9 +1381,13 @@ async function main() {
   phase = 'focus-scan';
   if (process.env.VERIFY_CDP_SKIP_FOCUS !== '1') await focusScanChecks();
 
-  // P1-4 命中区审计（全部非禁用交互节点，含 hitSlop）
+  // P1-4 命中区审计（全部非禁用交互节点，含 hitSlop 与 overflow 裁剪后真实有效区）
   phase = 'hit-targets';
   if (process.env.VERIFY_CDP_SKIP_HIT !== '1') await hitTargetChecks();
+
+  // P1-A 真实点击验证：缩略图上下外扩区、收起/展开按钮边缘（桌面/移动 × 亮/暗）
+  phase = 'hit-clicks';
+  if (process.env.VERIFY_CDP_SKIP_HIT !== '1') await hitClickChecks();
 
   // P0-1 GButton 运行期主题响应（浅→深→浅）
   phase = 'gbutton-theme';

@@ -114,7 +114,8 @@ const fallbackFor = (name: string): string => {
   if (name.startsWith("glass-text") || name.startsWith("glass-button-text")) {
     if (name === "glass-text-faint") return light ? "rgb(14,22,36)" : "rgb(230,239,255)";
     if (name === "glass-text-sub" || name === "glass-button-text-ghost") return light ? "rgb(12,20,32)" : "rgb(237,243,255)";
-    return light ? "rgba(14,20,31,1)" : "rgba(243,247,255,1)";
+    if (name === "glass-button-text") return light ? "rgb(8,16,26)" : "rgb(255,255,255)";
+    return light ? "rgb(11,17,28)" : "rgb(243,247,255)";
   }
   if (name === "glass-switch-on") return light ? "rgba(29,95,214,1)" : "rgba(50,145,255,1)";
   if (name === "glass-switch-on-hair") return light ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.28)";

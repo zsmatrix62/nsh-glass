@@ -1,0 +1,1351 @@
+{
+  "timestamp": "2026-12-26T18:57:24.471Z",
+  "command": "node scripts/verify-perf.mjs --url https://proto.eeerr.cc/nsh-glass/",
+  "url": "https://proto.eeerr.cc/nsh-glass/",
+  "machine": {
+    "platform": "linux 7.0.0-29-generic x64",
+    "cpus": 8,
+    "cpuModel": "Intel(R) Xeon(R) Platinum",
+    "loadavgStart": [
+      1.04,
+      1.7,
+      1.69
+    ],
+    "loadavgEnd": [
+      0.78,
+      1.56,
+      1.64
+    ]
+  },
+  "caveats": [
+    "无头 Chrome 使用 SwiftShader 软件渲染（--disable-gpu），其帧间隔与 shader 耗时不代表真机 GPU。",
+    "本机为共享开发机，loadavg 会影响计时；结果只用于同机复跑对比，不跨机器比较。",
+    "nsh test --trace 记录的是引擎 commit/mount 操作数与 µs，不是屏幕帧率；真实手感需真机 `NSH_FPS=1 nsh run preview/App.tsx --fps` 或交互录屏。",
+    "verify-cdp 截图与 verify-pixels 差异度用于回归；不能用软件渲染下的单帧时间推断 60fps。"
+  ],
+  "bundle": {
+    "appDir": ".nsh/out/web/NSH Glass",
+    "files": 127,
+    "totalBytes": 18521417,
+    "gzipEstimateBytes": 12348306,
+    "wasm": [
+      {
+        "file": "nsh.252d394aa6.wasm",
+        "bytes": 7609349,
+        "compressedBytes": 2000234
+      }
+    ],
+    "topFiles": [
+      {
+        "file": "nsh.252d394aa6.wasm",
+        "bytes": 7609349,
+        "gzipBytes": null,
+        "compressedBytes": 2000234
+      },
+      {
+        "file": "nsh.252d394aa6.wasm.gz",
+        "bytes": 2392514,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "nsh.252d394aa6.wasm.br",
+        "bytes": 2000234,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "nsh-syntaxes.ea0da56d04.bin",
+        "bytes": 921717,
+        "gzipBytes": null,
+        "compressedBytes": 812940
+      },
+      {
+        "file": "nsh-syntaxes.ea0da56d04.bin.gz",
+        "bytes": 833107,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "nsh-syntaxes.ea0da56d04.bin.br",
+        "bytes": 812940,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "assets/assets/bg-forest.25cb1aabbb.jpg",
+        "bytes": 547645,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "assets/assets/bg-hills.a4a40e5163.jpg",
+        "bytes": 509995,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "assets/assets/bg-city.9f444c5355.jpg",
+        "bytes": 476182,
+        "gzipBytes": null,
+        "compressedBytes": null
+      },
+      {
+        "file": "assets/assets/bg-snowpeak.dcd4b6e26e.jpg",
+        "bytes": 294360,
+        "gzipBytes": null,
+        "compressedBytes": null
+      }
+    ]
+  },
+  "trace": {
+    "testsSummary": "✓ 8 tests: 8 passed, 0 failed (23.2s)",
+    "bundleLine": "✓ Bundled preview/App.tsx (183871 B in 46.3 ms)",
+    "firstFrame": {
+      "evalUs": 4107,
+      "totalUs": 14798
+    },
+    "initialCommit": {
+      "ops": 4354,
+      "us": 39302,
+      "listJsUs": 5345,
+      "mountItems": 4744,
+      "nodes": 1105,
+      "turnUs": null,
+      "eventJsUs": null
+    },
+    "selectedSteps": {
+      "open(preview/App.tsx)": {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 39302,
+          "listJsUs": 5345,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      "press(确认操作)": {
+        "step": "press(确认操作)",
+        "items": 23,
+        "commit": {
+          "ops": 5,
+          "us": 106,
+          "listJsUs": 19,
+          "mountItems": 23,
+          "nodes": 1105
+        },
+        "turnUs": 136,
+        "eventJsUs": null
+      },
+      "press(切换底图：霞光雪山)": {
+        "step": "press(切换底图：霞光雪山)",
+        "items": 111,
+        "commit": {
+          "ops": 102,
+          "us": 520,
+          "listJsUs": 6,
+          "mountItems": 111,
+          "nodes": 1037
+        },
+        "turnUs": 573,
+        "eventJsUs": 335
+      },
+      "press(切换底图：极光渐变)": {
+        "step": "press(切换底图：极光渐变)",
+        "items": 316,
+        "commit": {
+          "ops": 232,
+          "us": 801,
+          "listJsUs": 4,
+          "mountItems": 316,
+          "nodes": 1105
+        },
+        "turnUs": 863,
+        "eventJsUs": 560
+      },
+      "press(分段：月)": {
+        "step": "press(分段：月)",
+        "items": 21,
+        "commit": {
+          "ops": 11,
+          "us": 411,
+          "listJsUs": 186,
+          "mountItems": 21,
+          "nodes": 1105
+        },
+        "turnUs": 496,
+        "eventJsUs": null
+      },
+      "press(表面：磨砂)": {
+        "step": "press(表面：磨砂)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 244,
+          "listJsUs": 3,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 292,
+        "eventJsUs": 411
+      },
+      "press(表面：通透)": {
+        "step": "press(表面：通透)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 236,
+          "listJsUs": 2,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 317,
+        "eventJsUs": 383
+      },
+      "press(表面：混合)": {
+        "step": "press(表面：混合)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 245,
+          "listJsUs": 2,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 291,
+        "eventJsUs": 358
+      },
+      "press(外观：浅色)": {
+        "step": "press(外观：浅色)",
+        "items": 28,
+        "commit": {
+          "ops": 11,
+          "us": 155,
+          "listJsUs": 4,
+          "mountItems": 28,
+          "nodes": 1105
+        },
+        "turnUs": 189,
+        "eventJsUs": 118
+      },
+      "press(外观：深色)": {
+        "step": "press(外观：深色)",
+        "items": 563,
+        "commit": {
+          "ops": 649,
+          "us": 4307,
+          "listJsUs": 11,
+          "mountItems": 563,
+          "nodes": 1105
+        },
+        "turnUs": 4422,
+        "eventJsUs": 4143
+      },
+      "press(打开 Dialog)": {
+        "step": "press(打开 Dialog)",
+        "items": 77,
+        "commit": {
+          "ops": 87,
+          "us": 1449,
+          "listJsUs": 597,
+          "mountItems": 77,
+          "nodes": 1117
+        },
+        "turnUs": 1511,
+        "eventJsUs": null
+      }
+    },
+    "stepCount": 62,
+    "commitCount": 62,
+    "selectedStepCount": 11,
+    "allSteps": [
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 39302,
+          "listJsUs": 5345,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(确认操作)",
+        "items": 23,
+        "commit": {
+          "ops": 5,
+          "us": 106,
+          "listJsUs": 19,
+          "mountItems": 23,
+          "nodes": 1105
+        },
+        "turnUs": 136,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(次要操作)",
+        "items": 23,
+        "commit": {
+          "ops": 5,
+          "us": 83,
+          "listJsUs": 12,
+          "mountItems": 23,
+          "nodes": 1105
+        },
+        "turnUs": 119,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(保存更改)",
+        "items": 11,
+        "commit": {
+          "ops": 1,
+          "us": 199,
+          "listJsUs": 25,
+          "mountItems": 11,
+          "nodes": 1105
+        },
+        "turnUs": 237,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(切换底图：霞光雪山)",
+        "items": 111,
+        "commit": {
+          "ops": 102,
+          "us": 520,
+          "listJsUs": 6,
+          "mountItems": 111,
+          "nodes": 1037
+        },
+        "turnUs": 573,
+        "eventJsUs": 335
+      },
+      {
+        "step": "press(切换底图：极光渐变)",
+        "items": 316,
+        "commit": {
+          "ops": 232,
+          "us": 801,
+          "listJsUs": 4,
+          "mountItems": 316,
+          "nodes": 1105
+        },
+        "turnUs": 863,
+        "eventJsUs": 560
+      },
+      {
+        "step": "press(分段：月)",
+        "items": 21,
+        "commit": {
+          "ops": 11,
+          "us": 411,
+          "listJsUs": 186,
+          "mountItems": 21,
+          "nodes": 1105
+        },
+        "turnUs": 496,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(夜间模式 · 开)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 165,
+          "listJsUs": 3,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 206,
+        "eventJsUs": 151
+      },
+      {
+        "step": "press(夜间模式 · 开)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 39,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 142,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(隔空投送 · 关)",
+        "items": 17,
+        "commit": {
+          "ops": 6,
+          "us": 148,
+          "listJsUs": 2,
+          "mountItems": 17,
+          "nodes": 1105
+        },
+        "turnUs": 194,
+        "eventJsUs": 141
+      },
+      {
+        "step": "press(隔空投送 · 关)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 26,
+          "listJsUs": 1,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 128,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(复制文本)",
+        "items": 11,
+        "commit": {
+          "ops": 1,
+          "us": 125,
+          "listJsUs": 33,
+          "mountItems": 11,
+          "nodes": 1105
+        },
+        "turnUs": 156,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(分享链接)",
+        "items": 11,
+        "commit": {
+          "ops": 1,
+          "us": 109,
+          "listJsUs": 26,
+          "mountItems": 11,
+          "nodes": 1105
+        },
+        "turnUs": 142,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(表面：磨砂)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 244,
+          "listJsUs": 3,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 292,
+        "eventJsUs": 411
+      },
+      {
+        "step": "press(表面：通透)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 236,
+          "listJsUs": 2,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 317,
+        "eventJsUs": 383
+      },
+      {
+        "step": "press(表面：混合)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 245,
+          "listJsUs": 2,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 291,
+        "eventJsUs": 358
+      },
+      {
+        "step": "press(外观：浅色)",
+        "items": 28,
+        "commit": {
+          "ops": 11,
+          "us": 155,
+          "listJsUs": 4,
+          "mountItems": 28,
+          "nodes": 1105
+        },
+        "turnUs": 189,
+        "eventJsUs": 118
+      },
+      {
+        "step": "press(外观：深色)",
+        "items": 563,
+        "commit": {
+          "ops": 649,
+          "us": 4307,
+          "listJsUs": 11,
+          "mountItems": 563,
+          "nodes": 1105
+        },
+        "turnUs": 4422,
+        "eventJsUs": 4143
+      },
+      {
+        "step": "press(外观：系统)",
+        "items": 563,
+        "commit": {
+          "ops": 649,
+          "us": 4369,
+          "listJsUs": 12,
+          "mountItems": 563,
+          "nodes": 1105
+        },
+        "turnUs": 4446,
+        "eventJsUs": 4508
+      },
+      {
+        "step": "setColorScheme(dark)",
+        "items": 558,
+        "commit": {
+          "ops": 642,
+          "us": 4368,
+          "listJsUs": 6,
+          "mountItems": 558,
+          "nodes": 1105
+        },
+        "turnUs": 4456,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(打开 Dialog)",
+        "items": 77,
+        "commit": {
+          "ops": 87,
+          "us": 1449,
+          "listJsUs": 597,
+          "mountItems": 77,
+          "nodes": 1117
+        },
+        "turnUs": 1511,
+        "eventJsUs": null
+      },
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 33142,
+          "listJsUs": 5150,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": 8
+      },
+      {
+        "step": "press(确认操作)",
+        "items": 23,
+        "commit": {
+          "ops": 5,
+          "us": 128,
+          "listJsUs": 35,
+          "mountItems": 23,
+          "nodes": 1105
+        },
+        "turnUs": 166,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(分段：月)",
+        "items": 21,
+        "commit": {
+          "ops": 11,
+          "us": 467,
+          "listJsUs": 235,
+          "mountItems": 21,
+          "nodes": 1105
+        },
+        "turnUs": 527,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(夜间模式 · 开)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 135,
+          "listJsUs": 2,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 210,
+        "eventJsUs": 138
+      },
+      {
+        "step": "press(夜间模式 · 开)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 26,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 137,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(表面：通透)",
+        "items": 46,
+        "commit": {
+          "ops": 30,
+          "us": 256,
+          "listJsUs": 3,
+          "mountItems": 46,
+          "nodes": 1105
+        },
+        "turnUs": 387,
+        "eventJsUs": 427
+      },
+      {
+        "step": "press(打开 Dialog)",
+        "items": 77,
+        "commit": {
+          "ops": 87,
+          "us": 1245,
+          "listJsUs": 549,
+          "mountItems": 77,
+          "nodes": 1117
+        },
+        "turnUs": 1376,
+        "eventJsUs": null
+      },
+      {
+        "step": "setColorScheme(dark)",
+        "items": 568,
+        "commit": {
+          "ops": 653,
+          "us": 4140,
+          "listJsUs": 5,
+          "mountItems": 568,
+          "nodes": 1117
+        },
+        "turnUs": 4222,
+        "eventJsUs": 8
+      },
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 32722,
+          "listJsUs": 5112,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 40, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 158,
+          "listJsUs": 2,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 197,
+        "eventJsUs": 164
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 40, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 35,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 134,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 16, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 164,
+          "listJsUs": 3,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 204,
+        "eventJsUs": 139
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 16, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 34,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 130,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 28, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 139,
+          "listJsUs": 3,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 182,
+        "eventJsUs": 147
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 28, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 43,
+          "listJsUs": 3,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 140,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 86, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 154,
+          "listJsUs": 4,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 203,
+        "eventJsUs": 136
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 86, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 34,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 135,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 6, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 187,
+          "listJsUs": 17,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 231,
+        "eventJsUs": 157
+      },
+      {
+        "step": "press(label:夜间模式 · 开, 6, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 36,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 137,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 50, 22)",
+        "items": 18,
+        "commit": {
+          "ops": 6,
+          "us": 162,
+          "listJsUs": 2,
+          "mountItems": 18,
+          "nodes": 1105
+        },
+        "turnUs": 202,
+        "eventJsUs": 139
+      },
+      {
+        "step": "press(label:夜间模式 · 关, 50, 22)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 44,
+          "listJsUs": 2,
+          "mountItems": 1,
+          "nodes": 1105
+        },
+        "turnUs": 151,
+        "eventJsUs": null
+      },
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4621,
+        "commit": {
+          "ops": 4178,
+          "us": 25036,
+          "listJsUs": 4625,
+          "mountItems": 4621,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "setColorScheme(dark)",
+        "items": 519,
+        "commit": {
+          "ops": 622,
+          "us": 3777,
+          "listJsUs": 6,
+          "mountItems": 519,
+          "nodes": 1105
+        },
+        "turnUs": 3892,
+        "eventJsUs": null
+      },
+      {
+        "step": "setColorScheme(light)",
+        "items": 519,
+        "commit": {
+          "ops": 622,
+          "us": 4002,
+          "listJsUs": 6,
+          "mountItems": 519,
+          "nodes": 1105
+        },
+        "turnUs": 4083,
+        "eventJsUs": null
+      },
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 33629,
+          "listJsUs": 5503,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "setColorScheme(dark)",
+        "items": 558,
+        "commit": {
+          "ops": 642,
+          "us": 4199,
+          "listJsUs": 6,
+          "mountItems": 558,
+          "nodes": 1105
+        },
+        "turnUs": 4282,
+        "eventJsUs": null
+      },
+      {
+        "step": "setColorScheme(light)",
+        "items": 558,
+        "commit": {
+          "ops": 642,
+          "us": 4429,
+          "listJsUs": 6,
+          "mountItems": 558,
+          "nodes": 1105
+        },
+        "turnUs": 4524,
+        "eventJsUs": null
+      },
+      {
+        "step": "open(preview/App.tsx)",
+        "items": 4744,
+        "commit": {
+          "ops": 4354,
+          "us": 32463,
+          "listJsUs": 5018,
+          "mountItems": 4744,
+          "nodes": 1105
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(label:收起底图栏)",
+        "items": 98,
+        "commit": {
+          "ops": 91,
+          "us": 690,
+          "listJsUs": 175,
+          "mountItems": 98,
+          "nodes": 1078
+        },
+        "turnUs": 756,
+        "eventJsUs": 416
+      },
+      {
+        "step": "press(label:展开底图栏)",
+        "items": 202,
+        "commit": {
+          "ops": 210,
+          "us": 853,
+          "listJsUs": 103,
+          "mountItems": 202,
+          "nodes": 1105
+        },
+        "turnUs": 921,
+        "eventJsUs": 657
+      },
+      {
+        "step": "open(preview/LibraryFixture.tsx)",
+        "items": 440,
+        "commit": {
+          "ops": 525,
+          "us": 9830,
+          "listJsUs": 484,
+          "mountItems": 440,
+          "nodes": 75
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部重置分段到日)",
+        "items": 16,
+        "commit": {
+          "ops": 11,
+          "us": 352,
+          "listJsUs": 181,
+          "mountItems": 16,
+          "nodes": 75
+        },
+        "turnUs": 459,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(分段：月)",
+        "items": 16,
+        "commit": {
+          "ops": 11,
+          "us": 386,
+          "listJsUs": 163,
+          "mountItems": 16,
+          "nodes": 75
+        },
+        "turnUs": 455,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部重置分段到周)",
+        "items": 16,
+        "commit": {
+          "ops": 11,
+          "us": 388,
+          "listJsUs": 169,
+          "mountItems": 16,
+          "nodes": 75
+        },
+        "turnUs": 454,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部设置开关关)",
+        "items": 14,
+        "commit": {
+          "ops": 7,
+          "us": 248,
+          "listJsUs": 127,
+          "mountItems": 14,
+          "nodes": 75
+        },
+        "turnUs": 297,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部设置开关关)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 19,
+          "listJsUs": 1,
+          "mountItems": 1,
+          "nodes": 75
+        },
+        "turnUs": 121,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部设置开关开)",
+        "items": 14,
+        "commit": {
+          "ops": 7,
+          "us": 326,
+          "listJsUs": 134,
+          "mountItems": 14,
+          "nodes": 75
+        },
+        "turnUs": 377,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(外部设置开关开)",
+        "items": 1,
+        "commit": {
+          "ops": 1,
+          "us": 27,
+          "listJsUs": 3,
+          "mountItems": 1,
+          "nodes": 75
+        },
+        "turnUs": 138,
+        "eventJsUs": null
+      },
+      {
+        "step": "open(preview/LibraryFixture.tsx)",
+        "items": 440,
+        "commit": {
+          "ops": 525,
+          "us": 9321,
+          "listJsUs": 474,
+          "mountItems": 440,
+          "nodes": 75
+        },
+        "turnUs": null,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(确认)",
+        "items": 9,
+        "commit": {
+          "ops": 5,
+          "us": 73,
+          "listJsUs": 16,
+          "mountItems": 9,
+          "nodes": 75
+        },
+        "turnUs": 101,
+        "eventJsUs": null
+      },
+      {
+        "step": "press(可用动作)",
+        "items": 5,
+        "commit": {
+          "ops": 1,
+          "us": 48,
+          "listJsUs": 13,
+          "mountItems": 5,
+          "nodes": 75
+        },
+        "turnUs": 68,
+        "eventJsUs": null
+      }
+    ],
+    "rawTraceTail": [
+      "   ShaderInput { id: 58 }",
+      "   ShaderInput { id: 68 }",
+      "   ShaderInput { id: 152 }",
+      "",
+      "perf turn: 68µs (timers and tasks 2µs)",
+      "✓ Preview/Library.test.tsx › GlassButton keeps a single testID and grows for long labels; disabled does not fire (21ms)",
+      "✓ 8 tests: 8 passed, 0 failed (23.2s)",
+      ""
+    ]
+  },
+  "cdp": {
+    "chrome": "Chrome/158.0.8127.36",
+    "headlessFlags": [
+      "--headless=new",
+      "--disable-gpu"
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "readyApproxMs": 3644,
+    "navigation": {
+      "timeOrigin": 1798311472064.5,
+      "domContentLoadedMs": 51.4,
+      "loadEventMs": 53.9,
+      "responseEndMs": 23.7,
+      "resources": [
+        {
+          "name": "/nsh-glass/nsh.06d725f4ad.js",
+          "initiatorType": "other",
+          "durationMs": 16.9,
+          "transferSize": 97943,
+          "encodedBodySize": 97643,
+          "decodedBodySize": 290885
+        },
+        {
+          "name": "/nsh-glass/nsh-prefetch.ff4f135702.js",
+          "initiatorType": "script",
+          "durationMs": 6.1,
+          "transferSize": 925,
+          "encodedBodySize": 625,
+          "decodedBodySize": 974
+        },
+        {
+          "name": "/nsh-glass/nsh-page.13ca3bf84b.css",
+          "initiatorType": "link",
+          "durationMs": 4.8,
+          "transferSize": 1185,
+          "encodedBodySize": 885,
+          "decodedBodySize": 1791
+        },
+        {
+          "name": "/nsh-glass/nsh-start.c2514b10c2.js",
+          "initiatorType": "script",
+          "durationMs": 7.5,
+          "transferSize": 3251,
+          "encodedBodySize": 2951,
+          "decodedBodySize": 6834
+        },
+        {
+          "name": "/nsh-glass/nsh.252d394aa6.wasm",
+          "initiatorType": "fetch",
+          "durationMs": 1598.4,
+          "transferSize": 2461587,
+          "encodedBodySize": 2461287,
+          "decodedBodySize": 7609349
+        },
+        {
+          "name": "/nsh-glass/app.720458650c.js",
+          "initiatorType": "fetch",
+          "durationMs": 13.4,
+          "transferSize": 28808,
+          "encodedBodySize": 28508,
+          "decodedBodySize": 108044
+        },
+        {
+          "name": "/nsh-glass/manifest.webmanifest",
+          "initiatorType": "link",
+          "durationMs": 11.6,
+          "transferSize": 526,
+          "encodedBodySize": 226,
+          "decodedBodySize": 226
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/runtime.js",
+          "initiatorType": "script",
+          "durationMs": 9.9,
+          "transferSize": 4717,
+          "encodedBodySize": 4417,
+          "decodedBodySize": 9835
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/page.js",
+          "initiatorType": "script",
+          "durationMs": 3.7,
+          "transferSize": 1293,
+          "encodedBodySize": 993,
+          "decodedBodySize": 1899
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/rewrite.js",
+          "initiatorType": "script",
+          "durationMs": 3.8,
+          "transferSize": 1148,
+          "encodedBodySize": 848,
+          "decodedBodySize": 1380
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-mountain.4bb34e0371.jpg",
+          "initiatorType": "img",
+          "durationMs": 20.3,
+          "transferSize": 202122,
+          "encodedBodySize": 201822,
+          "decodedBodySize": 201822
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-desert.54e8039f11.jpg",
+          "initiatorType": "img",
+          "durationMs": 15.7,
+          "transferSize": 105869,
+          "encodedBodySize": 105569,
+          "decodedBodySize": 105569
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-ocean.86f99eff1c.jpg",
+          "initiatorType": "img",
+          "durationMs": 455.6,
+          "transferSize": 289147,
+          "encodedBodySize": 288847,
+          "decodedBodySize": 288847
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-snowpeak.dcd4b6e26e.jpg",
+          "initiatorType": "img",
+          "durationMs": 456,
+          "transferSize": 294660,
+          "encodedBodySize": 294360,
+          "decodedBodySize": 294360
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-forest.25cb1aabbb.jpg",
+          "initiatorType": "img",
+          "durationMs": 1103.5,
+          "transferSize": 547945,
+          "encodedBodySize": 547645,
+          "decodedBodySize": 547645
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-city.9f444c5355.jpg",
+          "initiatorType": "img",
+          "durationMs": 888.6,
+          "transferSize": 476482,
+          "encodedBodySize": 476182,
+          "decodedBodySize": 476182
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-beach.fa03738736.jpg",
+          "initiatorType": "img",
+          "durationMs": 240.2,
+          "transferSize": 194971,
+          "encodedBodySize": 194671,
+          "decodedBodySize": 194671
+        },
+        {
+          "name": "/nsh-glass/assets/assets/bg-hills.a4a40e5163.jpg",
+          "initiatorType": "img",
+          "durationMs": 1102.4,
+          "transferSize": 510295,
+          "encodedBodySize": 509995,
+          "decodedBodySize": 509995
+        }
+      ],
+      "wasmResources": [
+        {
+          "name": "/nsh-glass/nsh.06d725f4ad.js",
+          "initiatorType": "other",
+          "durationMs": 16.9,
+          "transferSize": 97943,
+          "encodedBodySize": 97643,
+          "decodedBodySize": 290885
+        },
+        {
+          "name": "/nsh-glass/nsh-prefetch.ff4f135702.js",
+          "initiatorType": "script",
+          "durationMs": 6.1,
+          "transferSize": 925,
+          "encodedBodySize": 625,
+          "decodedBodySize": 974
+        },
+        {
+          "name": "/nsh-glass/nsh-start.c2514b10c2.js",
+          "initiatorType": "script",
+          "durationMs": 7.5,
+          "transferSize": 3251,
+          "encodedBodySize": 2951,
+          "decodedBodySize": 6834
+        },
+        {
+          "name": "/nsh-glass/nsh.252d394aa6.wasm",
+          "initiatorType": "fetch",
+          "durationMs": 1598.4,
+          "transferSize": 2461587,
+          "encodedBodySize": 2461287,
+          "decodedBodySize": 7609349
+        },
+        {
+          "name": "/nsh-glass/app.720458650c.js",
+          "initiatorType": "fetch",
+          "durationMs": 13.4,
+          "transferSize": 28808,
+          "encodedBodySize": 28508,
+          "decodedBodySize": 108044
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/runtime.js",
+          "initiatorType": "script",
+          "durationMs": 9.9,
+          "transferSize": 4717,
+          "encodedBodySize": 4417,
+          "decodedBodySize": 9835
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/page.js",
+          "initiatorType": "script",
+          "durationMs": 3.7,
+          "transferSize": 1293,
+          "encodedBodySize": 993,
+          "decodedBodySize": 1899
+        },
+        {
+          "name": "/nsh-glass/browser.81f6cef1c8/rewrite.js",
+          "initiatorType": "script",
+          "durationMs": 3.8,
+          "transferSize": 1148,
+          "encodedBodySize": 848,
+          "decodedBodySize": 1380
+        }
+      ],
+      "canvasCount": 20,
+      "innerWidth": 1280,
+      "innerHeight": 900
+    },
+    "rafDuringInteraction": {
+      "frames": 24,
+      "durationMs": 1692,
+      "meanMs": 70.83,
+      "medianMs": 16.7,
+      "p90Ms": 233.3,
+      "p99Ms": 233.4,
+      "maxMs": 233.4,
+      "deltas": [
+        16.7,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        33.4,
+        16.7,
+        16.6,
+        233.4,
+        233.3,
+        233.2,
+        233.4,
+        233.3,
+        216.7
+      ]
+    }
+  },
+  "errors": [],
+  "ok": true
+}

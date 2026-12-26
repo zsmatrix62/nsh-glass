@@ -652,6 +652,7 @@ function NavCard(props: { w: number }) {
             accessibilityLabel="搜索结果分页"
             itemClass="min-w-[44px] h-[44px] px-1 items-center justify-center rounded-lg hover:bg-white/10 focus-visible:outline-2 selected:bg-white/10 disabled:opacity-35"
             itemStyle={{ fontSize: 12, color: TXT() }}
+            style={{ flexWrap: "wrap", maxWidth: "100%" }}
             onChange={({ page: next }) => page.set(next)}
           />
           <Text style={tx(11, "400", SUB())}>第 {page()} / 24 页</Text>
@@ -1376,26 +1377,28 @@ function BackdropBar() {
       when={barOpen()}
       else={
         <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
-          <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 6 }}>
-            <View
-              role="button"
-              accessibilityLabel="展开底图栏"
-              accessibilityState={{ expanded: false }}
-              focusable
-              hitSlop={12}
-              focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
-              onPress={() => barOpen.set(true)}
-              style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6, paddingVertical: 4 }}
-            >
-              <Text style={tx(11.5, "600", TXT())}>底图 · {bgNow().label}</Text>
-              <Text style={tx(11, "600", SUB())}>▴</Text>
-            </View>
-          </GlassSurface>
+          {/* 外层 44×44 命中容器承接点击；内层玻璃胶囊保持 36 高视觉尺寸 */}
+          <View
+            role="button"
+            accessibilityLabel="展开底图栏"
+            accessibilityState={{ expanded: false }}
+            focusable
+            focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
+            onPress={() => barOpen.set(true)}
+            style={{ minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 999 }}
+          >
+            <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 6, pointerEvents: "none" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6, paddingVertical: 4 }}>
+                <Text style={tx(11.5, "600", TXT())}>底图 · {bgNow().label}</Text>
+                <Text style={tx(11, "600", SUB())}>▴</Text>
+              </View>
+            </GlassSurface>
+          </View>
         </Overlay>
       }
     >
       <Overlay style={{ position: "absolute", left: 0, right: 0, bottom: 14, alignItems: "center", pointerEvents: "box-none", zIndex: 10 }}>
-        <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 7, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
+        <GlassSurface testID="backdrop-bar" variant="popup" radius={20} style={{ paddingHorizontal: 10, paddingVertical: 0, maxWidth: Math.max(windowSize().width - 24, 200), alignItems: "center" }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6 }}>
             <Text style={tx(11, "600", SUB(), { marginRight: 2 })}>底图</Text>
             <Each of={BACKGROUNDS} key={(b) => b.key}>
@@ -1405,16 +1408,18 @@ function BackdropBar() {
                   accessibilityLabel={"切换底图：" + b().label}
                   accessibilityState={{ selected: backdrop() === b().key }}
                   onPress={() => chooseBg(b().key)}
-                  hitSlop={8}
                   focusVisibleStyle={{ ...focusRing(2), borderRadius: 8 }}
-                  style={{ width: 44, height: 28, borderRadius: 8, overflow: "hidden", borderWidth: backdrop() === b().key ? 2 : 1, borderColor: backdrop() === b().key ? ACCENT() : glassHairThumb(), backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" }}
+                  style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
                   activeStyle={{ opacity: 0.7, transform: [{ scale: 0.94 }] }}
                 >
-                  {b().src ? (
-                    <Image src={b().src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  ) : (
-                    <View style={{ width: "100%", height: "100%", backgroundImage: "linear-gradient(135deg,#ff7a2f 0%,#1b6cff 48%,#b02a8f 78%,#1fd6a0 100%)" }} />
-                  )}
+                  {/* 视觉缩略图仍为 44×28；overflow hidden 移到内层，不再裁掉外层命中区 */}
+                  <View style={{ width: 44, height: 28, borderRadius: 8, overflow: "hidden", borderWidth: backdrop() === b().key ? 2 : 1, borderColor: backdrop() === b().key ? ACCENT() : glassHairThumb(), backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" }}>
+                    {b().src ? (
+                      <Image src={b().src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : (
+                      <View style={{ width: "100%", height: "100%", backgroundImage: "linear-gradient(135deg,#ff7a2f 0%,#1b6cff 48%,#b02a8f 78%,#1fd6a0 100%)" }} />
+                    )}
+                  </View>
                 </View>
               )}
             </Each>
@@ -1424,12 +1429,13 @@ function BackdropBar() {
               accessibilityLabel={toggleLabel()}
               accessibilityState={{ expanded: true }}
               focusable
-              hitSlop={12}
               focusVisibleStyle={{ ...focusRing(2), borderRadius: 999 }}
               onPress={() => barOpen.set(false)}
-              style={{ paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL() }}
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             >
-              <Text style={tx(11, "600", SUB())}>▾</Text>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: FILL() }}>
+                <Text style={tx(11, "600", SUB())}>▾</Text>
+              </View>
             </View>
           </View>
         </GlassSurface>

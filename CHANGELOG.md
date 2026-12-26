@@ -4,7 +4,7 @@
 
 ## [0.1.0] - 2026-12-26
 
-首个独立第三方 TSX nshm 组件库版本（阶段 2 实现 + 阶段 3a 文档/技能/工程化验证管线 + 阶段 3d 修复阶段 3 评审阻塞项 + 阶段 3g 修复视觉复测阻塞项）。
+首个独立第三方 TSX nshm 组件库版本（阶段 2 实现 + 阶段 3a 文档/技能/工程化验证管线 + 阶段 3d 修复阶段 3 评审阻塞项 + 阶段 3g 修复视觉复测阻塞项 + 阶段 3h 修复 RS-90 复测 P1 与安全回退色对齐）。
 
 ### Added
 
@@ -24,7 +24,7 @@
 - 工程化脚本（仓库根运行、失败非零退出、结果写入 `docs/verification/`）：
   - `scripts/build-preview.sh`（web 打包 + favicon 注入 + 产物非空校验）
   - `scripts/deploy-preview.sh`（默认 dry-run，`--confirm` 才 rsync 到 `/home/kyle/prototypes/nsh-glass/` 并 `curl -sI` 校验）
-  - `scripts/verify-cdp.mjs`（无头 Chrome/CDP 真帧截图、错误/404、溢出；真实点击 Switch 旋钮/中心/标签/左右轨道 + Space/Enter、Tooltip/HoverCard 悬停、Toast/页脚不被底栏遮挡、Sheet/AlertDialog 玻璃材质、键盘焦点环、无 WebGL 降级、按住过程帧；阶段 3g 新增底图栏收起/展开、GButton 浅→深→浅主题响应、页脚 36 组合实际像素对比、全页 20 组合可见文字实际渲染对比、焦点扫描与命中区审计）
+  - `scripts/verify-cdp.mjs`（无头 Chrome/CDP 真帧截图、错误/404、溢出；真实点击 Switch 旋钮/中心/标签/左右轨道 + Space/Enter、Tooltip/HoverCard 悬停、Toast/页脚不被底栏遮挡、Sheet/AlertDialog 玻璃材质、键盘焦点环、无 WebGL 降级、按住过程帧；阶段 3g 新增底图栏收起/展开、GButton 浅→深→浅主题响应、页脚 36 组合实际像素对比、全页 20 组合可见文字实际渲染对比、焦点扫描与命中区审计；阶段 3h 将命中区审计改为按自元素/祖先 overflow 裁剪后的真实有效区计算并覆盖桌面/移动 × 亮/暗 4 组合，新增 24 个真实点击点验证，页脚循环进入目标外观后逐条断言页脚 computed color 与 token 一致）
   - `scripts/verify-pixels.py`（纯 Python PNG 解码：确定性、亮暗差异、三表面差异、按压过程帧、基线回归；基线可通过 `--update-baseline` 显式更新）
   - `scripts/verify-contrast.py`（WCAG 2.1；138 对 token + 按 `GLASS` 公式在亮/暗底图极值上合成三表面与按钮，阈值保持 4.5/3.0）
   - `scripts/verify-perf.mjs`（产物体积、`nsh test preview --trace` 操作数、CDP 加载与粗略 rAF，带软件渲染限制声明）
@@ -54,7 +54,7 @@
 - 修复预览 Toast 被底部「底图」栏遮挡、页脚被底栏遮挡。
 - 修复 Tooltip 不触发、HoverCard 仅点击可开（受控 hover + openDelay/closeDelay，保留点击/键盘）。
 - 修复无 shader 降级亮→暗后卡片背景停留旧主题（白底白字）：`GlassSurface` 与 `GlassButton` 降级样式响应式读取 token。
-- 修复对比度不达标（阶段 3d）：亮色三表面在暗底图上正文/次级/弱化/强调/危险色 ≥4.5；暗色 FAINT/SUB 提升到 ≥4.5；亮/暗 `glass-switch-off`/`glass-knob` ≥3.0；primary/ghost 按钮在 hybrid/liquid/frosted × 亮/暗底图上文字 ≥4.5。阶段 3g 纠正声明口径：`verify-contrast.py` 修正 tint 归一化估算 bug 后 token/公式级 **138/138** 通过；真实渲染对比改由 `verify-cdp.mjs` 截图像素采样验证——页脚 36 组合最低 **17.14**、全页 20 组合非禁用可见文字最低 **4.61**（亮/暗 × 三表面 × 极光/森林/雪峰 + 移动抽检）、GButton 7 个按钮亮→暗→亮最低 **5.47**；阈值仍为 4.5/3.0 未放宽。
+- 修复对比度不达标（阶段 3d）：亮色三表面在暗底图上正文/次级/弱化/强调/危险色 ≥4.5；暗色 FAINT/SUB 提升到 ≥4.5；亮/暗 `glass-switch-off`/`glass-knob` ≥3.0；primary/ghost 按钮在 hybrid/liquid/frosted × 亮/暗底图上文字 ≥4.5。阶段 3g 纠正声明口径：`verify-contrast.py` 修正 tint 归一化估算 bug 后 token/公式级 **138/138** 通过；真实渲染对比改由 `verify-cdp.mjs` 截图像素采样验证——页脚 36 组合最低 **17.13**、全页 20 组合非禁用可见文字最低 **4.61**（亮/暗 × 三表面 × 极光/森林/雪峰 + 移动抽检）、GButton 7 个按钮亮→暗→亮最低 **5.56**；阈值仍为 4.5/3.0 未放宽。阶段 3h 重跑并刷新全部记录（36 条页脚记录逐条校验外观字色）。
 - 修复 Sheet/AlertDialog 平涂 92% 不透明纯色：改用共享玻璃 popup（含 tint/环境色棱线/可读文本），亮/暗截图与 shader canvas 检查通过。
 - 修复 `GlassTabs`/`GlassSwitch` 非受控（挂载时读 props 内部镜像 signal）导致外部重置无效；改为 props 唯一状态源并由 effect 驱动动画。
 - 修复键盘焦点环被 `overflow: hidden` 裁剪或缺失：GlassButton 外层不裁剪 + 全控件/预览常用控件统一 `glassFocusRing()`；Tab 遍历截图验证亮/暗可见。
@@ -69,16 +69,23 @@
 ### 阶段 3g（RS-86）修复与回归
 
 - **P0-1 GButton 主题冻结**：`preview/App.tsx` 的 `GButton` 不再在组件体缓存 `bg`/`fg`，背景/文字/圆角分支全部在 JSX 内响应式读取 token；`preview/App.test.tsx` 增加亮→暗→亮三态背景/字色断言，`verify-cdp.mjs` 增加 7 个按钮的实际渲染对比与颜色响应断言。
-- **P0-2 页脚对比**：页脚改为 `GlassSurface variant="popup"` + `glassPopup()` 半透明底板 + `TXT()` 文字（不再用 `FAINT()` 直接叠壁纸）；`verify-cdp.mjs` 对亮/暗 × 三表面 × 极光/森林/雪峰 × 桌面/移动共 36 组合做隐藏文字后的截图像素实际对比，最低 17.14（≥4.5）。
-- **P1-1 底图栏收起**：`BackdropBar` 改为 JSX 内 `<If when={barOpen()} else={…}>` 响应式分支；`verify-cdp.mjs` 验证桌面/移动 × 亮/暗点击「收起底图栏」变 123×36 小胶囊、9 个缩略图消失、`aria-expanded` 同步，再点可展开恢复 9 个缩略图；`App.test.tsx` 增加收起/展开回归断言。
+- **P0-2 页脚对比**：页脚改为 `GlassSurface variant="popup"` + `glassPopup()` 半透明底板 + `TXT()` 文字（不再用 `FAINT()` 直接叠壁纸）；`verify-cdp.mjs` 对亮/暗 × 三表面 × 极光/森林/雪峰 × 桌面/移动共 36 组合做隐藏文字后的截图像素实际对比，最低 17.13（≥4.5）；阶段 3h 起逐条断言页脚字色与外观 token 一致（亮 `rgb(11,17,28)` / 暗 `rgb(243,247,255)`），移动暗色 9 条已实测为深色主题。
+- **P1-1 底图栏收起**：`BackdropBar` 改为 JSX 内 `<If when={barOpen()} else={…}>` 响应式分支；`verify-cdp.mjs` 验证桌面/移动 × 亮/暗点击「收起底图栏」变 123×36 视觉小胶囊（外层真实命中 123×44）、9 个缩略图消失、`aria-expanded` 同步，再点可展开恢复 9 个缩略图；`App.test.tsx` 增加收起/展开回归断言。
 - **P1-2 残余对比**：Avatar 首字母改用自定义 fallback（`AvatarInitials`，`TXT()` 颜色，修复暗色黑字 2.1–2.5）；暗色 Tabs 选中片、Toolbar/ToggleGroup/收藏按下态改用 `ACCENT()`/`ACCENT_INK()`；Tree 选中底色改用 `glassFill()` token；轮播示例改用深色底（保留浅色文字 ≥4.5）；`verify-cdp.mjs` 新增全页可见文字实际渲染采样（20 组合）并处理 overflow 裁剪的屏外文字；`verify-contrast.py` 修复估算 bug；CHANGELOG/验证文档按“token/公式级 + 实际渲染采样”双口径如实声明。
 - **P1-3 焦点环**：Carousel 分页点/上一张/下一张、Carousel 根节点、Tree 根节点补 `focusVisibleStyle`；`verify-cdp.mjs` 全页 Tab 扫描亮/暗各 82 个交互停靠（含「第 1 张」「下一张」「示例工程文件」）全部 ≥2px 可见焦点环；Chrome 自动纳入 Tab 序的 Carousel 内部横向滚动容器作为被动滚动区（非交互控件）记入 `ignoredPassiveScroll=1`。
-- **P1-4 命中区**：通过 44pt 外层/内层视觉保持与 `hitSlop`/`minHeight` 补齐关键项：Carousel 分页/翻页（视觉圆点仍 7px、按钮视觉圆仍 28px）、Calendar 日期/翻月 44×44（容器宽 320）、Pagination 44、Form Input/NumberInput/TimeField/DatePicker/Select/OtpInput 40–46 高与 44 宽按钮、Accordion 行 44、Toggle B/I 28×26 + hitSlop 9 → 46×44、系统 Switch 行 24 + hitSlop 10 → 44、Checkbox/Radio/Link/Menu/Select 选项等；`verify-cdp.mjs` DOM 审计 121 个非禁用交互节点中 120 个 ≥44×44，唯一上游例外为 `nsh/base` `ResizablePanelGroup` 分隔条「调整侧栏宽度」（`handleStyle` 仅 6pt、无 `hitSlop`，DOM 9×58 + 水平负 slop 有效 29×58），列入下方 Known limitations。
-- **验证记录**：`docs/verification/cdp-20261226T173432Z`（线上 130/130 PASS、36 张截图、0 错误）、`pixels-20261226T174259Z`/`pixels-20261226T174333Z`（连续两次 32/32 PASS，基线由 `cdp-20261226T173432Z` 显式更新）、`contrast-20261226T173418Z`（138/138）、`tokens-20261226T173417Z`、`perf-20261226T174417Z`。
+- **P1-4 命中区**：通过 44pt 外层/内层视觉保持与 `hitSlop`/`minHeight` 补齐关键项：Carousel 分页/翻页（视觉圆点仍 7px、按钮视觉圆仍 28px）、Calendar 日期/翻月 44×44（容器宽 320）、Pagination 44（移动端 `flexWrap` 换行避免被卡片 `overflow` 裁掉右侧按钮）、Form Input/NumberInput/TimeField/DatePicker/Select/OtpInput 40–46 高与 44 宽按钮、Accordion 行 44、Toggle B/I 28×26 + hitSlop 9 → 46×44、系统 Switch 行 24 + hitSlop 10 → 44、Checkbox/Radio/Link/Menu/Select 选项等；阶段 3h 重修底图栏 9 个缩略图（外层 44×44、内层视觉 44×28）、收起（外层 44×44、视觉胶囊 20×23）与展开（外层 123×44、视觉胶囊 123×36）。`verify-cdp.mjs` 按 overflow 裁剪后真实有效区审计桌面 1280×900 / 移动 390×844 × 亮/暗 4 组合，每组合 121 个非禁用节点中 120 个 ≥44×44，唯一例外为上游 `nsh/base` `ResizablePanelGroup` 分隔条「调整侧栏宽度」（`handleStyle` 仅 6pt、无 `hitSlop`，DOM 9×58 + 水平负 slop 有效 29×58，4 组合一致），另以 24 个真实点击点验证缩略图上下外扩区与收起/展开按钮边缘可点。
+- **验证记录（阶段 3h 刷新，旧 3g 记录已由以下取代）**：`docs/verification/cdp-20261226T184628Z`（线上 167/167 PASS、36 张截图、73 张 PNG、0 错误）、`pixels-20261226T185611Z`/`pixels-20261226T185645Z`（连续两次 32/32 PASS，基线由 `cdp-20261226T184628Z` 经 `pixels-20261226T185552Z` 显式更新）、`contrast-20261226T184610Z`（138/138）、`tokens-20261226T184610Z`、`perf-20261226T185724Z`。
+
+### 阶段 3h（RS-94）修复与回归
+
+- **P1-A 底图栏真实命中区**：`preview/App.tsx` 的 `BackdropBar` 把 9 个底图缩略图的 `overflow: hidden` 移到内层 44×28 视觉容器，外层按钮扩为 44×44；收起按钮外层 44×44（内层视觉胶囊保持 20×23），展开按钮外层 123×44（内层玻璃胶囊保持 123×36 且 `pointerEvents: none` 让点击命中外层按钮）；展开栏高 44（原 42）。`verify-cdp.mjs` 命中区审计改为按元素自身与祖先 `overflow: hidden/clip` 裁剪后的真实有效区计算（跳过滚动容器/根视口），覆盖 1280×900 与 390×844 × 亮/暗；同时修复移动端 Pagination 被卡片 `overflow` 裁掉 6px 的问题（`flexWrap: wrap`）。4 组合均 121 节点 / 120 通过 / 1 上游例外 / 0 剩余；新增 24 个真实点击断言（缩略图视觉矩形上方/下方 4px 外扩区点击切换、收起/展开按钮上下边缘 4px 点击）全部通过。
+- **P1-B 页脚对比记录失真**：`scripts/verify-cdp.mjs` 的页脚循环在每组前调用 `ensureAppearance()`，点击外观按钮后校验页脚 computed color 与 `theme.tokens.json` 的 `glass-text` 一致（亮 `#0b111c` / 暗 `#f3f7ff`，不一致自动重试并 FAIL）；每条 `footerContrast` 记录增加 `expectedColor` / `colorOk`，并新增“18 条页脚记录外观与字色逐一对应”检查。36 条记录全部 `colorOk=true`；390×844 暗色 9 条实测 `rgb(243, 247, 255)`、对比 17.13–17.15（不再记录成浅色）。
+- **RS-92 安全回退色对齐**：`src/theme.ts` `fallbackFor` 的亮色通用 `glass-text` 回退由旧 `rgba(14,20,31,1)` 对齐为 `rgb(11,17,28)`（= `#0b111c`），`glass-button-text` 亮色对齐为 `rgb(8,16,26)`（= `#08101a`）、暗色对齐为 `rgb(255,255,255)`（= `#ffffff`）；只改回退默认值，token 名单/导出/行为不变，`src/` 零 raw hex。
+- **验证记录**：见上列 3h 记录；`nsh check preview` / `nsh test preview`（8 tests）/ `verify-tokens.py` / `verify-contrast.py` / `verify-cdp.mjs` 线上 / `verify-pixels.py` 连续两次 / `verify-perf.mjs` 均 exit 0，最终 `bash scripts/deploy-preview.sh --confirm` 后 `curl -sI` HTTP 200。
 
 ### Known limitations（延后到 0.2，不在 0.1.0 本轮做）
 
-- **nsh/base 上游命中例外**：`preview/App.tsx` 的 `ResizablePanelGroup` 分隔条「调整侧栏宽度」由 `nsh/base` 渲染，当前只暴露 `handleStyle`、无 `hitSlop`；`.nsh` 预览审计有效宽 29pt（DOM 9×58 + 水平负 slop），低于 44pt。不改官方组件前提下列为 v0.1.0 唯一命中例外；其余 120/121 个非禁用交互节点有效尺寸 ≥44×44。
+- **nsh/base 上游命中例外**：`preview/App.tsx` 的 `ResizablePanelGroup` 分隔条「调整侧栏宽度」由 `nsh/base` 渲染，当前只暴露 `handleStyle`、无 `hitSlop`；`.nsh` 预览按 overflow 裁剪后有效宽 29pt（DOM 9×58 + 水平负 slop），低于 44pt。不改官方组件前提下列为 v0.1.0 唯一命中例外；其余 120/121 个非禁用交互节点（桌面/移动 × 亮/暗 4 组合一致）有效尺寸均 ≥44×44，app 自建底图栏 11 个目标已全部达标。
 - **Carousel 内部滚动容器自动焦点**：Chrome 会把横向滚动容器自动纳入 Tab 序；该容器不是应用交互控件，已从焦点扫描的“交互停靠”中排除（`ignoredPassiveScroll=1`）。Carousel 根节点、分页、上一张/下一张与 Tree 根节点均有 2px 焦点环。
 - **对比度验证边界**：`verify-contrast.py` 为 token/公式级（138 对）；运行期实际渲染采样覆盖静态页面各滚动分段（亮/暗 × 三表面 × 极光/森林/雪峰 + 移动抽检）、页脚 36 组合与 GButton 主题切换；hover/pressed 瞬态、动画中间帧与第三方宿主自定义底图不在逐帧采样范围内，需由宿主按同一 token/shader 机制自行复测。
 - 亮色 `liquid` 顶边高光偏亮的主观调优待 0.2 进行（当前已保证可读对比与通透感）。

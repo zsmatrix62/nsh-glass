@@ -204,7 +204,7 @@ bash scripts/deploy-preview.sh          # 默认 dry-run；仅 --confirm 才写�
 
 脚本细节、阈值、退出码与本次实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`scripts/README.md`](scripts/README.md)。最近一次真实记录在 [`docs/verification/`](docs/verification/)（带 UTC 时间戳）。
 
-> 阶段 3g 视觉复测修复后的验证矩阵与实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`docs/verification/`](docs/verification/)；GButton 响应式主题、页脚对比、底栏收起、焦点环、命中区与对比度声明均已修复/更新，基线已按有意视觉变更显式更新。
+> 阶段 3h 修复后的验证矩阵与实测记录见 [`docs/verification.md`](docs/verification.md) 与 [`docs/verification/`](docs/verification/)；GButton 响应式主题、页脚对比与外观字色校验、底栏真实命中区、焦点环、对比度声明与安全回退色均已修复/更新，基线已按有意视觉变更显式更新。
 
 ## 文档与技能索引
 

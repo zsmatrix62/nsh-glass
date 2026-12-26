@@ -28,20 +28,20 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
 - 输入：`preview/`、根库、`nsh` CLI；可选 `--out DIR`（默认 `.nsh/out/web`，`.gitignore` 已忽略）。
 - 动作：`nsh package preview --target web --out DIR` → 找到含 `index.html` 的产物目录 → 幂等注入 `<link rel="icon" href="data:,">` → 校验文件数 >=5 且总字节 >=100000。
 - 输出：终端最后一行 `APP_DIR=...`；退出码 0 成功 / 1 失败。
-- 最近运行：退出 0，`127 files, 18516947 bytes`，favicon 已注入。
+- 最近运行：退出 0，`127 files, 18521417 bytes`，favicon 已注入。
 
 ### `scripts/deploy-preview.sh`
 
 - 输入：`build-preview.sh` 产物（默认自动构建；`--skip-build` 复用 `.nsh/out/web`）；`--target`（默认 `/home/kyle/prototypes/nsh-glass/`）、`--url`（默认 `https://proto.eeerr.cc/nsh-glass/`）。
 - 行为：默认 dry-run；`--confirm` 才 `rsync -a --delete`、校验后续 `index.html` 含 favicon、`curl -sI` 检查 HTTP 200/3xx。
-- 最近运行：`--confirm` 退出 0，提交 `86117c8` 构建产物部署；`curl -sI https://proto.eeerr.cc/nsh-glass/` → **HTTP 200**。
+- 最近运行：阶段 3h `--confirm` 退出 0，部署 `127 files / 18521417 bytes` 构建产物；`curl -sI https://proto.eeerr.cc/nsh-glass/` → **HTTP 200**。
 
 ### `scripts/verify-tokens.py`
 
 - 输入：`src/theme.ts`、`preview/theme.json`、`theme.tokens.json`、`src/*.ts(x)`（去注释后扫 `#hex`）。
 - 检查：`GLASS_CORE_TOKENS`=22、`GLASS_EXAMPLE_TOKENS`=36、合计 58 且无重复/交叠；3 个死 token（`glass-danger-hair`、`glass-fill-disabled-strong`、`glass-fill-stronger`）不得残留；每个 token 有 `glass*()` 访问函数；`read()` 只引用契约内 token；每个 core token 被库组件源码（或 `glassTint`）实际使用；`preview/theme.json` 与 `theme.tokens.json` light/dark 恰好 58 项且逐项相等；`src/` 零 raw hex。
 - 输出：`docs/verification/tokens-<ts>.json`。
-- 最近运行：退出 0，`core=22 example=36 total=58 preview_glass=58/58 tokens=58/58 raw_hex=0`（`tokens-20261226T151000Z.json`）。
+- 最近运行：退出 0，`core=22 example=36 total=58 preview_glass=58/58 tokens=58/58 raw_hex=0`（`tokens-20261226T184610Z.json`）。
 
 ### `scripts/verify-cdp.mjs`
 
@@ -56,9 +56,10 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   - 无 WebGL 降级：`?nowebgl=1` 屏蔽 HTMLCanvasElement/OffscreenCanvas 的 webgl2，验证 `GlassSurface`/`GlassButton` 背景亮→暗→亮，截图 `fallback-*`（2）；
   - GlassButton 悬停→按住→松开过程帧（5 张）；hover 基准前等待 2000ms 让 `hoverY 144/8.2` 弹簧完全回稳；松开首帧用 `Page.startScreencast` 抓取首帧，避免 SwiftShader 下 `captureScreenshot` 300–500ms 延迟导致弹簧已回弹；release-2 等待 500ms 后截图，保证回稳帧采样稳定（阈值不放宽）。
   - console error / pageerror / Log error / HTTP >=400 / loadingFailed，横向溢出检查。
-- 阶段 3g 新增：GButton 浅→深→浅颜色与实际对比；页脚 36 组合元素隐藏后截图像素对比；全页 20 组合可见文字运行期对比；底图栏收起/展开 4 组合；亮/暗全页 Tab 焦点扫描（每侧 82 个交互停靠，忽略浏览器自动纳入的 Carousel 内部滚动容器）；命中区审计（121 节点，1 个 nsh/base 上游例外）；报告 JSON 记录 `footerContrast`/`renderContrast`/`gbuttonTheme`/`backdropBar`/`focusStops`/`hitTargets`。
-- 输出：`cdp-<ts>/` 下 73 张 PNG（36 张截图 + 36 张 footer 裁切小图 + 1 张 `press-release-1` 过程帧）+ `cdp-report.json` / `.md`；退出码 0 全过（当前 130/130 检查）/ 1 有错误或失败。
-- 最近运行：线上运行退出 0，**130/130 PASS**，0 错误；记录 `docs/verification/cdp-20261226T173432Z/`。无头 WebGL 为 SwiftShader。
+- 阶段 3g 新增：GButton 浅→深→浅颜色与实际对比；页脚 36 组合元素隐藏后截图像素对比；全页 20 组合可见文字运行期对比；底图栏收起/展开 4 组合；亮/暗全页 Tab 焦点扫描（每侧 82 个交互停靠，忽略浏览器自动纳入的 Carousel 内部滚动容器）；命中区审计；报告 JSON 记录 `footerContrast`/`renderContrast`/`gbuttonTheme`/`backdropBar`/`focusStops`/`hitTargets`。
+- 阶段 3h 新增：命中区审计按元素自身/祖先 `overflow: hidden/clip` 裁剪后的真实有效区计算（跳过滚动容器/根视口），覆盖桌面 1280×900 / 移动 390×844 × 亮/暗 4 组合（每组合 121 节点：120 通过 + 1 上游例外 + 0 剩余）；新增 24 个真实点击点断言（缩略图视觉矩形上下外扩区切换、收起/展开按钮上下边缘可点）；页脚循环用 `ensureAppearance()` 确认目标外观并逐条断言 computed color 与 `theme.tokens.json` 一致（`expectedColor`/`colorOk`，36/36 通过），并新增每视口 18 条页脚记录一致性检查。
+- 输出：`cdp-<ts>/` 下 73 张 PNG（36 张截图 + 36 张 footer 裁切小图 + 1 张 `press-release-1` 过程帧）+ `cdp-report.json` / `.md`；退出码 0 全过（当前 167/167 检查）/ 1 有错误或失败。
+- 最近运行：阶段 3h 线上运行退出 0，**167/167 PASS**，0 错误；记录 `docs/verification/cdp-20261226T184628Z/`。无头 WebGL 为 SwiftShader。
 
 ### `scripts/verify-pixels.py`
 
@@ -71,7 +72,7 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   - 按压过程帧（裁到按钮区域，含 36px 阴影 pad）：按住 mean ≥ 0.5 / >8 ≥ 3%；松开瞬态 mean ≥ 0.3 / >8 ≥ 1%；早期帧 max ≥ 10 且 >2 ≥ 1%；松开 ~385ms 回到悬停态 mean ≤ 2 且 >8 ≤ 0.5%；
   - 基线：mean ≤ 1.0、>8 占比 ≤ 0.5%（8 张：亮/暗 × 三表面桌面 + 移动 hybrid）。
 - 输出：`pixels-<ts>.json/.md`；`--update-baseline` 会写 `baseline/` 与 `baseline.json`（显式动作）。
-- 最近运行：连续 2 次退出 0，**32/32 PASS**（`pixels-20261226T174259Z`、`pixels-20261226T174333Z`）；基线由线上运行 `cdp-20261226T173432Z` 显式更新（`pixels-20261226T174239Z`），基线回归 mean 0；按压过程帧全部通过（down-2 mean 0.7238、release-1 mean 0.7233、release-2 mean 0.0516 / gt8% 0.007 回稳）。
+- 最近运行：连续 2 次退出 0，**32/32 PASS**（`pixels-20261226T185611Z`、`pixels-20261226T185645Z`）；基线由线上运行 `cdp-20261226T184628Z` 显式更新（`pixels-20261226T185552Z`），基线回归 mean 0；按压过程帧全部通过（down-2 mean 0.7238、release-1 mean 0.7233、release-2 mean 0.0136 / gt8% 0.0 回稳）。
 
 ### `scripts/verify-contrast.py`
 
@@ -80,14 +81,14 @@ bash scripts/deploy-preview.sh         # 默认 dry-run；--confirm 才写 /home
   1. token 级：以 `background` 为底，按 alpha 逐层合成 popup/sheet/toast/tint/fallback/button/tabs/switch/chip；
   2. 合成表面：按 `src/surface.tsx` 的 `GLASS` 内部公式（calm/held/tint/饱和度/亮色亮度下限 0.44/0.43/0.48/暗色亮度上限 0.10 + 暗色最坏受光增量）在亮/暗底图极值上分别合成 hybrid/liquid/frosted 表面与 primary/ghost 按钮，检查正文/次级/弱化/强调/危险与按钮文字。阶段 3g 修正了 tint 0–255→0–1 的归一化 bug；这是 token/公式级估算，运行期真实像素对比由 `verify-cdp.mjs` 采样。
 - 输出：`contrast-<ts>.json/.md`。
-- 最近运行：退出 0，**138/138 通过，0 项未达 AA**（`contrast-20261226T173418Z`）；运行期采样见 `cdp-20261226T173432Z`（页脚最低 17.14、可见文字最低 4.61）。
+- 最近运行：退出 0，**138/138 通过，0 项未达 AA**（`contrast-20261226T184610Z`）；运行期采样见 `cdp-20261226T184628Z`（页脚最低 17.13、可见文字最低 4.61、GButton 最低 5.56）。
 
 ### `scripts/verify-perf.mjs`
 
 - 输入：`--url`、`--app-dir`（默认 `.nsh/out/web`）、`--skip-build`、`--out-prefix`；默认自动执行 `build-preview.sh`。
 - 采集：机器/loadavg；打包文件数/总字节/gzip 估算/主要文件；`nsh test preview --trace`（首帧/初始 commit/表面/底图/外观切换步骤 ops、µs、mount items、turn、event js）；CDP（Chrome 版本、SwiftShader 渲染器、导航与资源耗时、可交互近似耗时、模拟悬停/按压期间 rAF 分布）。
 - 输出：`perf-<ts>.json/.md`，写清 SwiftShader + 共享机负载限制；退出码 0 采集成功 / 1 关键步骤失败。
-- 最近运行：退出 0；产物 127 文件 18,520,908 bytes（gzip 估算 11.78 MB）；trace 62 步，首帧 total 14,740µs、初始 commit 4333 ops/~38.3ms；CDP 可交互 ~3,653ms，rAF mean 68.66ms（无头软件渲染，不作真机帧率结论）；记录 `perf-20261226T174417Z`。
+- 最近运行：退出 0；产物 127 文件 18,521,417 bytes（gzip 估算 11.78 MB）；trace 62 步，首帧 total 14,798µs、初始 commit 4354 ops/~39.3ms；CDP 可交互 ~3,644ms，rAF mean 70.83ms（无头软件渲染，不作真机帧率结论）；记录 `perf-20261226T185724Z`。
 
 ## 记录与限制
 

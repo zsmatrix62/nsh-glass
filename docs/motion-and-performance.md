@@ -1,7 +1,7 @@
 # 动效与性能
 
 > 规范数值与原则以 [`design-language.md`](design-language.md) §5（动效）与 §8（性能与降级）为准；本文记录实现位置、降级行为与真实验证数据。
-> 实测原始数据：[`docs/verification/perf-20261226T174417Z.md`](verification/perf-20261226T174417Z.md) / `.json`（2026-12-26 UTC，阶段 3g 修复后）。
+> 实测原始数据：[`docs/verification/perf-20261226T185724Z.md`](verification/perf-20261226T185724Z.md) / `.json`（2026-12-26 UTC，阶段 3h 修复后）。
 
 ## 1. 弹簧与时长（实现对照）
 
@@ -49,8 +49,8 @@
 来源记录：
 
 - `docs/verification/perf-20261226T151001Z.md`（`node scripts/verify-perf.mjs`，线上部署 URL）
-- `docs/verification/cdp-20261226T173432Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，130/130 PASS，含 GButton/页脚/底栏/焦点/命中/运行期对比）
-- `docs/verification/pixels-20261226T174333Z.md`（`python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T173432Z`，32/32 PASS，输入为 `cdp-20261226T173432Z`）
+- `docs/verification/cdp-20261226T184628Z/cdp-report.md`（`node scripts/verify-cdp.mjs`，167/167 PASS，含 GButton/页脚字色/底栏真实命中区/焦点/命中点击/运行期对比）
+- `docs/verification/pixels-20261226T185645Z.md`（`python3 scripts/verify-pixels.py --run docs/verification/cdp-20261226T184628Z`，32/32 PASS，输入为 `cdp-20261226T184628Z`）
 
 ### 4.1 打包体积（`.nsh/out/web/NSH Glass`）
 
