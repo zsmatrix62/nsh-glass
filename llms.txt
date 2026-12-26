@@ -1,0 +1,34 @@
+# nsh-glass
+
+> NSH 平台的液态玻璃（Liquid Glass）组件与主题库：共享 WGSL 材质（折射、色散棱线、环境取色边缘光、指针追光、弹簧形变）+ GlassSurface / GlassButton / GlassTabs / GlassSwitch / GlassButtonGroup + 亮/暗两套完整 token，可被第三方应用通过 `nsh add github:zsmatrix62/nsh-glass` 导入（本地开发 `nsh add --path ../nsh-glass`）。
+
+Key facts:
+- Package: `nsh-glass` v0.1.0 (TSX nshm, NSH >= 0.11); imports: `nsh-glass` and `nsh-glass/theme`.
+- Surfaces: `hybrid` (default), `liquid` (通透), `frosted` (磨砂); global `glassMode` signal or per-instance `surface` prop.
+- Appearance: `light` / `dark` via host `theme.json` `cssVars.light/dark` + `"appearance": "system"` + `setColorScheme` / `colorScheme()`.
+- Required theme tokens: 61 `glass-*` pairs in `theme.tokens.json`; `src/` has zero raw hex (all colors via `token()`).
+- Degradation: `shadersAvailable() === false` falls back to static frosted glass (`backdropFilter` + token fallback bg + hair edge, no white border); `reduceMotion()` keeps static optics and removes spring motion.
+- Preview: https://proto.eeerr.cc/nsh-glass/ ; License: MIT (Copyright (c) 2026 zsmatrix62).
+- No white outline; performance changes must not alter visuals; dark mode must not regress.
+
+## Docs
+
+- [README.md](README.md): 项目定位、预览截图、三步接入、最小可运行示例、公共 API 一览、目录结构、本地验证命令与文档索引。
+- [docs/design-language.md](docs/design-language.md): 设计语言规范 SSOT（材质哲学、三表面、玻璃的光、亮暗 token 原则、动效、控件、可访问性、性能与 checklist）。
+- [docs/material.md](docs/material.md): WGSL 材质实现、`appearance` uniform、三表面 uniform 映射、边缘光学/色散、静态降级与 `renderScale`。
+- [docs/api.md](docs/api.md): 五个组件的逐项 props 表（类型/默认值/行为/可访问性/受控语义）、`nsh-glass/theme` 全部导出与示例代码。
+- [docs/theming.md](docs/theming.md): 61 个必填 token 的分组与用途、亮暗成对规则、`theme.tokens.json` 合并方法、外观切换、缺 token 排查与已知对比度问题。
+- [docs/motion-and-performance.md](docs/motion-and-performance.md): 弹簧参数与时长、`reduceMotion()`、`frameRate: 60`、指针死区、`<Each>`、trace/CDP 实测记录与真机测量局限。
+- [docs/verification.md](docs/verification.md): 验证矩阵、脚本输入输出与退出码、如何看记录、CI 化建议、无头环境不可验证项。
+- [AGENTS.md](AGENTS.md): 后续 coding agent 的仓库指南、红线、命令与常见坑。
+- [skills/nsh-glass/SKILL.md](skills/nsh-glass/SKILL.md): 使用技能——何时用本库、接入三步、组件选型、验收清单与常见坑。
+- [skills/nsh-glass-verify/SKILL.md](skills/nsh-glass-verify/SKILL.md): 验证技能——`nsh check/test`、CDP/像素/对比度/性能脚本与无头数据边界。
+
+## Optional
+
+- [CHANGELOG.md](CHANGELOG.md): 0.1.0 变更记录与已知限制。
+- [LICENSE](LICENSE): MIT 许可证文本。
+- [theme.tokens.json](theme.tokens.json): 第三方直接合并的 61 对 `glass-*` token（`cssVars.light/dark`）。
+- [scripts/README.md](scripts/README.md): 打包/部署/验证脚本清单与最近运行结果。
+- [docs/verification/](docs/verification/): 带 UTC 时间戳的真实运行记录（CDP 截图与报告、像素对比、对比度、性能、token 校验、基线图）。
+- [docs/assets/glass-light.png](docs/assets/glass-light.png) and [docs/assets/glass-dark.png](docs/assets/glass-dark.png): 亮/暗 Gallery 截图。

@@ -2,7 +2,7 @@
 
 > 状态：阶段 1 结论稿 · 2026-12-26
 > 适用范围：`nsh-glass` 组件库的材质、主题、动效、控件与降级
-> 事实来源：`src/Glass.tsx`（共享 WGSL 与 token）、`App.tsx`（42 个官方组件 Gallery 与玻璃控件）、`theme.json`。文中数值若取自代码均标注；未来 API 以「示意」标注，不视为已存在。
+> 事实来源（阶段 1 编写时）：`src/Glass.tsx`、`App.tsx`、`theme.json`；阶段 2 重构后对应 `src/surface.tsx`（WGSL 材质）、`src/theme.ts`（token/模式）、`src/controls.tsx`（控件）与 `preview/App.tsx`、`preview/theme.json`。文中数值若取自代码均标注；未来 API 以「示意」标注，不视为已存在。阶段 2 之后颜色/材质取值由当前源码与 `theme.tokens.json` 驱动，阶段 1 记录的暗色具体值以当前源码与 token 文件为准。
 
 ## 1. 材质哲学与不可违背的原则
 
@@ -102,7 +102,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 
 ## 4. 亮 / 暗两套主题 token
 
-当前 `Glass.tsx` 只有暗色常量，`theme.json` 已有 light/dark 基础色。以下为库 token 的约定与亮色目标倾向；亮色玻璃 token 尚未实现，后续以成对结构落地（示意 API：`GlassTheme` / `tokens(light|dark)`）。
+以下为库 token 的约定与亮色原则（阶段 1 记录时仅有暗色常量；阶段 2 已按本节原则落地完整 light/dark 两套 token，实际 token 名、数值与合并方式以 `theme.tokens.json`、`preview/theme.json` 与 `docs/theming.md` 为准）。
 
 ### 4.1 文本层级与表面 token（暗色现值 → 亮色原则）
 
@@ -185,7 +185,7 @@ frosted = clamp(surface - 1.5, 0, 1)
 
 用法：材质画在内容之下，子内容正常布局；需要圆角裁剪时依赖已有 `overflow: hidden`。卡片默认用 `card`，浮层（Dialog/Sheet/Popover/Menu/Tooltip/Toast）用 `popup`，芯片/按钮/旋钮用 `chip`。
 
-### 6.2 `GlassButton`（当前实现：`HeroGlassButton`）
+### 6.2 `GlassButton`（阶段 2 由 `HeroGlassButton` 抽出）
 
 - 尺寸：高 `48`，圆角 `H/2`；主按钮宽 `176`，次要/幽灵宽 `148`。
 - 材质：直接使用 `GLASS` shader；`renderScale=0.65`；tint 主 `rgba(255,255,255,0.13)`、幽灵 `rgba(255,255,255,0.06)`；shadow `0 12px 26px rgba(0,0,0,0.36)`。
