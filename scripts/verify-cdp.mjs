@@ -545,9 +545,8 @@ async function main() {
       await screenshot('press-down-2.png');
       report.pressFrames.push({ name: 'press-down-2.png', stage: 'down ~255ms+', rect: btn });
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: btn.x, y: btn.y, button: 'left', clickCount: 1 });
-      await sleep(35);
       await screenshot('press-release-1.png');
-      report.pressFrames.push({ name: 'press-release-1.png', stage: 'release ~35ms+', rect: btn });
+      report.pressFrames.push({ name: 'press-release-1.png', stage: 'release immediate frame（截图延迟前）', rect: btn });
       await sleep(350);
       await screenshot('press-release-2.png');
       report.pressFrames.push({ name: 'press-release-2.png', stage: 'release ~385ms+', rect: btn });
