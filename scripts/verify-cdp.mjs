@@ -53,6 +53,7 @@ const chrome = spawn(chromeBin, [
 ], { stdio: 'ignore' });
 
 let ws;
+const screencastFrames = [];
 const report = {
   timestamp: new Date().toISOString(),
   command: `node scripts/verify-cdp.mjs --url ${opt.url}${opt.outDir ? ' --out-dir ' + opt.outDir : ''} --viewports ${opt.viewports}`,
@@ -95,6 +96,11 @@ async function main() {
       const { res, rej } = pending.get(msg.id);
       pending.delete(msg.id);
       msg.error ? rej(new Error(JSON.stringify(msg.error))) : res(msg.result);
+      return;
+    }
+    if (msg.method === 'Page.screencastFrame') {
+      screencastFrames.push({ data: msg.params.data, metadata: msg.params.metadata });
+      send('Page.screencastFrameAck', { sessionId: msg.params.sessionId }).catch(() => {});
       return;
     }
     if (msg.method === 'Runtime.exceptionThrown') {
@@ -544,9 +550,24 @@ async function main() {
       await sleep(220);
       await screenshot('press-down-2.png');
       report.pressFrames.push({ name: 'press-down-2.png', stage: 'down ~255ms+', rect: btn });
+      // 松开帧用 CDP screencast 抓下一帧：captureScreenshot 在 SwiftShader 下要 300-500ms，
+      // 会等弹簧几乎回弹完；screencast 在首个新帧就返回，得到真实的松开瞬态。
+      await send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+      await sleep(140);
+      screencastFrames.length = 0;
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: btn.x, y: btn.y, button: 'left', clickCount: 1 });
-      await screenshot('press-release-1.png');
-      report.pressFrames.push({ name: 'press-release-1.png', stage: 'release immediate frame（截图延迟前）', rect: btn });
+      let releaseFrame = null;
+      for (let i = 0; i < 40; i++) {
+        await sleep(25);
+        if (screencastFrames.length) { releaseFrame = screencastFrames[screencastFrames.length - 1]; break; }
+      }
+      await send('Page.stopScreencast').catch(() => {});
+      if (releaseFrame) {
+        fs.writeFileSync(path.join(outDir, 'press-release-1.png'), Buffer.from(releaseFrame.data, 'base64'));
+      } else {
+        await screenshot('press-release-1.png');
+      }
+      report.pressFrames.push({ name: 'press-release-1.png', stage: 'release first screencast frame（松开后首帧）', rect: btn });
       await sleep(350);
       await screenshot('press-release-2.png');
       report.pressFrames.push({ name: 'press-release-2.png', stage: 'release ~385ms+', rect: btn });
